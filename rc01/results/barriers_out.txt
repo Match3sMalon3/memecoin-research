@@ -1,0 +1,6 @@
+B2 zero-move round trip True -0.014421874999999971 -0.014421874999999971
+B5 participant trades: 7465/2248674 off by >2% = 0.33% | agent trades off: 97.4% (expected, mechanism)
+B1 LAT=1: entries 700, absorption decisions audited 7913, violations 0
+B1 LAT=4: entries 697, absorption decisions audited 7837, violations 0
+B7 exclusions: {'nonstandard_curve_R1<20': 0} | tokens kept 27209 | graduated-at-end (R1>=110): 828
+ALL BARRIERS PASS

@@ -1,0 +1,15 @@
+# data lives in the Hugging Face dataset, not git
+*.parquet
+*.pkl
+*.db
+*.jsonl.gz
+data/
+pump_data/
+tmp/
+__pycache__/
+# credentials and local settings
+.env
+*.key
+*.pem
+id_*
+.claude/settings.local.json
