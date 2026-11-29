@@ -169,11 +169,12 @@ def main():
         win_of[sl] = (wi, host); rec.append(sl)
     rec.sort()
     print(f"sampling {len(rnd)} random slots + {len(rec)} slots near {len(wins)} reconnects (public RPC, ~2-4 s per block)")
-    res = {"random": [], "reconnect": []}
+    res = {"random": [], "reconnect": []}; unavailable = {}
     for kind, ss in (("random", rnd), ("reconnect", rec)):
         for i, s in enumerate(ss):
             b = block_events(s)
-            if b is None: continue
+            if b is None:                       # skipped slot or RPC no longer serves it: counted, not hidden
+                unavailable[kind] = unavailable.get(kind, 0) + 1; continue
             b["window"] = win_of.get(s)
             for e in b["events"]:
                 e["recorded"] = per_sig.get(e["sig"], 0)
@@ -219,7 +220,7 @@ def main():
                 for j in range(i + 1, len(seq)):
                     if seq[i][0] != seq[j][0]:
                         tot += 1; inv += (seq[i][0] < seq[j][0]) != (seq[i][1] < seq[j][1])
-        rep[kind] = dict(blocks=len(bl), pump_txs=len(ev), canonical_events=canon, events_in_logs=logvis,
+        rep[kind] = dict(blocks=len(bl), sampled_slots_without_block=unavailable.get(kind, 0), pump_txs=len(ev), canonical_events=canon, events_in_logs=logvis,
                          log_truncated_txs=sum(e["trunc"] for e in ev), recorded_events=got,
                          completeness=round(got / canon, 4) if canon else None,
                          ci95_block_bootstrap=boot(per_block),
