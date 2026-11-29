@@ -15,6 +15,7 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 | L09 | Fast loss-cutting distinguishes winners | Jun–Jul + 15 Oct | Supported as an association only | Mechanical part and causality untested; RC01 tests the causal version. |
 | L10 | Free single-connection public feed records the complete event stream | Claude workspace, 25 min, 29 Nov, 100 canonical blocks | **Disproved within scope** | 88.7% of canonical TradeEvents recorded in random slots (95% CI 84.6–91.8%); 33% in slots around reconnects. Every gap coincides with a server-side drop (6 in 25 min) and loses 40–69 slots (~16–28 s). The 0.5% "break" rate from `check_coverage.py` on the same data does not measure this (D06). |
 | L11 | Two parallel connections to the same endpoint close the gaps | Claude workspace, 12 min, 77 canonical blocks | Inconclusive (short test; improved, not closed) | Random slots 197/197 (CI 98.1–100%); reconnect slots 58.9% (CI 54.1–63.5%). Drops are often simultaneous on both connections, so redundancy within one endpoint cannot close them. |
+| L12 | Don's Mac recording (13.5 h, 28–29 Nov, free endpoints) is complete enough for exit research | `validate_blocks.py` on the Mac, 29 Nov 04:53 UTC: 40 random + 80 reconnect-adjacent canonical blocks | **Disproved within scope** | Random slots: 193 of 355 canonical TradeEvents recorded = **54.4%** (95% CI 49.2–59.5%); 14 of 40 blocks missed. Receipt delay p50 10.5 s, p90 26.9 s, p99 45.6 s (vs p50 1.8 s from Claude's workspace on the same endpoint). 1,975 reconnects logged (PublicNode timeouts included, so the reconnect stratum is diluted; the random stratum is the estimate). Coverage checker on the same data: 16.4% breaks, again understating loss (D06). Data preserved, not deleted; excluded from RC01 testing. Cause not yet isolated: Mac/home network throughput, Python 3.9 transport, or endpoint treatment of a lagging client. |
 | RC01-dev | Sell-absorption exit beats fixed hold on identical entries | 15 Oct dev data, odd hours (holdout within dev) | Development only, no verdict | Parameters frozen (see spec). X3−X1 paired: −0.001 SOL/entry at 1 block (CI −0.042 to +0.038), +0.004 at 4 blocks (−0.034 to +0.042). Leakage-null check: not beyond the null. Not an acceptance test; prospective test pending. |
 
 ## Implementation defects (now barrier checks)
@@ -26,7 +27,7 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 | D04 | Coverage checker excluded zero-fee trades and chained on the SOL side | Reported 15% missing on Don's 6h recording; mostly artifacts | Token-side chain, all trades included |
 | D05 | 15 Oct studies treated the Mayhem agent's trades (24% of rows, 39% of tokens) as participant trades | Buy-flow and wallet features in L04–L08 include synthetic house trades whose price impact is ~10.8× their SOL | RC01 uses non-agent flow. L04–L08 flagged for re-audit; verdicts not changed until re-run. |
 | D06 | `check_coverage.py` reports reserve-chain *breaks*, not missing events | One break per token per gap, and tokens with no later trade never register: 0.5% breaks vs 11.3% events missing on the same data | Use `validate_blocks.py` (canonical-block comparison) for completeness. Checker kept as a cheap continuity monitor only. |
-| D07 | Recorder keeps only "Program data:" log events | No loss seen in 100 + 77 canonical blocks (log events = self-CPI events, 0 truncated logs), but truncation is possible | Monitored by `validate_blocks.py` (`log_truncated_txs`, `events_in_logs` vs `canonical_events`) |
+| D07 | Recorder keeps only "Program data:" log events | Confirmed real but small: on Don's validation 8 of 1,231 pump transactions had truncated logs and 3 of 876 canonical events in the reconnect sample were absent from the logs (0.3%); none lost in Claude's 177 blocks | Monitored by `validate_blocks.py` (`log_truncated_txs`, `events_in_logs` vs `canonical_events`) |
 | D08 | Recorder does not store quote mint, Mayhem flag or in-block transaction index | Non-SOL curves are assumed to be dropped by the v_sol>0 filter (unverified: the recorder never stores quote mint, so a non-SOL event with v_sol>0 would enter the data in the wrong units); ordering must be inferred from receipt order (0.2–0.4% discordant pairs vs in-block order) | Full IDL decoder written (`validation/fulldec.py`); recorder change deferred to avoid interrupting the running recorder |
 | P01 | Process: RC01 leakage-null barrier (B3) ran after dev holdout results were read | Barrier order in BRIEF section 4 not respected for dev results | Dev results carry no verdict; for the prospective test all barriers run before results are read |
 | P02 | Provenance: the command that built `paths.parquet` was not saved | Dev dataset not reproducible | Resolved 29 Nov: `data_build/rebuild_paths.sql` reproduces all 3,084,591 rows exactly (EXCEPT ALL = 0 both ways). Note `is_dev` = creator **or** payer. |
@@ -53,11 +54,12 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 - A3: tokens that graduate during a hold are valued at their last curve state (48 of 700 RC01 entries).
 
 ## Open questions
-- Q1: Completeness of Don's 13h recording (run `validate_blocks.py` on his Mac).
+- Q1: Answered by L12 (54.4%). New Q1: which factor causes the Mac's 10 s median lag — test one change at a time (endpoint set, connections, Python version, network).
 - Q2: Are the drops caused by client backlog (server closes slow consumers) or by the endpoint? Lag rises before most drops; not proven.
 - Q3: 1,908 SOL-quoted launches before 20:00 on 15 Oct have no curve trades in the dev table: confirm they had no landed trades.
 - Q4: Power: at the RC01 paired SD (~0.35 SOL), detecting +0.01 SOL/entry needs ~12 test days (~60 days total at 60/20/20); +0.025 needs ~2 test days. Day clustering will raise this.
 
 ## Data unavailable / pending
-- Multi-day recent data: Don's recorder (started 28 Nov). Event completeness not yet measured on it.
+- Multi-day recent data: **none usable yet.** Don's recorder data fails the completeness gate (L12). RC01's prospective test cannot start until a configuration passes `validate_blocks.py`.
+- Don's Mac disk was 98% full (8.6 GB free) on 29 Nov; the recorder uses about 15 MB per hour.
 - PumpPortal trade feed: metered, not free.
