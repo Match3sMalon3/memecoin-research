@@ -45,3 +45,18 @@ Frozen on the 15 Oct development data under BRIEF v1.1 section 6, **before any p
 - Fragility: removing the top 5% of paired differences turns every X2/X3 advantage negative.
 - All three exits lose money in net terms on these entries. Exit skill alone would be a partial result even if confirmed.
 - Observation (not a finding): on shuffled paths active exits beat the fixed hold by about +0.05 to +0.07 SOL, far more than on real paths. Real price paths after a drop recover more often than random ordering would, so selling into drops is penalised.
+
+## Amendments
+### A1 — v1.1, 29 Nov 2026 (referee findings D09, item 2, item 4)
+- Execution timing: every decision is a block D; execution in block D + delay at the state after the last recorded trade in or before that block. Entries use the same rule. Fixed hold and time stops convert seconds to blocks at 0.2163 s/block (measured).
+- Execution status recorded: ok / graduated (A3, reported separately) / window (excluded).
+- Because execution changed, the even-hour selection was re-run under v1.1 (no odd-hour or recorder data used). It changed:
+
+| Delay | X2 v1.0 → v1.1 | X3 v1.0 → v1.1 |
+|---|---|---|
+| 1 block | SL 15% TP 300% 15 s → SL 5% TP 300% 30 s | Δ10 2% θ0.5 → Δ2 2% θ0.25 |
+| 4 blocks | SL 15% TP 10% 15 s → SL 15% TP 300% 15 s | Δ2 2% θ0.25 → Δ5 2% θ0.25 |
+
+- These v1.1 values are the frozen parameters for the prospective test (`rc01/results_v1.1/frozen_v1.1_lat*.json`).
+- Sensitivity scenarios added (no selection, 4-block parameters): 10, 33, 51 blocks = measured receipt delay p50 workspace, p90 workspace, p50 Mac, plus an assumed 2 blocks to execute. Accessibility is not claimed from 1- or 4-block results.
+- v1.0 code and results preserved (`rc01/v1_0/`, `rc01/results_v1.0/`, tag `rc01-v1.0`).

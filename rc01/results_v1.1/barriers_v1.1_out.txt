@@ -1,0 +1,10 @@
+deterministic tests: ALL TESTS PASS
+B2 zero-move round trip True
+B5 participant trades off by >2%: 0.33% | agent trades off: 97.4% (mechanism)
+B1 LAT=1: executions checked 96186, violations 0, status {'ok': 95641, 'graduated': 545}
+B1 LAT=4: executions checked 96186, violations 0, status {'ok': 95631, 'graduated': 555}
+B1 LAT=10: executions checked 96186, violations 0, status {'ok': 95586, 'graduated': 600}
+B1 LAT=33: executions checked 96186, violations 0, status {'ok': 95366, 'graduated': 820}
+B1 LAT=51: executions checked 96186, violations 0, status {'ok': 95159, 'graduated': 1027}
+B7 exclusions: {'nonstandard_curve_R1<20': 0} | tokens 27209 | curves completing on 15 Oct: 750
+ALL BARRIERS PASS
