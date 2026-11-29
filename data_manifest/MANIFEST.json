@@ -1,5 +1,21 @@
 [
  {
+  "path": "MANIFEST_v1_2026-11-29.json",
+  "bytes": 8471,
+  "sha256": "7715dcc8b170bd367a768547d70b565dd598026fb062b44d9b24401069092cfe"
+ },
+ {
+  "path": "README.md",
+  "bytes": 1689,
+  "sha256": "d4ea5be940435644255ed1226bf824b627d392c6bd584733af1f3e17c25c9e27"
+ },
+ {
+  "path": "derived/oct15/completions.parquet",
+  "bytes": 57037,
+  "sha256": "e6f01bef0cd6f3120637d0bbe3ffeb1b0f20de92d7120aa9316a936c53c447fe",
+  "rows": 1067
+ },
+ {
   "path": "derived/oct15/paths.parquet",
   "bytes": 99334115,
   "sha256": "5e416d224dee5a2651e462bd1c6a6a4d5b6c54766ec22e482c15b9fab02eda17",
@@ -34,6 +50,11 @@
   "path": "prospective/claude_workspace/2026-11-29/single_conn/validation_report.json",
   "bytes": 158459,
   "sha256": "2f5be07f580fcfcfed3fb4c2ec38f910d4f5babefed31a16489db7f1ed5d44a6"
+ },
+ {
+  "path": "prospective/claude_workspace/2026-11-29/single_conn_backfilled/backfill/pump_backfill_475211692_475217407.jsonl.gz",
+  "bytes": 470134,
+  "sha256": "8db52ac5b83ef6b37c883ddca8f810f9acc13b05f94fda4e3890005b0885c64d"
  },
  {
   "path": "prospective/claude_workspace/2026-11-29/two_conn/recorder_format/pump_20261129_04.jsonl.gz",
@@ -263,5 +284,40 @@
   "path": "results/rc01/search_record_lat4.json",
   "bytes": 5052,
   "sha256": "185ed7e1e35d95be474fd6307bf76693cf74d894c810503cd9fab27fbd60e23c"
+ },
+ {
+  "path": "results/rc01_v1.1/barriers_v1.1_out.txt",
+  "bytes": 706,
+  "sha256": "a31dfd039f5cff1818ab1be12f9fae7feaa93cad98590998de70ca38aaedfc2b"
+ },
+ {
+  "path": "results/rc01_v1.1/frozen_v1.1_lat1.json",
+  "bytes": 103,
+  "sha256": "be272bf9786d87d372bc4c3db15ae2fe6d5d25a74a370427bfc584d94c63ddeb"
+ },
+ {
+  "path": "results/rc01_v1.1/frozen_v1.1_lat4.json",
+  "bytes": 103,
+  "sha256": "ba2f73f852a4c5f746ab82291f85f4e6bc2974b72a6e9a6500f1f1a6b1622423"
+ },
+ {
+  "path": "results/rc01_v1.1/null_v1.1.json",
+  "bytes": 10192,
+  "sha256": "bff6b520d632290be9c9f9cd8228c1b17baef2b6bafa222d9d3585fcc3df7e7d"
+ },
+ {
+  "path": "results/rc01_v1.1/rc01_dev_results_v1.1.json",
+  "bytes": 23178,
+  "sha256": "c086ddaff409e89a47919668701e6a2ed159a76970a9e9316126dcca35d9f3b1"
+ },
+ {
+  "path": "results/rc01_v1.1/search_record_v1.1_lat1.json",
+  "bytes": 5040,
+  "sha256": "45288995986148b1c12de6eb460da0e28e0565a971b2437f023634baf8af44fb"
+ },
+ {
+  "path": "results/rc01_v1.1/search_record_v1.1_lat4.json",
+  "bytes": 5051,
+  "sha256": "0335c1e1cb305e7c267b20907ad297d796fa18caad30cd2469afb3e9e442483c"
  }
 ]
