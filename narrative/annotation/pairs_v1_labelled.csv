@@ -1,0 +1,161 @@
+pair_id,stratum,a_name,a_sym,b_name,b_sym,a_mint,b_mint,family_id,label,annotator,blind_to_outcomes
+0,exact,NotForSale,Molly,Molly,MOLLY,,4qQUEEn3KrJ5hwefKVWtNjhG3N7Ts96gqWeAcFWLpump,473,ambiguous,claude,True
+1,exact,GROKLET,GROKLET,GROKLET,GROKLET,,6qQVGjppc77sdEv3R8apBSAexnCwgfXPJo3G9VQDpump,4079,copy,claude,True
+2,exact,MOG,MOG,Mogadishu,MOG,,Gzv82QQKaFYbCqTDaJj9jwYeLSCKbNXuqQcuZEs1TELE,2338,ticker_collision,claude,True
+3,exact,BYTE,BYTE,OTC works fine ,BYTE,,35BdrG4x6G1vbUkBukJmv7z11ox8qpQbNWGxLhGGpump,4405,ticker_collision,claude,True
+4,exact,POPDOG,POPDOG,POPDOG,POPDOG,,CJ96t5rLa8hgUCcNq1wWw8L2mwx5hnQPZqveBL8Upump,4410,copy,claude,True
+5,exact,let,let,let,let,,2ftsCdWztPtTiyEFCJg2sMzYK7bXKgwFPTemoyWrpump,4477,copy,claude,True
+6,exact,QUENTRA,QUENTRA,QUENTRA,QUENTRA,,623etvxVgn517LvfPcyothY4RuEVb3m3CrJiDyStpump,6421,copy,claude,True
+7,exact,The Big Mama Food ,FOOD ,food INU,FOODINU,,G2XBW6ti5jGTeQDFRCraSRyMVS6PforuRLkHXFvHpump,463,generic,claude,True
+8,exact,XCHA,CHAIR,chair,ch,,2w5jtV7JYpx7YPucNmykKmjaFUteugxEkHLnNcodpump,457,ambiguous,claude,True
+9,exact,MoonGoat,MGOAT,MoonGoat,MGOAT,,DsQNJU2MG9VvpSiquwppbhSdMYTJ5fuaHeAnXogKpump,320,copy,claude,True
+10,exact,Rig,RIG,Rig,RIG,,Hhn5NS1GP7eXAkzP629vtKEWATw8DnBhnvMPFFmxpump,2991,copy,claude,True
+11,exact,Genny,GENNY,Genny,Genny,,4YQsG9rkvLvt86gCtDBjYMWoaAUfpFjYegwbkfokpump,4572,copy,claude,True
+12,exact,coge,Coge,Cate Doge,COGE,,9BBfQnhFA22G7e5EmfaLDh9nMhBjrZPbzUCkzXqZa4eE,78,abbreviation,claude,True
+13,exact,ACCELERATE,ACCELERATE,ACCELERATE,A,,8YYtXBHPeN472DWsBYwPBG5BbDVG1CJrUYLT9ewRJLiZ,7897,copy,claude,True
+14,exact,The American Eagle,EAGLE,The Icarian Eagle,EAGLE,,G79i32AgrJ3K8kzHHzmtE7WrewBwbgdGcxpAPcZipump,2218,generic,claude,True
+15,exact,Froovik Fund,Froovik,Froovik Fund,Froovik,,ENZHY8haSWnQ5EjYd2yGFVpUiWr9t19Mb2iD66vdoNLe,5239,copy,claude,True
+16,exact,Yes,Yes,WILL THIS COIN GO UP?,YES,,4cXjoViA8kMUFbrztPdbZU2zDmxjLwmZy5QQzSDHpump,1009,generic,claude,True
+17,exact,Life Before ChatGPT,LIFE,solana life,life,,6jSTZezSkTRbLyqTwv7rZn2gUitFLJznL2gRv8jfGzHY,187,generic,claude,True
+18,exact,Sugar Inu,SI,Free Baby Sugar,Sugar,,7vogucujxyNvhkBevbJnrEaZmedVC8KTs9EvgGCSPBrD,1692,generic,claude,True
+19,exact,STOP,STOP,Don’t stop,stop,,FhdabVLyi8MjuoEmxFRimmz8mtzo4mmTb1xhiCcyg9up,1126,generic,claude,True
+20,exact,mayhem,sir,Mayhem,MAYHEM,,DX3d9fHexGpjU4QdJdMJaq8uQLpGbukdqxo3K8Aspump,27,copy,claude,True
+21,exact,Tony,TONY,Tony,Tony,,8HJHPqGnuSK1SAsicxn5zfNGpLXQSQAF9mNnsWV7pump,3629,copy,claude,True
+22,exact,Unsaid,UNSAID,Unsaid,UNSAID,,5WZZWT9CmTmu4VR7EiqcL6At727gtCSH1hoXCF8zpump,2573,copy,claude,True
+23,exact,Luna,Luna,PianoCat,LUNA,,iLp6ePPwpMLmdrSFzxGdpfUwynEaMxhePibw8pzpump,162,ambiguous,claude,True
+24,exact,Repos,REPOS,Repos,REPOS,,CaUhwNuHsMXfES6bdnUoAfU9FPed19hyHDV8Sx1Dpump,4030,copy,claude,True
+25,exact,Hoodie Pepe,HOPE,THEY JUST SAID NAME,Hope,,DpryRVfEKXvNaTbojJ6dpMUAiHz62aK337HzKP7tpump,904,ticker_collision,claude,True
+26,exact,Unsaid,UNSAID,distrubted made it look at tweet,UNSAID,,2SpPUENEq3hhUL7xcwCBXyVfyHNA5qgEvxSc1YFApump,2573,ambiguous,claude,True
+27,exact,No risk No rari,Rari,No risk No rari,Rari,,2r3wU26QgpcwWYKzS4Dqq6PRNiWSrsQF4KYqUrNNpump,449,copy,claude,True
+28,exact,Lily,Laleeluu,Project Lily,Lily,,6u55WJyULJgc4kQKmhNFU2yD8m8Dfayb8qCaBk185L5p,1719,ambiguous,claude,True
+29,exact,Doomed Rocket,DOOROC,RICKY&MORTY,DOOROC,,EbaVspVLPRPf4m5A2waKH2WZXrZAWAu9btidzwZBpump,111,ticker_collision,claude,True
+30,exact,NiggaCoin,Nigga,Nigga,NGA,,6wQHQAvwik69eYdveqn4yvH4LzTsiMzB76yzmvwcpump,2328,copy,claude,True
+31,exact,low cap gem,gem,low cap gem,gem,,DXs1ePZbDQyJJZnME8NeKMcs1Dw4ckjxWnduQGKppump,1393,copy,claude,True
+32,exact,Robinhood,HOOD,Robinhood,HOOD,,2Eoh1XjABs74dknZFADqPfyXA9miyqvfb44RNa6ypump,1879,copy,claude,True
+33,exact, Glorpian CyberDeng,CYBERDENG,Glorpian CyberDeng,CYBERDENG,,B7LdykJVQuX4EoCf9c4PY71rznfT5BbfJFxzBnRppump,1717,copy,claude,True
+34,exact,67%,SXSN,67%,SXSN,,H4Yf2PFsYCzPDt6Gp1XcHdfjevRQRjAWcWaPCEgcpump,23,copy,claude,True
+35,exact,🐸 Moon Frog,$MFRG,🐸 Moon Frog,$MFRG,,6PZuQuhHhwz9ofmkbegzoz68sufkiUEEg6TqRm4Vpump,48,copy,claude,True
+36,exact,DODO,$DODO,$DODO,$DODO,,Hf7nBxGpXCqaLCMzyCmxqUd4aAyLw9wgmTo5UYrMpump,216,copy,claude,True
+37,exact,DODO,$DODO,$DODO,$DODO,,AKMZxFDeAryTUVogjiuPrE9gxWMjJ37RaAPSDmkzpump,216,copy,claude,True
+38,exact,Pspsps,PSPSPS,Pspsps,PSPSPS,,A9puPrZTseDb8XLo4i6H1kNMFGTSJ6WrgkXv7Dt4CkNx,5403,copy,claude,True
+39,exact,Minnie,MINNIE,STONK ONE AT 100K,MINNIE,,GsmpLMVqNYVyZ41A9nziuEFuKVLwfTg8RwqtMSJ9pump,2043,copy,claude,True
+40,exact,INSANE TEK check tweet,WTFFF,INSANE TEK check tweet,WTFFF,,9fnNg7jbSCpSEPsS6qXZCKcaxUuNXoQX198zXUSP1teU,1047,copy,claude,True
+41,exact,muse jensen,mensen,muse jensen,MJ,,4cWRJyy3qbSG51CxVmaWXPoKvqfy5KcDryZDDNKypump,1287,copy,claude,True
+42,exact,none,none,,,,HiFHMUMELdRiA9tf3T6fMVsR2bckVLXwrmNNdXZMpump,5029,generic,claude,True
+43,exact,mayhem,sir,Mayhem,MAYHEM,,5iZWD2YUQ1jRn2Wdqah5TndxUutau18nDRn2EhNYpump,27,copy,claude,True
+44,exact,NiggaCoin,Nigga,Nigga,NGA,,5acoYU7mgUPbBj8rWPBouV1s5e9YiGi5en5rksBfpump,2328,copy,claude,True
+45,exact,Pump Bank,PUMPBANK,Pump Bank,PUMPBANK,,CDPY16vD2f8XajMQmt7zH4migbBZ8ythGJhfkQEDpump,4111,copy,claude,True
+46,exact,LION x PEPE,LIPE,LION x PEPE,LIPE,,Df2xK1dnGJCwatC6NVg3hsX4x3jry85Wm4NAYPhApump,6078,copy,claude,True
+47,exact,uinhim,uinhim,uinhim,uinhim,,5rjmPQmxBiAKmYgX7KKyPFabKp2WAcnMF9Zjf16ypump,74,copy,claude,True
+48,exact,Elon coin ,musk ,Elon,Eloncoin,,7SPcsrLwYaRQvTB14SoApr1JPdRM3EERPUEKXyHspump,591,copy,claude,True
+49,exact,MoonGoat,MGOAT,MoonGoat,MGOAT,,BGdkZUnwJ5GZAf4AEaVXCCgvUvcq9TqmMPuLcckipump,320,copy,claude,True
+50,exact,Save The Kids,STK,Save The Kids,STK,,GUKPDr3xzazJYsUnvi8o9jWdQgkJ3DogCAnjqfxzpump,7541,copy,claude,True
+51,exact,DODO,$DODO,$DODO,$DODO,,Ex44qBgiZ5iBA9PQaGBXBax6tSfPBSTZABZaNw4spump,216,copy,claude,True
+52,exact,Buy The Fear,Fear,Buy The Fear,Fear,,4SyfdaFKWCSwWRCFyKjgDzesxiuTpdnkcfyLGDcgpump,1734,copy,claude,True
+53,exact,goat coin,$GOAT,goat coin,$GOAT,,D34HF1ESb1J5Vqq9np9VPZ1hzJYvrrhbh1uxCjRTpump,3,copy,claude,True
+54,exact,Delta passengers,DP,Delta Passengers,DELTA,,EWYJEerU9prWxXHV2N7hpz8r2QxREp4PaLgTM43bpump,5815,copy,claude,True
+55,exact,be the change,change,BE THE CHANGE,CHANGE,,EcYXKJB5hAWLFcvYmUMMbgLfytzpDM8xnszDT3Zpump,5533,copy,claude,True
+56,exact,BUSINESS,BUSINESS,Business,BUSINESS,,GqMkpoTvgHvPE444kYZQc4cC6nggrc9ZKsu8KPwhpump,4682,copy,claude,True
+57,exact,RemilioStrategy,REMILIO,RemilioStrategy,REMILIO,,CAVGo6AEvBrpPiJK1B6grkvwTJ1bMV7ZqC7dXbqAo5eY,801,copy,claude,True
+58,exact,Feral Specter,FERSPE,Feral Specter,FERSPE,,GKJWGXYC74GaUpdRZF4nWfjCREiYQUUYF8j5grvJpump,192,copy,claude,True
+59,exact,brickcat,brickcat,brickcat,brickcat,,2Ezw5krXbe7JjbWwuwWLgbLSdT2dtNpLkbS5X8Gqpump,6218,copy,claude,True
+60,contain,Arcadepad,ARCADE,arcade.gov,arcade.gov,,CSfhaPSDBhfiuEPGbbYVnHkmaEm3jD4H9yaQTJmDsVcb,1244,generic,claude,True
+61,contain,sentinelcrypto.app,SENTINEL,MNx SENTINEL,MNXBOTT,,G7VmsofjCuY3AkZaXDeaBGcnJTyqarSfmB4gtqdApump,3298,generic,claude,True
+62,contain,Raccoon Inu,RACINU,Nibs the Dwarf Raccoon,Nibs,,GTixp7zcdaqLj99ErTLBWX8SmbnxLVFTJVE6xyA1CqDH,2148,generic,claude,True
+63,contain,Raccoon Inu,RACINU,Fishothy The Raccoon,fishothy,,EFj28aGsJ1S4xsD2UyQH7GYHYrckCkYHiJ3PRaASpump,2148,generic,claude,True
+64,contain,Jean Phil Coin ,JP,Acceleration Jean Phil,$ACC/PHIL,,9oH4iTTrPF5Yh9Rzzzdxoxu7KVo1J5xTAZQdPDdbpump,1264,copy,claude,True
+65,contain,PENGU,PENGU,sisyphean penguin,S&P,,DSNGFcZhS7cT6Lyhv233bb1AqS6fmEshXNsmvhSPpump,2204,generic,claude,True
+66,contain,Ledger Opus,Ledger,Ledger Atom,LA,,3HrN3CbACez2XCzmLVVCKxTCghSg3AD1zAnTdLShL4kU,4282,generic,claude,True
+67,contain,Faggot,FAGGOT,FUCK ALL YALL FAGGOTS,SLOW NIGS,,5fFXV9k1DgWUvpd8qFx1YyyohoCE27GT1rvfLXh2pump,2551,generic,claude,True
+68,contain,OPERA MUNDY,OPERA,Operating System,OS,,8Di3D8gCDtiP5v9x2nQpKqFB5wBQ1x9ATVXjTgmMpump,4917,generic,claude,True
+69,contain,CALLOUT,CALLOUT,one good callout is all it takes,1,,DdY6cFZWaRTx2paFd7HWPsLSrV3WjKyseAWFo4Z9pump,358,generic,claude,True
+70,contain,Pokémon ,Pokémon ,Clash of Pokemons,CLASHPOKE,,3ZcQwVwjxbKyPXzzbgTZUfXXvUGSMxCQD4zxQBMEpump,710,ambiguous,claude,True
+71,contain,Justice for little Javier,Justice,Justice for Slime,Slime,,FT6jESEDoroNHrB4d16bgwhdr7cfdUgBUGSXhpovpump,649,generic,claude,True
+72,contain,Justice for little Javier,Justice,Justice For Nidal Malik Hasan,NIDAL,,36yFughrjvLeWTdeqpVhWvWmign6Jc53wAMJuzuFpump,649,generic,claude,True
+73,contain,ditto,ditto,#1 post on reddit today,WTF,,Fkk3rXF8VZgaV1iKJm1RoTnWHtLfKRe8dgaLVK4YYbY9,2583,generic,claude,True
+74,contain,Halloween,HALLOW,Halloween Hippo,HLLHP,,GvEG8Na4NKajahvNBwbDf1HFoK6xHH1tiwRKYRkzpump,1423,generic,claude,True
+75,contain,potato,pot,Couch Potato,COUCHPOT,,GpHMfQrWBVpFqYf2Vk1vvkx36JsfmfbZgN4rJQnadZQ8,1434,generic,claude,True
+76,contain,Diamond in the mud,DIAMOND,Diamonds Retarded,DRetard,,8n6B5fjsKZHfEBfjJDWdNKgQbtnSuTyStofwfNqGpump,130,generic,claude,True
+77,contain,Bottle Inu,BINU,Bottle Pump,BPUMP,,7dd2ZDbkYUrngFrLoHNuKNZ27Lm7j7QXs8KFM416x3GN,4393,generic,claude,True
+78,contain,PeePee,PeePee,PEEPEE DEV NEW TEK,YOOOOO,,87QtLbX7XG7ogBP5Kyr6Z27nLNR2ivxVphNDsLUQ54ga,744,copy,claude,True
+79,contain,Guilfoyle DIVA,HONEY ,Honeypot,HONEYPOT,,BmiBbiMYFzF9e559eute9F8Quy6XbtVdiS6LzghUUFc,207,generic,claude,True
+80,contain,trench life,trench,The bed trencher,Carly,,E7BP8WUg5BPkZHRUNTm2g8f2TVNyZVPGgwThD3a4pump,49,generic,claude,True
+81,contain,Shooter,shoot,FUCK SCHOOL SHOOTER,FSS,,2Zi7JHopJMzMcGvH7oqpzGuKsqBeBp25NBMBakuPpump,6266,generic,claude,True
+82,contain,ditto,ditto,MOST VIRAL REDDIT TODAY,YO,,D2586FoyL2u3whajwkfaXa3kh6VnqcU9cpAfjeWk9HnL,2583,generic,claude,True
+83,contain,Pink Panther Riot,PANTH,Pink Panther,PANTHER,,4ekFBKwA6TgSrTnaNXeGNpUZYgiwMb3imWJyBjGVpump,3044,copy,claude,True
+84,contain,Motioncoin,CASH,Gramotion,GRMTN,,onYQSFPB2obShWkCFB5Y9LKLSXSa32VvESBc3bTpump,1394,generic,claude,True
+85,contain,coded,coded,Vibe Coded,VIBEC,,BJYt2a4kmEed3dLQ4uQzwrkQebT6SKHCtRczY9Lv1i1F,1785,generic,claude,True
+86,contain,LevelCode AI,LEVEL,Levels,LEVELS,,4rLb96EDDTtqU5gseA3jJyup33AhM3nn8QFKmtdfpump,2447,generic,claude,True
+87,contain,White Paws,FLYING,Flying Pepe doop,Flyingpepe,,Rm7oxwMsVLcYUVFeCCiQU6apnXoQJo8BaqgJPt8pump,179,generic,claude,True
+88,contain,Bottle Inu,BINU,Bottle Flip,FLIP,,CqkMPf6NxDbYvLBF2GAexg92JCfNi7uucHqkez6Jpump,4393,generic,claude,True
+89,contain,what’s up ferre ,FERRE,Feral Reactor,FERREA,,3poGEvNViYBDm1CNYUtRr3VJZ43rjzpTGGCFNmVepump,4025,generic,claude,True
+90,contain,$NOCHILDR,child,Save the Children,STC,,Bp7t1ju9NRtrzmvP9zYWm6QH6bLgtVsL5ecPH7g1pump,1491,generic,claude,True
+91,contain,Tiger Woods,Tiger,Altai the Tiger,Altai,,2XeyvTJG3ZjtabLjqmFttUiSmQkkNqRP55uTgVrfTMzn,1210,generic,claude,True
+92,contain,SAD DAD live ,SUICIDE,SuicideGPT,SuicideGPT,,5mpdrQQEtR4g4o1hBssPQj8YKoJYAPKzYjZ22z2q1W5v,3313,generic,claude,True
+93,contain,NiggaCoin,Nigga,coldest nigga breathing,cng,,CoLDLbwHjkKzid9iPUtNbezTq4pd1rK3gKtpd8REnigg,2328,generic,claude,True
+94,contain,Apple,Apple,Apple Intelligence,AI,,9MWWTriu1jZGtvXVJdX9Q2n4uJ3oE6qpCB4prY21pump,58,generic,claude,True
+95,contain,CHAIN,CHN,which chains?,which chains?,,AxhBmgxRdqvY3RYJt2B7tzYuzrM2aZQisdtQZTz4pump,2460,generic,claude,True
+96,contain,Super Inu,Jackie,SUPERGOON,SUPERGOON,,BByccYjzUVrZwLSMyFFrrueJRjRofHviJtzaJDukpump,169,generic,claude,True
+97,contain,Now he,NOWHE,Nowhere Pad,Nowhere,,k2CDSJaA3HbvgQrFctTpEiQnNrKcEjnxP8uegLZpump,4113,generic,claude,True
+98,contain,NiggaCoin,Nigga,SolNigga,SolNigga,,4wMFrtzBF5wuRWmPmMNhgYsvfbtDyifwyfzDBmQ5Vy6i,2328,ambiguous,claude,True
+99,contain,XArena,ARENA,FlyArena,FLYARENA,,9nXtZ6R4mjBLa94Jro32khSVg2XH2A8Sh85JwnTTpump,3432,generic,claude,True
+100,bridge,TESLA,$TESLA,Hovering Tesla Roadster,HTR,,Az4oz2CFjaqUikvuDkgatw6VaxGZeHispvmaEc1apump,7,generic,claude,True
+101,bridge,Ryan ,Ryan,Rya,Ryan,,4iWDbGXLZMdtzxLtTjuNxB9mqiYf7jBjKogZHdiapump,3324,copy,claude,True
+102,bridge,trench life,trench,GTA 6 TRENCH CULT,MARAUDER,,GxJmLCAQHyGXwrarGyi9gGU8EHnXDZQf6KFHoGpMpump,49,generic,claude,True
+103,bridge,Luna,Luna,The Odyssean Dog,Luna,,HFtvF6mvkMsz5GB8Axe5QpkfcbiiBFsZmXT8a4kXpump,162,ticker_collision,claude,True
+104,bridge,Rare Tiny Frog Afia Birago,Afia,Afia Birago Frog,Afia,,Bdof2dvQTq1WjjPptkvyiHKErSvLULfgTPDCyr6Lpump,3488,copy,claude,True
+105,bridge,HIGH QUALITY SHIT,HQS,High Quality Shitter,SHITTER,,7RKAjPFKzCsiRCW8aJdNZ6KmtZgGtvgrst7mLMMuiTG7,3943,copy,claude,True
+106,bridge,The AI Hacker,PENTAGI,Multi-Agent AI,PentAGI,,26uVEcT466gQV3fgRAZgNtTD2B6Z614Q2nJkLwL7pump,2432,copy,claude,True
+107,bridge,OTTERPRENEUR,OTTER,HarryPotterObamaSonic10Inu,BITCOIN,,7XMdL8iZkHcu2E4CEnRswACwaVYhbHpQoTCkcjrGfrCQ,218,generic,claude,True
+108,bridge,Pumpfun,Pumpfun,1 App Can Change Your Life,PumpFun,,F99Z77XWTSP5ox5q2ABH3mQ8NsMqwp1fZUbmrvJR4Zf7,2059,ambiguous,claude,True
+109,bridge,Dodo Clone,Clone,The Cloned Pony,Capacidad1,,7QiRRxcHhSiTcjKuMUK7aXQJJFGX3P1ho2uqZzapump,3074,generic,claude,True
+110,bridge,MogPad,MOGPAD,MogPad,Mog,,uJxCJBKZGmmYWnr6Dx5wNDHz5ZLAyabx2WCzfYKkMog,926,copy,claude,True
+111,bridge,BetOnBlack,BetOnBlak,BetOnBlack,BetOnBlak,,DVuccXuaAuDBhPjScqKNggFWfRVYFhPaSfruQnj8pump,501,copy,claude,True
+112,bridge,PENGU,PENGU,Ape Penguin Inu,API,,BY2htRyQ7kjnwcSvZWpJZoRzrCcT54pi2436wGeSpump,2204,generic,claude,True
+113,bridge,索拉拉,Solana,HE HAS A SOLANA WALLET,Nihilism,,Hr8esezzLtBjVV9zGDxrBKFW9rCk7jzQWScTQ5Tpump,1151,generic,claude,True
+114,bridge,mayhem,sir,plupskiii mayhem,plupski,,s6zVFhYBgTF9cPNCYaKG7AxyGfM9Ekp8vuJ7JuTpump,27,generic,claude,True
+115,bridge,Doomed Rocket,DOOROC,Doomed Rocket,DOOROC,,DDnKyDKHuGrWT6vw8Nw223BJ8Qk8dNJboc2NuNw6pump,111,copy,claude,True
+116,bridge,索拉拉,Solana,FIRST SOLANA MASCOT,HIMA,,CQB8iqKkJy43pg2heWDJJgMftzBJwdm9ZnFiD6GPpump,1151,generic,claude,True
+117,bridge,ditto,ditto,Number 1 post on reddit today,YO,,4qJQV6azGFZ4LDf1F1wQv3YD2r318zjv8f4mv6owu8vk,2583,generic,claude,True
+118,bridge,TESLA,$TESLA,Justice For Tesla,Tesla,,xmhVsqRR3Cz3dmh46R6nwr3UCJQ9HkJxHeLVfZ4pump,7,ambiguous,claude,True
+119,bridge,Freaky ah,kittylick,Freaky ah,kittylick,,5JXh3KL1Lyo78LhkiNRrz7tSGvo4JH7VyH8nHKtypump,45,copy,claude,True
+120,recall,SUPER INTELLIGENCE CAT,SICAT,Stupid Intelligence,SI,5HfemE5cndd558xKHx3QTu771tAEBq9r3Nh6SBinpump,Eo6q9UZ9Ee4rykMR7uriwtBwrh2tLY9jJmV1g6Yfpump,-1,generic,claude,True
+121,recall,Save The Kids,STK,SAVE Machi,Machi,DKgcFbVyU62Cp21ywEhZXhChRvdWuLEseDXi8rLnpump,6ddNPzizonhDnJ4tE9CLtm4RYFTXnYT21Y7mny1Vpump,-1,generic,claude,True
+122,recall,Doomed Rocket,DOOROC,Doomed Yeti,DOOYET,Gd87cTPNmn1iFNCEuTBJM9SjAWGMRv3XuMHHsY1Xpump,Dfg5ppUFmFiYSZY7vnTFK6BA7S1uN6UBNgjm85Aypump,-1,ambiguous,claude,True
+123,recall,Disaster Girl, $FIRE,Maga Gym Girl ,MGG,HdXNTMG4z2PVU39nYe8teAnBTqVErvpi5TE1H2mFpump,D9bqSYEmSpXQSNQ8ZZrmYrNMGH6izxhqSyKhZdgapump,-1,generic,claude,True
+124,recall,same dev of dope ,WIFNUT,OG TRUMP 1$ COIN SAME IMG,READ TWEET,CJ5QVzwrhJbj3hZsXD1peEUVvSDJiz61A3sf2QGTpump,7yzmgNgVnFrEPXGag9N8fnNw2LMmtddnPixcJYJipump,-1,generic,claude,True
+125,recall,SUPER INTELLIGENCE CAT,SICAT,Tesla Super Intelligence,TESLA SI,5HfemE5cndd558xKHx3QTu771tAEBq9r3Nh6SBinpump,AnX5pwRaGaCvTfEjjVK4mAZbRVFX1iTSK9QBajzSpump,-1,generic,claude,True
+126,recall,same dev of dope ,WIFNUT,OG TRUMP 1$ COIN SAME IMG,READ TWEET,CJ5QVzwrhJbj3hZsXD1peEUVvSDJiz61A3sf2QGTpump,EF4UNam8MuLyyzoCAP7W3b4TEvgu4VGfD57EZpCxpump,-1,duplicate_dropped,claude,True
+127,recall,Black Frog,BFROG,BLACK BEAR,BEAR,DR9ENwDdL5qE6ohd2CoEZr2zhtH4UaHUo3mPaARipump,pgtV9xV2tNBqsgffWrVVUQmyfuCi1J9tVPEShiMpump,-1,generic,claude,True
+128,recall,Black Frog,BFROG,🐸 Moon Frog,$MFRG,DR9ENwDdL5qE6ohd2CoEZr2zhtH4UaHUo3mPaARipump,JDagSieqesCjFG4wCYFRDdcAx3mZBXG8DYzDnJ3fpump,-1,generic,claude,True
+129,recall,Agent Jensen,JENSEN,Model AI Agent,MODEL,74e286sHKA9C57DNm8giWS7EniTvSNuuAXkaLaQRpump,A6nzLoVSAkK3HAtspqCeCiQa8qpu9b1ybPGVCbaEpump,-1,generic,claude,True
+130,recall,aliencoin,ALIEN,Alien Shiba Inux,INUX,5mYoBbCXuJtmMKRHFwKtuaw71iDzGkGEnUGdM8Capump,5T4ESBUmoAsV1TErxe6af99x74P3Kp6mnjZNEn8npump,-1,generic,claude,True
+131,recall,Grok Chan,Grok Chan,Grok Imagine,IMAGINE,BJFDJkMXLcJDZgjk2xuBbMg4Quo2KfVZwccVvRiEpump,4ALtWeMNkukjc7bBT7gECqqXFYjiLTKGXt24LRHcNUDp,-1,generic,claude,True
+132,recall,MOON,MON$,Moon Muncher,$Munch,C7VD3rPpHpzJV5oK3nYtscHgvZ8Zs1H8ZEWk7Wgtpump,ExyZiQHSYkBDVttJBfibQwhVV3VmKicFXT2bw9Mapump,-1,generic,claude,True
+133,recall,Dacity Coin,DACITY,DacityCoin,AudaCity,9eSKQqqGg7qbaRNqtx5QAoHGLWbUNXNKTqB7bjYcgF48,A3V3F13wabDfSPQiyDg42nAWidLV8BF17vveKpcmkeeA,-1,copy,claude,True
+134,recall,same dev of dope ,WIFNUT,DOPE 6M ONLY DERIV ,CAPE,CJ5QVzwrhJbj3hZsXD1peEUVvSDJiz61A3sf2QGTpump,dE16t46YomiizVJAoG8utrtgw9ToXXYdGgtcqtmpump,-1,ambiguous,claude,True
+135,recall,Save The Kids,STK,Protect The Kids,PTK,DKgcFbVyU62Cp21ywEhZXhChRvdWuLEseDXi8rLnpump,84Gu7deoouCnNTDQALvc74uBL7QCy4HuePSjE12h3c5m,-1,ambiguous,claude,True
+136,recall,Jack Duval,Jack,Jose Duval,DUVAL,2U7CDyUJhdZJqXo7ygHNRbnNjGkFeHsd21bG8beUpump,31etaFyWYKJEvuAKEQLoJE2PVBfjEoHDXxJFAPcsEWhR,-1,generic,claude,True
+137,recall,BEER MONEY,BEER,MONEY GLITCH,POOP,8AQDZ5AKPjDe1Gn7T1YJqeaW18UEshigqk9HipVapkQK,3UpD1DLtdb8k93Gi74GQvWPe5HSxhq8f7HdsFPFUpump,-1,generic,claude,True
+138,recall,The Flying Roadster,TFR,ROADSTER,TRR,8GbjnzEiLBcSxjqxzWdZR4pec8Aky21KXwjKWGykpump,BNL2xoLEbt5tKS6ZQqQEq6WkQbjULPPtV5w3vaLWpump,-1,copy,claude,True
+139,recall,Robinhood Agents,HOOD,Persona Agents,PERSONA,4FhgqQ5kCx38XMyo1v2XM2edsEgSyrgRh1x2VKqapump,Gtq7Nud8mssGpukF3hF6N5gruAju3MkKzBiNNaSxpump,-1,generic,claude,True
+140,recall,CATECOIN,$CAT,Looksmax CATE,BPCATE,3eWee6L3VfGHb3C1mQFdJdShGPeS67JeiuvbzUoWpump,4PEPFd8kGe7ApWUsBXWZkKiSo4gLorpQSLnk56AJpump,-1,ambiguous,claude,True
+141,recall,2M VAMP EASY ASF,DacityCoin,STONK 100K EASY VAMP,MINNIE,AgcPLhXSPwFqXc8KizPzdB1Yrh3BywT5s7aLwtyVpump,CdkFRFmYxTu5zAPtLX4FCyPdy8EcVd1pHE9ATydYpump,-1,generic,claude,True
+142,recall,Everyone Eats,$EATS,Everyone thought i was,RONNIE,BXQiheZ7vkH1oNNfSkoQJDXJpSLpFaC8giraMDarpump,85JmqyKznUGu8yFr7kgmzqpJb8z3pFG34aHMXoS9pump,-1,generic,claude,True
+143,recall,Reverse Inu,REVERSE INU,Reverse Engineer Anything,REA,ABRqmxFSyhm1edWCpsiHDqL6ixfnr4nX7g6RAkJYpump,DHpNB7T4c3L29iR4MEGXTyFX8Dp2gEQHaMeFUtmu3Kex,-1,generic,claude,True
+144,recall,Wojak Pepe,WOPE,Red Pepe,RpEpE,BAwPzX6upg5v18McRpqPmT19sBKirGVeaLTmpYqoog22,G8oA9oQTSMRE7WN84ynARPGQVpmXMENsbD84odhjpump,-1,generic,claude,True
+145,recall,The Nuisance Polar Bear,PolarBear,Bobo The Bear,BOBO,6AUwxwzeniJ2qNNvWJUiqh9zSwn9URAJ4jv9Jdqapump,GVEx5Ym1WWhLnWnLFnvs4vrEW7yp27mKgo7VumzLpump,-1,generic,claude,True
+146,recall,Wojak Pepe,WOPE,Pepe Doge,POGE,BAwPzX6upg5v18McRpqPmT19sBKirGVeaLTmpYqoog22,CxfsgFmmAcrBUh514EGyKkAhZbxUbSERASbSjP2faimJ,-1,generic,claude,True
+147,recall,The Flying Roadster,TFR,Stationary Tesla Roadster,STR,8GbjnzEiLBcSxjqxzWdZR4pec8Aky21KXwjKWGykpump,BBWh9kUuQh9qTeijPa8ZjcKJWxGJTP92N2NaqpMxpump,-1,copy,claude,True
+148,recall,REALLY GOOD LOCKED 20%,DOUBLE,GOOD BOY,GBOY,FTV4PEPSYGW4FUGw7GELvFL1ADYuWC9R8Xgxn7JDohe8,4ur2tpa2x5dZZmK7oiz4sh8m8FjeRAxYyFcMycLjpump,-1,generic,claude,True
+149,recall,REALLY GOOD LOCKED 20%,DOUBLE,BUY COINS ON X GOOD TEK,REPLY,FTV4PEPSYGW4FUGw7GELvFL1ADYuWC9R8Xgxn7JDohe8,45W28eSjN48WctJkeEcCp1JVJhGEV8q1mmG4Tcv9pump,-1,generic,claude,True
+150,recall,Watch Post,WATCHPOST,Post-Quantum Swap,LATTICE,CGCNWX6bHi9gD3NAhHPX8GVegobNNmfCh1B3qYfbpump,FmN91ABehYnUTYGngLnC6nsuFe3LbcZtCrUnRga5pump,-1,generic,claude,True
+151,recall,The Flying Roadster,TFR,flying tesla roadster,FTR,8GbjnzEiLBcSxjqxzWdZR4pec8Aky21KXwjKWGykpump,EmvEMz8hhbiAkoM1eV5YbeF2vhoKKx7DKur4Jh2Dpump,-1,copy,claude,True
+152,recall,No risk No rari ,Rari,Flying Cat Rari,FCR,AHA7vGK46jUa5DT82RsUpEFkR4K6cD4Yqwn28BYGpump,5tmszzZFosEbyDK2tQJWpZD1cXR5Si7sosUWdSzHpump,-1,generic,claude,True
+153,recall,The Nuisance Polar Bear,PolarBear,lamp bear,BEAR,6AUwxwzeniJ2qNNvWJUiqh9zSwn9URAJ4jv9Jdqapump,Cv2PTYUBzRiiBrLK3b3WPWFwG47nAiwbhHRWubbapump,-1,generic,claude,True
+154,recall,Dacity Coin,DACITY,DacityCoin,AudaCity,9eSKQqqGg7qbaRNqtx5QAoHGLWbUNXNKTqB7bjYcgF48,2GF2MqdK1UkCWYFeuZvwHbDBMJiXGzu45NbenkTGvpNe,-1,duplicate_dropped,claude,True
+155,recall,SUPER INTELLIGENCE CAT,SICAT,Tesla Super Intelligence,TESLA SI,5HfemE5cndd558xKHx3QTu771tAEBq9r3Nh6SBinpump,578Ksv6giQs8nWVzT6a6jTqekkXudFB5PsEbt1fypump,-1,duplicate_dropped,claude,True
+156,recall,THIS IS HALLOWEEN RUNNER,ghostdog,DONT FADED THIS IS ALPHA,HYPERCP2,BuAKJNMCS4bQs8MexACnedQUomKC6xuq4B8kb3H6pump,Ab8CRdLRyKckQY73vKz9KZzBCQN3dopzg1NAKhu4pump,-1,generic,claude,True
+157,recall,You guys are getting paid?,GETPAID,DOGE PAID,DOGE PAID,DfAsjKtVrkT8Jh7uuBE4a2PHN9BmsxGUYRK2N119pump,3sTK7oBxE3R47FuC8gMjpFHp3ps59Pfnq1wguPXCpump,-1,generic,claude,True
+158,recall,Wojak Pepe,WOPE,PEPE BONK,BONKED,BAwPzX6upg5v18McRpqPmT19sBKirGVeaLTmpYqoog22,CTA8zMFmhjV2C8xENbZNGskWPG3BkXFFks1ujeDjpump,-1,generic,claude,True
+159,recall,THIS IS HALLOWEEN RUNNER,ghostdog,This Shit Moons,TSM,BuAKJNMCS4bQs8MexACnedQUomKC6xuq4B8kb3H6pump,9eKdHppVsupcGidZbTQJENaiN2trF9edaGn2HrCHpump,-1,generic,claude,True

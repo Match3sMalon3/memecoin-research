@@ -1,0 +1,115 @@
+{
+ "tag": "b8",
+ "burnin_h": 8,
+ "exact_only_posthoc": false,
+ "identification": "weak (lexical precision 0.60 < 0.70)",
+ "families_N_ge_5": 208,
+ "inactive_families": 11,
+ "active_families": 197,
+ "members": 2640,
+ "graduated_in_window": 62,
+ "zero_outcome_members": 307,
+ "families_with_tied_max": 5,
+ "H1": {
+  "E1": 0.1431,
+  "E1_ci": [
+   0.0834,
+   0.2056
+  ],
+  "verdict": "supported within scope",
+  "mean_null": 0.1293,
+  "mean_first_win": 0.2724,
+  "E4_later_collective": 0.7276,
+  "E3_spearman_rank_Y": -0.1483,
+  "E3_ci": [
+   -0.2058,
+   -0.092
+  ],
+  "E3_families": 196,
+  "E2": {
+   "5-9": {
+    "families": 127,
+    "1": {
+     "win_share": 0.3084,
+     "null_share": 0.1663
+    },
+    "2": {
+     "win_share": 0.143,
+     "null_share": 0.1663
+    },
+    "3": {
+     "win_share": 0.1037,
+     "null_share": 0.1663
+    },
+    "4-5": {
+     "win_share": 0.2625,
+     "null_share": 0.3326
+    },
+    "6+": {
+     "win_share": 0.1824,
+     "null_share": 0.1685
+    }
+   },
+   "10-19": {
+    "families": 48,
+    "1": {
+     "win_share": 0.2118,
+     "null_share": 0.0778
+    },
+    "2": {
+     "win_share": 0.1285,
+     "null_share": 0.0778
+    },
+    "3": {
+     "win_share": 0.1493,
+     "null_share": 0.0778
+    },
+    "4-5": {
+     "win_share": 0.1389,
+     "null_share": 0.1557
+    },
+    "6+": {
+     "win_share": 0.3715,
+     "null_share": 0.6108
+    }
+   },
+   "20+": {
+    "families": 22,
+    "1": {
+     "win_share": 0.197,
+     "null_share": 0.0283
+    },
+    "2": {
+     "win_share": 0.0152,
+     "null_share": 0.0283
+    },
+    "3": {
+     "win_share": 0.0606,
+     "null_share": 0.0283
+    },
+    "4-5": {
+     "win_share": 0.0909,
+     "null_share": 0.0566
+    },
+    "6+": {
+     "win_share": 0.6364,
+     "null_share": 0.8584
+    }
+   }
+  }
+ },
+ "H2": {
+  "H2a_slope": -0.1416,
+  "H2a_ci": [
+   -0.2612,
+   -0.0208
+  ],
+  "H2a_verdict": "supported within scope (negative slope)",
+  "H2b_share_slope": -0.0141,
+  "H2b_ci": [
+   -0.0281,
+   -0.0009
+  ],
+  "narrative_level_elasticity_total_vs_N": 0.8131
+ }
+}

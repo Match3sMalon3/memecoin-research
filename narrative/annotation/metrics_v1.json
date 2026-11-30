@@ -1,0 +1,56 @@
+{
+ "exact": {
+  "counts": {
+   "copy": 43,
+   "generic": 7,
+   "ambiguous": 5,
+   "ticker_collision": 4,
+   "abbreviation": 1
+  },
+  "positive": 44,
+  "negative": 11,
+  "precision": 0.8,
+  "split_same_narrative_share": null,
+  "population_members": 22567
+ },
+ "contain": {
+  "counts": {
+   "generic": 35,
+   "copy": 3,
+   "ambiguous": 2
+  },
+  "positive": 3,
+  "negative": 35,
+  "precision": 0.079,
+  "split_same_narrative_share": null,
+  "population_members": 5911
+ },
+ "bridge": {
+  "counts": {
+   "generic": 9,
+   "copy": 8,
+   "ambiguous": 2,
+   "ticker_collision": 1
+  },
+  "positive": 8,
+  "negative": 10,
+  "precision": 0.444,
+  "split_same_narrative_share": null,
+  "population_members": 8570
+ },
+ "recall": {
+  "counts": {
+   "generic": 29,
+   "ambiguous": 4,
+   "copy": 4,
+   "duplicate_dropped": 3
+  },
+  "positive": 4,
+  "negative": 29,
+  "precision": null,
+  "split_same_narrative_share": 0.121,
+  "population_members": null
+ },
+ "weighted_precision": 0.603,
+ "unweighted_precision": 0.495
+}
