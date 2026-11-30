@@ -123,6 +123,7 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 - Q4: Power: at the RC01 paired SD (~0.35 SOL), detecting +0.01 SOL/entry needs ~12 test days (~60 days total at 60/20/20); +0.025 needs ~2 test days. Day clustering will raise this.
 
 ## Data unavailable / pending
+- GMGN API (30 Nov, evening): Don reports a $100 balance is required for API access. Not pursued (no new financial commitments); adapter kept dormant.
 - Source access (30 Nov, LT cycle): GMGN Agent API read routes need only an API key (adapter built, read-only, not yet keyed); Axiom and Fomo have no public API (unofficial Axiom SDKs use login tokens: not used); third-party X providers offer only one-off credits and sell data obtained outside X's terms: not used; Yellowstone gRPC has no free endpoint. Trenches Aug-2026: partial download preserved, deprioritised.
 - Assumption A9 (terminal paper fill): exit state = observed curve state at the horizon shifted by our own net SOL; historical October positions use rc04/engine.py instead.
 - Signal-decay branch registered (DECAY): every signal is monitored with `lab/decay.py` before use.

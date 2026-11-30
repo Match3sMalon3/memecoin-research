@@ -1,5 +1,7 @@
 # GMGN read-only setup (Don, about 10 minutes, Mac)
 
+> **Status 30 Nov 2026: on hold.** Don reports GMGN requires a $100 account balance before issuing API access. That is a financial commitment outside the mandate, so it is not pursued. The adapter, validator and tests are kept, so collection can start without new code if access later becomes free.
+
 The adapter only reads data. It refuses every trading and token-creation route, and it refuses to start if a GMGN private key is present in its environment. No wallet, seed phrase or funds are involved.
 
 ## 1. Create the API credential
