@@ -1,0 +1,61 @@
+pair_id,a_name,a_sym,b_name,b_sym,family_id,label,annotator,labelled_before_scores
+0,Pelung,Pelung,chicken wif gun,Pelung,118722,ambiguous,claude,True
+1,Memetrace,Memetrace,Meme Trace,MemeTrace,135005,copy,claude,True
+2,Jito,JITO,jito,jtosol,7625,copy,claude,True
+3,Luis Hernandez,Luis,Luis Buenaventura,LUIS,2603,ticker_collision,claude,True
+4,Florida Foid ,FOID,70 IQ Foid,FOID,1270,generic,claude,True
+5,Online,ON,Online,Online,3174,copy,claude,True
+6,Dragon Ball Pump,DBP,Digital Brain Project,DBP,22813,ticker_collision,claude,True
+7, Moo-tion Detected,Mootion ,Mootion,Mootion,59231,copy,claude,True
+8,Bot Social,BotSocial,Bot Social,BOTSOCIAL,51211,copy,claude,True
+9,LMAO,LMAO,LMAO,LMAO,374,copy,claude,True
+10,DOGE PAID,DOGE PAID,DOGE PAID,DOGE PAID,138,copy,claude,True
+11,Tim Sweeney’s Bin,BIN,BinCoin,BIN,37461,ambiguous,claude,True
+12,Bob'n'Doug,Bob'n'Doug,Bob'n'Doug,Bob'n'Doug,140667,copy,claude,True
+13,FRANKLIN ARTIST ONBOARD,YO,FRANKLIN ARTIST ONBOARD,YO,149971,copy,claude,True
+14,Pepe $1 Coin,1,HELICOPTER PEPE 1,PEPE-1,135901,generic,claude,True
+15,Ein,EIN,correct charity,EIN,88300,ambiguous,claude,True
+16,GitHub Coin,GitHub,GitHub coin,GitHub,16352,copy,claude,True
+17,Supreme Leader,KimJuAe,김주애,KimJuAe,149996,alias,claude,True
+18,WORLDPAD,WORLDPAD,Worldpad,WORLDPAD,29080,copy,claude,True
+19,memepets.online,MEMEPETS,MEMEPETS.ONLINE,MEMEPETS,156784,copy,claude,True
+20,Digger Cat,MAGGIE,Maggie,Maggie,4518,alias,claude,True
+21,Chaotic Rocket,CHAROC,Chaotic Rocket,CHAROC,59,copy,claude,True
+22,67%,SXSN,67%,SXSN,286,copy,claude,True
+23,50$ and a dream,50$,$50 and a dream,50,7189,alias,claude,True
+24,CATCH’EM ALL,CATCH,Starship Catch,$CATCH,16799,generic,claude,True
+25,giraffe,giraffe,giraffe,giraffe,5580,copy,claude,True
+26,KoreanZombie,KZMB,Korean Zombie,KZMB,226666,copy,claude,True
+27,Oreo,OREO,OREO,OREO,18753,copy,claude,True
+28,103 MILLON VIEWS IN 1DAY,YO,103 MILLON VIEWS IN 1DAY,YO,143645,copy,claude,True
+29,Fake.ID,FAKEID,Fake.ID,FAKEID,2524,copy,claude,True
+30,OTTER,OTTER,OTTERPRENEUR,OTTER,1105,generic,claude,True
+31,Soljack,$SLJK,Soljack,$SLJK,577,copy,claude,True
+32,THE DICTATOR,DICTATOR,El Dictator,Dictator ,1352,ambiguous,claude,True
+33,WAR INU,WINU,Where’s Inu ,WINU,3065,ticker_collision,claude,True
+34,Hoodalerts,HOODALERTS,Hoodalerts,HOODALERTS,113596,copy,claude,True
+35,FartApplGooglMcdAmznNflx,FAGMAN,FartApplGooglMcdAmznNflx,FAGMAN,95470,copy,claude,True
+36,ANN,ANN,ANN,ANN,17777,copy,claude,True
+37,Jail Abdulrahman Alfozan,Abdulrahman,The OpenAI Spy,Abdulrahman,126067,alias,claude,True
+38,The Nietzschean Inu,RYU,Nietzschean Inu,NI,5935,copy,claude,True
+39,Sardine Walker,FOOTFISH,Sardine Walker,FOOTFISH,105474,copy,claude,True
+40,Prodigy,PRODIGY,Bobby12,PRODIGY,67944,ambiguous,claude,True
+41,Trends Launch Test,TLT,The late twins ,TLT,27524,ticker_collision,claude,True
+42,cat in sock,cock,Cock,COCK,519,generic,claude,True
+43,Paperpad,PAPERPAD,PaperPad,PaperPad,4386,copy,claude,True
+44,donkey,donkey,The Donkey Fucker Slingoor,Donkey,3502,generic,claude,True
+45,Official Jack Doherty Coin,Jack,Jack Doherty,BROCCOLI,35,copy,claude,True
+46,inbread cat,INBRED,Official Inbred,INBRED,61161,copy,claude,True
+47,2026 ED138,ED138,The Diamond Planet,ED138,188318,alias,claude,True
+48,Strip Tease,Moonin,RIP Kirky,Moonin,94574,ticker_collision,claude,True
+49,ANIMAL COIN,ANIMAL,Animalcoin,Animal,10881,copy,claude,True
+50,silly billy phone,billyphone,silly billy phone,billyphonex2,172823,copy,claude,True
+51,Hinoki,Hinoki,Hinoki,Hinoki,69305,copy,claude,True
+52,PIGEON,$PIGEON,SCP,Pigeon,2634,ambiguous,claude,True
+53,FOMO,FOMO,SEYONGH ASKING FOR A TOKEN!,FOMO,415,alias,claude,True
+54,MAYHEM,MYHM,Mayhem,MAYHEM,1754,copy,claude,True
+55,Bow Tie,⋈,Bowtie,Bowtie,4598,copy,claude,True
+56,zetacoin,zeta,ZetaChain,Zeta,22501,ticker_collision,claude,True
+57,USMS,USMS,USMS,USMS,128,copy,claude,True
+58,Data Center Donalds,Donalds,OFFICIAL BYRON DONALDS,DONALDS,156507,ambiguous,claude,True
+59,Mikakacoin,MIKKA,Mikakacoin,MIKAKA,126512,copy,claude,True
