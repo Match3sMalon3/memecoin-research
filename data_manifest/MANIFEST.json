@@ -362,5 +362,27 @@
   "path": "results/rc02/outcomes.json",
   "bytes": 3054,
   "sha256": "983f9eac525dd4df1740d211a50d2e1e2430359427122972569af3d0da6a6542"
+ },
+ {
+  "path": "results/rc03/buys.parquet",
+  "bytes": 715057,
+  "sha256": "793f5d7f476d9158cef3a1264d882379a1b04a6cf032fc62b5883b5c84e3cca2",
+  "rows": 17019
+ },
+ {
+  "path": "results/rc03/ev.parquet",
+  "bytes": 945388,
+  "sha256": "975a64804af91b97eac8b1f84bc2a084402688d944552a60bc761930a51da9f3",
+  "rows": 26321
+ },
+ {
+  "path": "results/rc03/posthoc_attribution.json",
+  "bytes": 369,
+  "sha256": "f3dbba67e8edbf9d62b0e42461d8659eb0c8b8d0d760c57137a12b9c1d333014"
+ },
+ {
+  "path": "results/rc03/results.json",
+  "bytes": 4245,
+  "sha256": "15fc026004c3239894c09c46da55b1afb1af9ee8ce24296eb6a99e073eb052cd"
  }
 ]
