@@ -1,0 +1,116 @@
+{
+ "P1_agent_rise_vs_control|N25": {
+  "n_treated": 13857,
+  "n_comparison": 6696,
+  "estimate": 0.07700466263959184,
+  "ci95": [
+   0.06848677765484376,
+   0.08779358836507077
+  ],
+  "null_p05": -0.02878818796839553,
+  "null_p95": 0.014131402506596722,
+  "p_one_sided": 0.0,
+  "p_upper": 0.0,
+  "p_lower": 1.0,
+  "comparison_mean": 0.011470323102897253,
+  "treated_mean": 0.08915535879172982
+ },
+ "P2_agent_rise_vs_participant_rise|N25": {
+  "verdict_input": "gate failed: not comparable"
+ },
+ "S1_agent_fall_vs_control_netsell|N25": {
+  "verdict_input": "gate failed: not comparable"
+ },
+ "S2_participant_fall_vs_participant_rise_netsell|N25": {
+  "n_treated": 1801,
+  "n_comparison": 818,
+  "estimate": -0.00995008602443116,
+  "ci95": [
+   -0.01584095705830585,
+   -0.0036006382440077183
+  ],
+  "null_p05": -0.0038018211737299644,
+  "null_p95": 0.003909796058348261,
+  "p_one_sided": null,
+  "p_upper": 1.0,
+  "p_lower": 0.0,
+  "comparison_mean": 0.011980665188264008,
+  "treated_mean": -0.0005736110377568079
+ },
+ "P1_agent_rise_vs_control|N10": {
+  "n_treated": 21652,
+  "n_comparison": 9385,
+  "estimate": 0.022739871424675876,
+  "ci95": [
+   0.019657486897811983,
+   0.025778140900056264
+  ],
+  "null_p05": -0.00556716319945645,
+  "null_p95": 0.004579455553016141,
+  "p_one_sided": 0.0,
+  "p_upper": 0.0,
+  "p_lower": 1.0,
+  "comparison_mean": 0.005395180388279169,
+  "treated_mean": 0.0289269773560872
+ },
+ "P2_agent_rise_vs_participant_rise|N10": {
+  "verdict_input": "gate failed: not comparable"
+ },
+ "S1_agent_fall_vs_control_netsell|N10": {
+  "verdict_input": "gate failed: not comparable"
+ },
+ "S2_participant_fall_vs_participant_rise_netsell|N10": {
+  "n_treated": 2346,
+  "n_comparison": 1023,
+  "estimate": -0.0025032389842669332,
+  "ci95": [
+   -0.005117515107841105,
+   8.898007880867368e-05
+  ],
+  "null_p05": -0.0021080359938307125,
+  "null_p95": 0.002197206453332366,
+  "p_one_sided": null,
+  "p_upper": 0.9765,
+  "p_lower": 0.0235,
+  "comparison_mean": 0.0029483950791788704,
+  "treated_mean": -0.0004698072595908001
+ },
+ "P1_agent_rise_vs_control|N100": {
+  "n_treated": 6105,
+  "n_comparison": 2990,
+  "estimate": 0.2990501730803011,
+  "ci95": [
+   0.2837109384297134,
+   0.3446650828493155
+  ],
+  "null_p05": -0.06360706322793871,
+  "null_p95": 0.043133974372269374,
+  "p_one_sided": 0.0,
+  "p_upper": 0.0,
+  "p_lower": 1.0,
+  "comparison_mean": 0.018664293260869567,
+  "treated_mean": 0.3312631164453727
+ },
+ "P2_agent_rise_vs_participant_rise|N100": {
+  "verdict_input": "gate failed: not comparable"
+ },
+ "S1_agent_fall_vs_control_netsell|N100": {
+  "n_treated": 6094,
+  "n_comparison": 3017,
+  "estimate": 0.046463876260972245,
+  "ci95": [
+   0.024512695801545806,
+   0.08236196252541521
+  ],
+  "null_p05": -0.0515956090001234,
+  "null_p95": 0.048400127496661935,
+  "p_one_sided": null,
+  "p_upper": 0.059,
+  "p_lower": 0.941,
+  "comparison_mean": 0.004932656719257536,
+  "treated_mean": 0.06038533825746633
+ },
+ "S2_participant_fall_vs_participant_rise_netsell|N100": {
+  "verdict_input": "gate failed: not comparable"
+ }
+}

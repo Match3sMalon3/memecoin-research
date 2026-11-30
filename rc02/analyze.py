@@ -46,7 +46,7 @@ def att(s, y):
     g = g.dropna(); n = n.reindex(g.index)
     return float(((g[1] - g[0]) * n).sum() / n.sum())
 
-if sys.argv[1] == 'balance':
+if __name__ == '__main__' and sys.argv[1] == 'balance':
     res = {}
     for N in NS:
         e = load(N)
@@ -59,38 +59,46 @@ if sys.argv[1] == 'balance':
                                     {a: round(b, 2) for a, b in v['smd'].items() if abs(b) >= 0.1})
     sys.exit()
 
-assert sys.argv[1] == 'outcomes' and os.path.exists('balance.json'), 'run balance first'
-bal = json.load(open('balance.json')); res = {}; rng = np.random.default_rng(20261130)
-for N in NS:
-    e = load(N)
-    for name, (t, c, y, sign) in COMP.items():
-        key = f'{name}|N{N}'
-        if not bal[key]['gate_pass']:
-            res[key] = dict(verdict_input='gate failed: not comparable'); continue
-        s = pair(e, t, c).dropna(subset=[y]).reset_index(drop=True)
-        s = s[s.cell.isin(s.groupby('cell')['T'].agg(lambda x: x.nunique() == 2).pipe(lambda m: m[m].index))]
-        obs = att(s, y)
-        # permutation within cells
-        null = np.empty(NPERM); Tv = s['T'].to_numpy(); cellv = s.cell.to_numpy()
-        idx = [np.flatnonzero(cellv == c_) for c_ in pd.unique(cellv)]
-        for k in range(NPERM):
-            Tp = Tv.copy()
-            for ix in idx: Tp[ix] = rng.permutation(Tp[ix])
-            null[k] = att(s.assign(T=Tp), y)
-        # coin-cluster bootstrap
-        coins = s.mint.unique(); by = {m: g for m, g in s.groupby('mint')}; bs = []
-        for k in range(NBOOT):
-            pick = rng.choice(coins, len(coins))
-            sb = pd.concat([by[m] for m in pick], ignore_index=True)
-            try: bs.append(att(sb, y))
-            except Exception: pass
-        lo, hi = np.percentile(bs, [2.5, 97.5])
-        p_up = float((null >= obs).mean()); p_down = float((null <= obs).mean())
-        ctrl_mean = float(s[s['T'] == 0][y].mean())
-        res[key] = dict(n_treated=int(s['T'].sum()), n_comparison=int((1 - s['T']).sum()), estimate=obs, ci95=[float(lo), float(hi)],
-                        null_p05=float(np.percentile(null, 5)), null_p95=float(np.percentile(null, 95)),
-                        p_one_sided=(p_up if sign == 1 else p_down if sign == -1 else None),
-                        p_upper=p_up, p_lower=p_down, comparison_mean=ctrl_mean,
-                        treated_mean=float(s[s['T'] == 1][y].mean()))
-        print(key, json.dumps({k: (round(v, 5) if isinstance(v, float) else v) for k, v in res[key].items()}), flush=True)
-json.dump(res, open('outcomes.json', 'w'), indent=1)
+def att_np(cell, T, y, w):
+    """ATT with row weights w (bootstrap multiplicities); cells need both groups present with positive weight"""
+    nc = cell.max() + 1
+    st = np.bincount(cell, w * T * y, nc); nt = np.bincount(cell, w * T, nc)
+    sc = np.bincount(cell, w * (1 - T) * y, nc); n0 = np.bincount(cell, w * (1 - T), nc)
+    ok = (nt > 0) & (n0 > 0)
+    return float(((st[ok] / nt[ok] - sc[ok] / n0[ok]) * nt[ok]).sum() / nt[ok].sum())
+
+
+def outcomes():
+    assert sys.argv[1] == 'outcomes' and os.path.exists('balance.json'), 'run balance first'
+    bal = json.load(open('balance.json')); res = {}; rng = np.random.default_rng(20261130)
+
+    for N in NS:
+        e = load(N)
+        for name, (t, c, y, sign) in COMP.items():
+            key = f'{name}|N{N}'
+            if not bal[key]['gate_pass']:
+                res[key] = dict(verdict_input='gate failed: not comparable'); print(key, 'gate failed'); continue
+            s = pair(e, t, c).dropna(subset=[y]).reset_index(drop=True)
+            cell = pd.factorize(s.cell)[0]; T = s['T'].to_numpy(float); yv = s[y].to_numpy(float); one = np.ones(len(s))
+            obs = att_np(cell, T, yv, one)
+            order = np.argsort(cell, kind='stable'); bounds = np.flatnonzero(np.diff(cell[order])) + 1
+            groups = np.split(order, bounds); null = np.empty(NPERM)
+            for k in range(NPERM):
+                Tp = T.copy()
+                for g in groups: Tp[g] = T[rng.permutation(g)]
+                null[k] = att_np(cell, Tp, yv, one)
+            coin = pd.factorize(s.mint)[0]; nco = coin.max() + 1; bs = np.empty(NBOOT)
+            for k in range(NBOOT):
+                mult = np.bincount(rng.integers(0, nco, nco), minlength=nco).astype(float)
+                bs[k] = att_np(cell, T, yv, mult[coin])
+            lo, hi = np.percentile(bs, [2.5, 97.5])
+            p_up = float((null >= obs).mean()); p_down = float((null <= obs).mean())
+            res[key] = dict(n_treated=int(T.sum()), n_comparison=int((1 - T).sum()), estimate=obs, ci95=[float(lo), float(hi)],
+                            null_p05=float(np.percentile(null, 5)), null_p95=float(np.percentile(null, 95)),
+                            p_one_sided=(p_up if sign == 1 else p_down if sign == -1 else None), p_upper=p_up, p_lower=p_down,
+                            comparison_mean=float(yv[T == 0].mean()), treated_mean=float(yv[T == 1].mean()))
+            print(key, json.dumps({k: (round(v, 5) if isinstance(v, float) else v) for k, v in res[key].items()}), flush=True)
+    json.dump(res, open('outcomes.json', 'w'), indent=1)
+
+if __name__ == '__main__' and sys.argv[1] == 'outcomes':
+    outcomes()

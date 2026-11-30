@@ -1,0 +1,36 @@
+{
+ "P1_fragility_N25": {
+  "all": 0.07700466263959184,
+  "top1pct_treated_removed": 0.05446385771002891,
+  "top5pct_treated_removed": 0.028001802696339402,
+  "top3_removed": 0.0723870615800364,
+  "leave_hours_(1, 3, 5)_out": 0.0772038875650705,
+  "leave_hours_(7, 9)_out": 0.0838933430251447,
+  "leave_hours_(11, 13)_out": 0.07468242787055954,
+  "leave_hours_(15, 17, 19)_out": 0.06988619369925429
+ },
+ "zero_move_return_check": true,
+ "agent_window_buy_predicts_participant_buy_N25": {
+  "coef_SOL_per_SOL": 0.008146971156212057,
+  "ci95": [
+   -0.0019970596096358663,
+   0.022439385520742712
+  ],
+  "note": "participant buy SOL in the next 25 blocks per SOL of agent buying in the event window, controlling for the 9 covariates and launch hour; all hours"
+ },
+ "agent_trades_in_block_predictable": {
+  "blocks_train": 496319,
+  "blocks_test": 490560,
+  "base_rate": 0.7526969178082191,
+  "auc_test": 0.5736896470991291,
+  "auc_shuffled_labels": 0.5002230475712142,
+  "coef_std": {
+   "age": -0.05020800437562799,
+   "R1": 0.15620729138768708,
+   "pflow10": 0.02015962408899345,
+   "dlp10": 0.1151202304653634,
+   "vol50": 0.23993091082621543,
+   "agent10": -0.011056797719597314
+  }
+ }
+}
