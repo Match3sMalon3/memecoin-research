@@ -138,3 +138,14 @@ None is assumed. Buying the first token is **not** assumed to be the right strat
 
 * **T1 (D20 chronology check):** in the A1 population (`f10_rs` < 80), count graduations with `migrate_dt_s` ≤ 10 s and ≤ 60 s. This verifies that A1 removed outcomes already decided at decision time.
 * **T2 (label maturity):** labels mature up to 72 h after launch. DECAY-1 is re-run as a sensitivity with a 3-day gap between the training window and the test day, so the trailing model trains only on matured labels. The frozen model is unaffected (it trains on days 1–7 and is tested from day 11).
+
+## Amendment A3 (30 Nov 2026, 19:55 CET): N1-D, distinctive names only (registered before running)
+
+* **Purpose:** test the lexical-collision rival to L36.
+* **Sample:** identical to N1, restricted to founders whose every v0.2 key has **length ≥ 6** and English word frequency **zipf < 2.0** (`wordfreq` 3.x; rare or non-words, so chance collisions with unrelated later launches are unlikely).
+* **Settings and verdict thresholds:** same as N1 (AUC 0.55 bounds, day-bootstrap CI).
+* **Reading:**
+  * The name group's increment shrinks substantially (below half of +0.092) while total AUC stays above 0.55: the collision artefact explained much of the name effect, and the remaining prediction comes from other groups.
+  * The name increment persists: name properties carry information beyond collisions (anchoring or salience). Even then, this is not identification.
+
+**Source note:** Telegram is unavailable (Don has no account; Telegram is blocked for him). Telegram's public web previews are not used as a substitute (no unauthorised collection).

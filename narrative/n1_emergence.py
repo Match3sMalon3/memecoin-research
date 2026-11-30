@@ -5,10 +5,18 @@ from lab.decay import walk_forward, incremental_by_day, obsolescence, page_hinkl
 LT = "/home/claude/ext_data/loopholetape/data"
 BURN = pd.Timestamp("2026-09-29", tz="UTC").timestamp()
 L = duckdb.sql(f"select mint, t0, name, symbol, (quote_asset='sol' and mayhem=0 and decoder_complete=1) classic from '{LT}/launches/*.parquet'").df()
-fam = pd.read_parquet("narrative/lt_families_v02.parquet", columns=["mint", "family_id", "rank_in_family"])
+import sys
+DIST = "--distinctive" in sys.argv   # amendment A3
+fam = pd.read_parquet("narrative/lt_families_v02.parquet", columns=["mint", "family_id", "rank_in_family", "keys"])
 f = fam.merge(L, on="mint")
 cl = f[f.classic.fillna(False) & f.family_id.notna()].copy(); cl["family_id"] = cl.family_id.astype(int)
 fo = cl[(cl.rank_in_family == 1) & (cl.t0 >= BURN) & (cl.t0 <= L.t0.max() - 6 * 3600)].copy()
+if DIST:
+    from wordfreq import zipf_frequency
+    def distinctive(k):
+        ks = [x for x in str(k).split("|") if x]
+        return bool(ks) and all(len(x) >= 6 and zipf_frequency(x, "en") < 2.0 for x in ks)
+    fo = fo[fo["keys"].map(distinctive)].copy()
 mem = cl[cl.rank_in_family > 1][["family_id", "t0"]]
 j = fo[["family_id", "t0"]].merge(mem, on="family_id", suffixes=("", "_m"))
 j = j[(j.t0_m > j.t0) & (j.t0_m <= j.t0 + 6 * 3600)].groupby("family_id").size()
@@ -42,5 +50,5 @@ res = dict(founders=len(fo), positives=int(fo.y.sum()), base_rate=round(float(fo
            mean_daily_auc_frozen=round(float(w.auc_frozen.mean()), 4),
            decay_alarms=[w.day.iloc[i] for i in page_hinkley_calibrated(w.auc_trailing.values)], group_increments=inc,
            single_feature_auc={c: round(float(_auc(fo.y.values, fo[c].fillna(-1).values)), 3) for c in ALL})
-json.dump(res, open("narrative/out_n1.json", "w"), indent=1, default=str)
+json.dump(res, open("narrative/out_n1" + ("_distinctive" if DIST else "") + ".json", "w"), indent=1, default=str)
 print(json.dumps(res, indent=1, default=str))
