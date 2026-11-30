@@ -1,0 +1,472 @@
+{
+ "capped_hypothetical": {
+  "P0": {
+   "accept_rate": 1.0,
+   "net_per_candidate": -0.023440890388200457,
+   "net_per_trade": -0.023765534757820145,
+   "net_per_trade_ci": [
+    -0.025477262732239995,
+    -0.02194406826014146
+   ],
+   "net_per_candidate_ci": [
+    -0.025153970998467206,
+    -0.021653333662086858
+   ],
+   "trades": 6332,
+   "no_entry": 99,
+   "p_loss": 0.932564750473784,
+   "p10": -0.07191452681501338,
+   "worst1": -0.24792501003765868,
+   "unsold_positions": 0,
+   "mean_exit_attempts": 1.0609602021478206,
+   "mean_entry_attempts": 1.1492769398227336,
+   "capital_utilisation": 0.02336024798896938,
+   "edge_candidate": false
+  },
+  "P1": {
+   "accept_rate": 0.6691027833929405,
+   "net_per_candidate": -0.011700437992777944,
+   "net_per_trade": -0.017560606429601812,
+   "net_per_trade_ci": [
+    -0.018476467054963242,
+    -0.01664318852675121
+   ],
+   "net_per_candidate_ci": [
+    -0.01234199194635167,
+    -0.011066184816048801
+   ],
+   "trades": 4282,
+   "no_entry": 21,
+   "p_loss": 0.955394675385334,
+   "p10": -0.026051111641982844,
+   "worst1": -0.1289399256441635,
+   "unsold_positions": 0,
+   "mean_exit_attempts": 1.0242877160205512,
+   "mean_entry_attempts": 1.0924936091099233,
+   "capital_utilisation": 0.016583747421183036,
+   "edge_candidate": false,
+   "vs_P0_per_trade": {
+    "diff": 0.006204928328218333,
+    "ci": [
+     0.004415335084511092,
+     0.007848275511251156
+    ],
+    "category": "positive but small"
+   },
+   "random_abstention_per_trade": {
+    "mean": -0.023783893768307907,
+    "p95": -0.022770746904447362,
+    "p99": -0.02237329212069607,
+    "policy_beyond_p95": true
+   }
+  },
+  "P2": {
+   "accept_rate": 0.8110713730368527,
+   "net_per_candidate": -0.014517670960461207,
+   "net_per_trade": -0.0179919270871217,
+   "net_per_trade_ci": [
+    -0.01886202563392613,
+    -0.017132689573769014
+   ],
+   "net_per_candidate_ci": [
+    -0.015232574108894614,
+    -0.013797029014015671
+   ],
+   "trades": 5185,
+   "no_entry": 31,
+   "p_loss": 0.9585342333654774,
+   "p10": -0.02564037238725362,
+   "worst1": -0.1398838617703281,
+   "unsold_positions": 0,
+   "mean_exit_attempts": 1.0376084860173578,
+   "mean_entry_attempts": 1.0901073619631902,
+   "capital_utilisation": 0.02004537694987306,
+   "edge_candidate": false,
+   "vs_P0_per_trade": {
+    "diff": 0.005773607670698445,
+    "ci": [
+     0.0040905798661936155,
+     0.007400683066749988
+    ],
+    "category": "positive but small"
+   },
+   "random_abstention_per_trade": {
+    "mean": -0.023779641858493614,
+    "p95": -0.023073710803573105,
+    "p99": -0.022741658620902088,
+    "policy_beyond_p95": true
+   }
+  },
+  "H2_within_exposed": {
+   "low_D_trades": 903,
+   "high_D_trades": 1147,
+   "low_D_net": -0.020037237226103063,
+   "high_D_net": -0.04986506027880656,
+   "diff": 0.029827823052703494,
+   "ci": [
+    0.020729093896526857,
+    0.03900507497304907
+   ],
+   "category": "meaningful improvement"
+  },
+  "no_trading": {
+   "net_per_candidate": 0.0
+  }
+ },
+ "mac_dist": {
+  "P0": {
+   "accept_rate": 1.0,
+   "net_per_candidate": -0.03673172884271272,
+   "net_per_trade": -0.03723824336239316,
+   "net_per_trade_ci": [
+    -0.03958227368762914,
+    -0.03476841262279157
+   ],
+   "net_per_candidate_ci": [
+    -0.03905236945108456,
+    -0.03431370850561263
+   ],
+   "trades": 6337,
+   "no_entry": 94,
+   "p_loss": 0.951080953132397,
+   "p10": -0.09417823076776473,
+   "worst1": -0.521,
+   "unsold_positions": 146,
+   "mean_exit_attempts": 1.5316395770869498,
+   "mean_entry_attempts": 1.1413466023946508,
+   "capital_utilisation": 0.023554595431556618,
+   "edge_candidate": false
+  },
+  "P1": {
+   "accept_rate": 0.6691027833929405,
+   "net_per_candidate": -0.01140398061387546,
+   "net_per_trade": -0.017110177247393346,
+   "net_per_trade_ci": [
+    -0.01794385584354623,
+    -0.016212083301219402
+   ],
+   "net_per_candidate_ci": [
+    -0.011997738939037461,
+    -0.01078921787203861
+   ],
+   "trades": 4284,
+   "no_entry": 19,
+   "p_loss": 0.9535480859010271,
+   "p10": -0.023321386722800697,
+   "worst1": -0.1276753059627053,
+   "unsold_positions": 0,
+   "mean_exit_attempts": 1.0245098039215685,
+   "mean_entry_attempts": 1.0841273530095283,
+   "capital_utilisation": 0.016608410092365394,
+   "edge_candidate": false,
+   "vs_P0_per_trade": {
+    "diff": 0.020128066114999815,
+    "ci": [
+     0.017794045402023468,
+     0.022501565513287712
+    ],
+    "category": "meaningful improvement"
+   },
+   "random_abstention_per_trade": {
+    "mean": -0.037241507407839845,
+    "p95": -0.03578137603650642,
+    "p99": -0.035227934444785294,
+    "policy_beyond_p95": true
+   }
+  },
+  "P2": {
+   "accept_rate": 0.8110713730368527,
+   "net_per_candidate": -0.016030745582408846,
+   "net_per_trade": -0.019856181314409575,
+   "net_per_trade_ci": [
+    -0.021005048225412964,
+    -0.01870954726536844
+   ],
+   "net_per_candidate_ci": [
+    -0.016983077502582076,
+    -0.01505684232105393
+   ],
+   "trades": 5189,
+   "no_entry": 27,
+   "p_loss": 0.9604933513201002,
+   "p10": -0.02406644310181009,
+   "worst1": -0.17620140513913873,
+   "unsold_positions": 19,
+   "mean_exit_attempts": 1.1121603391790327,
+   "mean_entry_attempts": 1.0837806748466257,
+   "capital_utilisation": 0.020082663176759778,
+   "edge_candidate": false,
+   "vs_P0_per_trade": {
+    "diff": 0.017382062047983586,
+    "ci": [
+     0.015051973307117402,
+     0.019650529915587064
+    ],
+    "category": "meaningful improvement"
+   },
+   "random_abstention_per_trade": {
+    "mean": -0.03724233533098303,
+    "p95": -0.03627287758143925,
+    "p99": -0.03590805467615677,
+    "policy_beyond_p95": true
+   }
+  },
+  "H2_within_exposed": {
+   "low_D_trades": 905,
+   "high_D_trades": 1148,
+   "low_D_net": -0.03285494531783228,
+   "high_D_net": -0.11580576946604022,
+   "diff": 0.08295082414820795,
+   "ci": [
+    0.07023425406439336,
+    0.09561318584756971
+   ],
+   "category": "meaningful improvement"
+  },
+  "no_trading": {
+   "net_per_candidate": 0.0
+  }
+ },
+ "no_stochastic_failures": {
+  "P0": {
+   "accept_rate": 1.0,
+   "net_per_candidate": -0.03839218844714457,
+   "net_per_trade": -0.038950594425708585,
+   "net_per_trade_ci": [
+    -0.04145214874546681,
+    -0.03640023458537386
+   ],
+   "net_per_candidate_ci": [
+    -0.04087421514419638,
+    -0.035892540339129246
+   ],
+   "trades": 6332,
+   "no_entry": 99,
+   "p_loss": 0.9524636765634871,
+   "p10": -0.09905027963526773,
+   "worst1": -0.521,
+   "unsold_positions": 159,
+   "mean_exit_attempts": 1.5734365129500947,
+   "mean_entry_attempts": 1.1492769398227336,
+   "capital_utilisation": 0.02336024798896938,
+   "edge_candidate": false
+  },
+  "P1": {
+   "accept_rate": 0.6691027833929405,
+   "net_per_candidate": -0.011700437992777944,
+   "net_per_trade": -0.017560606429601812,
+   "net_per_trade_ci": [
+    -0.018456207365186505,
+    -0.0166895844580501
+   ],
+   "net_per_candidate_ci": [
+    -0.012304501089804732,
+    -0.011081420832705564
+   ],
+   "trades": 4282,
+   "no_entry": 21,
+   "p_loss": 0.955394675385334,
+   "p10": -0.026051111641982844,
+   "worst1": -0.1289399256441635,
+   "unsold_positions": 0,
+   "mean_exit_attempts": 1.0242877160205512,
+   "mean_entry_attempts": 1.0924936091099233,
+   "capital_utilisation": 0.016583747421183036,
+   "edge_candidate": false,
+   "vs_P0_per_trade": {
+    "diff": 0.021389987996106773,
+    "ci": [
+     0.01894525438280396,
+     0.023775892059251878
+    ],
+    "category": "meaningful improvement"
+   },
+   "random_abstention_per_trade": {
+    "mean": -0.038948168664136744,
+    "p95": -0.03747431116010922,
+    "p99": -0.036865989860586486,
+    "policy_beyond_p95": true
+   }
+  },
+  "P2": {
+   "accept_rate": 0.8110713730368527,
+   "net_per_candidate": -0.01623798801527189,
+   "net_per_trade": -0.02012565109473742,
+   "net_per_trade_ci": [
+    -0.02137355364996855,
+    -0.018926329912720925
+   ],
+   "net_per_candidate_ci": [
+    -0.017276462495764523,
+    -0.015260567750302474
+   ],
+   "trades": 5185,
+   "no_entry": 31,
+   "p_loss": 0.9608486017357762,
+   "p10": -0.02735398774523007,
+   "worst1": -0.16594322813001242,
+   "unsold_positions": 20,
+   "mean_exit_attempts": 1.1097396335583414,
+   "mean_entry_attempts": 1.0901073619631902,
+   "capital_utilisation": 0.02004537694987306,
+   "edge_candidate": false,
+   "vs_P0_per_trade": {
+    "diff": 0.018824943330971164,
+    "ci": [
+     0.016426904539508853,
+     0.02115291408356371
+    ],
+    "category": "meaningful improvement"
+   },
+   "random_abstention_per_trade": {
+    "mean": -0.038946484011531515,
+    "p95": -0.03796507557650666,
+    "p99": -0.03758839957307941,
+    "policy_beyond_p95": true
+   }
+  },
+  "H2_within_exposed": {
+   "low_D_trades": 903,
+   "high_D_trades": 1147,
+   "low_D_net": -0.03228901904170384,
+   "high_D_net": -0.12404852918689907,
+   "diff": 0.09175951014519523,
+   "ci": [
+    0.0784494499671498,
+    0.10451636051440169
+   ],
+   "category": "meaningful improvement"
+  },
+  "no_trading": {
+   "net_per_candidate": 0.0
+  }
+ },
+ "primary": {
+  "P0": {
+   "accept_rate": 1.0,
+   "net_per_candidate": -0.038395376132036065,
+   "net_per_trade": -0.03895383194964054,
+   "net_per_trade_ci": [
+    -0.041573939603655324,
+    -0.036368180400152834
+   ],
+   "net_per_candidate_ci": [
+    -0.04097296263585893,
+    -0.03584738035890985
+   ],
+   "trades": 6332,
+   "no_entry": 99,
+   "p_loss": 0.9524636765634871,
+   "p10": -0.09905027963526773,
+   "worst1": -0.521,
+   "unsold_positions": 159,
+   "mean_exit_attempts": 1.5739102969046115,
+   "mean_entry_attempts": 1.1492769398227336,
+   "capital_utilisation": 0.02336024798896938,
+   "edge_candidate": false
+  },
+  "P1": {
+   "accept_rate": 0.6691027833929405,
+   "net_per_candidate": -0.011700437992777944,
+   "net_per_trade": -0.017560606429601812,
+   "net_per_trade_ci": [
+    -0.018441101204908897,
+    -0.016693230443403394
+   ],
+   "net_per_candidate_ci": [
+    -0.012307803226999568,
+    -0.011070738324612752
+   ],
+   "trades": 4282,
+   "no_entry": 21,
+   "p_loss": 0.955394675385334,
+   "p10": -0.026051111641982844,
+   "worst1": -0.1289399256441635,
+   "unsold_positions": 0,
+   "mean_exit_attempts": 1.0242877160205512,
+   "mean_entry_attempts": 1.0924936091099233,
+   "capital_utilisation": 0.016583747421183036,
+   "edge_candidate": false,
+   "vs_P0_per_trade": {
+    "diff": 0.02139322552003873,
+    "ci": [
+     0.01882092853628756,
+     0.02389708843920293
+    ],
+    "category": "meaningful improvement"
+   },
+   "random_abstention_per_trade": {
+    "mean": -0.03896962251467612,
+    "p95": -0.037466704572140845,
+    "p99": -0.03692562995983157,
+    "policy_beyond_p95": true
+   }
+  },
+  "P2": {
+   "accept_rate": 0.8110713730368527,
+   "net_per_candidate": -0.01623798801527189,
+   "net_per_trade": -0.02012565109473742,
+   "net_per_trade_ci": [
+    -0.021251041049136516,
+    -0.019008979989767028
+   ],
+   "net_per_candidate_ci": [
+    -0.017141737447283686,
+    -0.01532888130392373
+   ],
+   "trades": 5185,
+   "no_entry": 31,
+   "p_loss": 0.9608486017357762,
+   "p10": -0.02735398774523007,
+   "worst1": -0.16594322813001242,
+   "unsold_positions": 20,
+   "mean_exit_attempts": 1.1097396335583414,
+   "mean_entry_attempts": 1.0901073619631902,
+   "capital_utilisation": 0.02004537694987306,
+   "edge_candidate": false,
+   "vs_P0_per_trade": {
+    "diff": 0.01882818085490312,
+    "ci": [
+     0.016465531133623385,
+     0.021189339910410398
+    ],
+    "category": "meaningful improvement"
+   },
+   "random_abstention_per_trade": {
+    "mean": -0.038957068833897594,
+    "p95": -0.03793636380076437,
+    "p99": -0.037459917538843986,
+    "policy_beyond_p95": true
+   }
+  },
+  "H2_within_exposed": {
+   "low_D_trades": 903,
+   "high_D_trades": 1147,
+   "low_D_net": -0.03228901904170384,
+   "high_D_net": -0.12406640189966035,
+   "diff": 0.09177738285795652,
+   "ci": [
+    0.07869666782176347,
+    0.10474016927512335
+   ],
+   "category": "meaningful improvement"
+  },
+  "no_trading": {
+   "net_per_candidate": 0.0
+  },
+  "fragility": {
+   "H1_top1pct_absnet_removed": 0.018820966159837957,
+   "H2_top1pct_absnet_removed": 0.08834177953587621,
+   "H1_top5pct_absnet_removed": 0.006052731504852551,
+   "H2_top5pct_absnet_removed": 0.03826907125121372,
+   "H1_leave_(1, 3, 5)": 0.019566131876205935,
+   "H2_leave_(1, 3, 5)": 0.08533529943195291,
+   "H1_leave_(7, 9)": 0.02146139205763673,
+   "H2_leave_(7, 9)": 0.0920497783485635,
+   "H1_leave_(11, 13)": 0.02083792477818613,
+   "H2_leave_(11, 13)": 0.09009488116500067,
+   "H1_leave_(15, 17, 19)": 0.024321760483060912,
+   "H2_leave_(15, 17, 19)": 0.10084515115646325
+  }
+ }
+}
