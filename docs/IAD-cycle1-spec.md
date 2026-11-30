@@ -86,3 +86,19 @@ Scope: no new infrastructure, no APIs, no graduation targets.
 **M3b (secondary, labelled "bounded, unreliable"):** M3 plus the wallet-attributed creator share, early-cohort share, top-10 share and HHI, all from clipped balances and capped at [0, 1]. M3b is reported but carries **no verdict**.
 
 The verdict rule (M3 − M2 at 300 s) is unchanged. The dump-channel description splits on whether the creator's attributed balance is above 0 (bounded, as above).
+
+## Note N1 (30 Nov 2026, 23:20 CET): a mathematical identity derived and verified before outcomes
+
+**Algebra.** On a pure constant-product curve with virtual reserves (R1, R2), k = 30 × 1.073e9, and real SOL R3 = R1 − 30 (verified: k-ratio 1.000000 and R1 − 30 − R3 = 0 to 4 decimal places in 200,000 sampled rows), with outstanding tokens O = 1.073e9 − R2:
+* the payout for selling O equals R1 − 30 = R3, so **`lpr_all` = 1**;
+* (O × R1/R2) / R3 = **R1/30**, so `gain_ratio` is a pure function of price.
+
+**Empirical check:** on coins without agent trades (R3 > 0.01; n = 5,633), `lpr_all` = 1 in 95% of decisions and corr(`gain_ratio`, R1/30) = 0.98. The residue comes from clipping and ordering.
+
+**Consequence:**
+* **Aggregate inventory pressure contains no information beyond the curve's price state.** The curve is the inventory ledger.
+* Information about "inventory waiting to exit" can only come from the **distribution** of inventory across holders (who holds, at what cost, how likely to sell) or from agent distortion of the virtual reserves.
+* The first of these is the part off-curve transfers make unreconstructible (A1).
+* The registered M3 test is still run unchanged. Any increment it shows must come from agent-touched coins (32% of decisions). M3b (wallet-attributed, bounded) is reported without a verdict.
+
+**Ordering:** (slot, seq) halves wrong-sign reserve steps relative to (slot, idx) (0.29% vs 0.62%), so seq is kept. Wallet-attribution coverage under seq order: 8.8% of wallets negative, negative mass 166% of positive. Under idx order: 5.1% and 44%. Either way, wallet-level inventory is unreliable.
