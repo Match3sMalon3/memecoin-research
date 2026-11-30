@@ -36,4 +36,9 @@ For each scenario:
 Before the measurements are read: re-fetch from canonical blocks the trades of at least three of RC03's most extreme agent-rise paths and check (a) reserve units and values against the dataset's R1/R2, (b) ordering (transaction position) against the dataset's order, (c) the Mayhem mechanics (agent trades move virtual SOL by more than the SOL paid; participant trades follow constant product), and (d) quote consistency: participant trades' recorded token amounts against the quote our formula gives from the prior state. Any failure stops RC04-A as "implementation defective".
 
 ## Amendments
-(none)
+### A1 — 30 Nov 2026, after the adversarial verification and before any RC04-A measurement
+- Verification (requirement 5) **passed** (`rc04/verify_extremes.json`, `verify_sells.json`): on RC03's four most extreme paths, canonical blocks give the same events, order and side, R1/R2 exactly (0 error), participant buy and sell quotes from constant product to within 1e-7, and agent trades moving virtual SOL 18–366× the SOL paid.
+- New finding: in Mayhem curves the virtual SOL reserve can exceed the **real** SOL held by hundreds of SOL; real SOL fell to 0.12 SOL, and in two of four coins a 0.5 SOL position's quote exceeded the real SOL at many states. Such a sale cannot be paid in full.
+- Data added: real SOL reserve `R3`, `seq`, fees, from upstream revision d4ff21c (`data_build/add_real_reserves.sql`); its landed rows equal our preserved copy on all 12 shared columns.
+- **Liquidity treatment** (unavailable liquidity): the curve can pay out at most its real SOL plus the holder's own 0.5 SOL that the hypothetical buy added. Two bounds: *capped* (proceeds = min(quote, R3 + 0.5·(1−fee))) and *fails* (proceeds = 0 at any state where the quote exceeds that, i.e. the sale must wait). All measurements are reported under both.
+- **Decision rule** for RC04-B now requires the CI lower bound of mean A > +0.025 under both D15 bounds **and** both liquidity bounds.
