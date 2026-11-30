@@ -127,6 +127,8 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 - Q5: The 99% gate needs enough blocks: with clustered losses, showing a block-miss rate below 1% takes about 300 random blocks with no miss (rule of three), not 40.
 - Q4: Power: at the RC01 paired SD (~0.35 SOL), detecting +0.01 SOL/entry needs ~12 test days (~60 days total at 60/20/20); +0.025 needs ~2 test days. Day clustering will raise this.
 
+- **HOLDOUT-1 (sealed 30 Nov 2026, 23:10 CET):** all pump.fun data timestamped after 2026-11-16 23:59:59 UTC is a sealed prospective holdout. No analysis may read it until a hypothesis-search run is frozen (code hash + candidate list committed). Everything up to 16 Nov is development data. Purpose: lets a large automated search (many candidate rules, BL4 inverse problem) be judged once, on unseen data, with the multiple-testing count recorded.
+
 ## Data unavailable / pending
 - Telegram (30 Nov): unavailable (Don has no account; blocked for him). Public web previews not used.
 - GMGN API (30 Nov, evening): Don reports a $100 balance is required for API access. Not pursued (no new financial commitments); adapter kept dormant.
