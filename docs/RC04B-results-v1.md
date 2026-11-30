@@ -35,3 +35,8 @@ X4 − X2 is **rejected in every configuration** (−0.010 to −0.029). X4 − 
 - RC04 closes: the opportunity is accessible in time (RC04-A) but does not beat the locked exit, and nothing tested is net positive.
 - Under the BRIEF's scoped stop rule, the exit-skill family tested so far (RC01, RC04) has failed on development data at achievable delay; the selection family has not yet been tested on clean data.
 - Most promising next direction: **BL1, avoid agent-dominated entries.** In RC04-B, ER positions in agent coins lose 14–32% of stake under every exit, against 4–11% for E0 entries in mostly normal coins. Not trading in agent-dominated conditions may be the largest controllable factor, and it needs no speed. It is a new hypothesis and needs its own pre-registration; this observation is not evidence for it (different entries and coins).
+
+## Corrections after the first write-up (30 Nov)
+- **D18:** the pool fee assumption (0.30%) was wrong; canonical PumpSwap SellEvents charge 0.43–1.25%. Re-run with 1.25%: all verdicts unchanged (ER X4 − X2 −0.016 rejected; X4 − X5 +0.049 meaningful; E0 inconclusive). The 0.30% run is preserved in `rc04/v1_poolfee030/`.
+- The pre-registered shuffled-detection leakage null was **not run**. X5 is a related but not equivalent control. Recorded, not back-filled.
+- Scope: this rejects the specified agent-rally exit within scope. It does not reject exit skill in general; RC01 remains inconclusive.

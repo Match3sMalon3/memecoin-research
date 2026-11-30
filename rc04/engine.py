@@ -8,7 +8,7 @@ pool attempts use the curve's high-volatility sell failure rate.
 """
 import numpy as np, math
 
-SLOT_S = 0.2163; STAKE = 0.5; FEE = 0.0125; S = STAKE * (1 - FEE); ATT = 0.001; POOL_FEE = 0.003
+SLOT_S = 0.2163; STAKE = 0.5; FEE = 0.0125; S = STAKE * (1 - FEE); ATT = 0.001; POOL_FEE = 0.0125   # D18: canonical SellEvents charge 0.43-1.25% (lp+protocol+creator); upper bound used
 HOLD = 600.0; GRACE = 60.0; MAX_EXIT_ATTEMPTS = 20; MAX_ENTRY_ATTEMPTS = 3
 RISE, WIN, SHARE = 0.10, 10, 0.90
 def blocks(sec): return int(math.ceil(sec / SLOT_S))
