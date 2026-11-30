@@ -324,5 +324,43 @@
   "path": "results/rc01_v1.1/search_record_v1.1_lat4.json",
   "bytes": 5051,
   "sha256": "0335c1e1cb305e7c267b20907ad297d796fa18caad30cd2469afb3e9e442483c"
+ },
+ {
+  "path": "results/rc02/balance.json",
+  "bytes": 5745,
+  "sha256": "f0c6803c72fddf4e4363195c6442a42cba6e217334daf7f2c4c57f62ab92a665"
+ },
+ {
+  "path": "results/rc02/balance_v1.json",
+  "bytes": 5723,
+  "sha256": "244c63dc52cd94c08af631bef6ebf94dc9a205f60bbc2b825ac247e323955005"
+ },
+ {
+  "path": "results/rc02/diagnostics.json",
+  "bytes": 1189,
+  "sha256": "d6dd0ad0dafba3e0284a487e0fb713af2afa81edad10d5514b095e416eb68c21"
+ },
+ {
+  "path": "results/rc02/events_N10.parquet",
+  "bytes": 10084159,
+  "sha256": "38fdaefbf3bcdde1cc50cbe99d152bc5d6f40965ebe5bc2bb0cc4622537e538a",
+  "rows": 171814
+ },
+ {
+  "path": "results/rc02/events_N100.parquet",
+  "bytes": 3822317,
+  "sha256": "846298c15984c239bea0b5235ad6d9fe740073d57f1eb63a22dbc90be4055176",
+  "rows": 54498
+ },
+ {
+  "path": "results/rc02/events_N25.parquet",
+  "bytes": 7534369,
+  "sha256": "4340cfa4299e833fccaa34475937f1dc51e6356dd7d8f935bd8c7cc9c36d67d6",
+  "rows": 118864
+ },
+ {
+  "path": "results/rc02/outcomes.json",
+  "bytes": 3054,
+  "sha256": "983f9eac525dd4df1740d211a50d2e1e2430359427122972569af3d0da6a6542"
  }
 ]
