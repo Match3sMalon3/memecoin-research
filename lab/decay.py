@@ -50,7 +50,10 @@ def walk_forward(df, day_col, y, features, train_days=7, min_test=200):
 def page_hinkley(x, delta=0.005, lam=0.05, direction="down"):
     """Detect a sustained shift in the mean of x. direction='down' detects decreases (e.g. AUC decay).
     Returns indices at which an alarm fires (detector resets after each alarm)."""
-    x = np.asarray(x, float); x = x[~np.isnan(x)]
+    x = np.asarray(x, float)
+    if not np.isfinite(x[~np.isnan(x)]).all():
+        raise ValueError("page_hinkley: non-finite input")
+    x = x[~np.isnan(x)]
     s = -x if direction == "down" else x
     alarms, mean, m, mn, n = [], 0.0, 0.0, 0.0, 0
     for i, v in enumerate(s):

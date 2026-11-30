@@ -74,3 +74,14 @@ Written 30 Nov 2026 **before any outcome column of the loopholetape data was rea
 
 * **Launch-selection lab** (`lab/selection_lab.py`): a blind, walk-forward environment over the loopholetape launches. Policies see only information available at decision time. Outcomes are revealed after each day closes. An online decay monitor runs on each policy's performance.
 * **Adapters:** GMGN read-only (`social/gmgn_readonly.py`, `meme/adapters/gmgn.py`) and Discord (consent-gated). Built and tested; not deployed.
+
+## Amendment A1 (30 Nov 2026, after the first DECAY-1 run; registered before any re-run)
+
+**Defect D20 (my design error): the graduation target is mechanically decided at decision time for most positives.**
+* Of 30,241 classic graduations, 18,247 migrated within 10 s.
+* 18,064 launches already show `f10_rs` ≥ 80 SOL at the 10 s snapshot, and 18,036 of those graduated. These are mostly creators buying the curve to completion themselves: graduates' median `dev_buy_sol` is 3.4 SOL and their 90th percentile is 85 SOL.
+* The first-run frozen AUC of 0.95 therefore largely measures "already graduated". **That run is kept** (`lab/out_decay1*.{json,csv}` renamed `_run1_D20`) and **carries no verdict**.
+
+**Corrected population (decision-time information only):** classic launches with `f10_rs` < 80 SOL, or with `f10_rs` missing. All other DECAY-1 settings are unchanged. The outcome is never used to filter rows.
+
+**SG-H1c declared sensitivity:** members with `f10_rs` ≥ 80 (self-completed curves) are removed from families before E1, C1 and C2 are recomputed. The primary SG-H1c results stand as pre-registered and are reported next to this sensitivity run.
