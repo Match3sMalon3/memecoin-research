@@ -1,0 +1,41 @@
+{
+ "label": "infrastructure run, no verdict; graduation is not profit",
+ "results": {
+  "no_trade": {
+   "days": 51,
+   "selected": 0,
+   "mean_selected_rate": NaN,
+   "mean_base_rate": 0.0114,
+   "median_lift": NaN,
+   "decay_alarms": []
+  },
+  "avoid_ruggers": {
+   "days": 51,
+   "selected": 149306,
+   "mean_selected_rate": 0.0011,
+   "mean_base_rate": 0.0114,
+   "median_lift": 0.09,
+   "decay_alarms": []
+  },
+  "trailing_logit": {
+   "days": 51,
+   "selected": 21103,
+   "mean_selected_rate": 0.1966,
+   "mean_base_rate": 0.0114,
+   "median_lift": 17.27,
+   "decay_alarms": [
+    "2026-11-09"
+   ]
+  },
+  "trailing_logit+family": {
+   "days": 51,
+   "selected": 21102,
+   "mean_selected_rate": 0.1965,
+   "mean_base_rate": 0.0114,
+   "median_lift": 17.57,
+   "decay_alarms": [
+    "2026-11-10"
+   ]
+  }
+ }
+}

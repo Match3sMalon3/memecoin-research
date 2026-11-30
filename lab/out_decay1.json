@@ -1,0 +1,139 @@
+{
+ "n_classic_rows": 1076723,
+ "n_null_graduated": 0,
+ "n_used": 1076723,
+ "days": 51,
+ "base_rate": 0.0113,
+ "test_days": 44,
+ "auc_frozen_first7": 0.8796,
+ "auc_frozen_last7": 0.8979,
+ "auc_trailing_mean": 0.8961,
+ "auc_frozen_mean": 0.8943,
+ "gap_trailing_minus_frozen": 0.0018,
+ "D1_slope_per_day": 0.00049,
+ "D1_ci": [
+  -0.00043,
+  0.00161
+ ],
+ "D1_verdict": "inconclusive",
+ "page_hinkley_alarm_days": [],
+ "D2": {
+  "reputation": {
+   "obsolete_day": "2026-10-10",
+   "mean_delta_auc": 0.0017,
+   "days_ci_above_0": 6,
+   "days": 44,
+   "first_week": 0.0006,
+   "last_week": -0.0001
+  },
+  "ownership": {
+   "obsolete_day": "2026-10-24",
+   "mean_delta_auc": 0.007,
+   "days_ci_above_0": 27,
+   "days": 44,
+   "first_week": 0.0077,
+   "last_week": 0.0074
+  },
+  "demand": {
+   "obsolete_day": "2026-11-04",
+   "mean_delta_auc": -0.0,
+   "days_ci_above_0": 1,
+   "days": 44,
+   "first_week": 0.0003,
+   "last_week": -0.0
+  }
+ },
+ "psi_week1_vs_later": {
+  "f10_rep_n": [
+   0.022,
+   0.014,
+   0.052,
+   0.063,
+   0.096,
+   0.052,
+   0.049
+  ],
+  "f10_rep_rug": [
+   0.028,
+   0.077,
+   0.131,
+   0.186,
+   0.234,
+   0.194,
+   0.295
+  ],
+  "f10_rep_grad": [
+   0.001,
+   0.022,
+   0.053,
+   0.055,
+   0.112,
+   0.044,
+   0.077
+  ],
+  "f10_dev_share": [
+   0.031,
+   0.02,
+   0.037,
+   0.065,
+   0.076,
+   0.033,
+   0.061
+  ],
+  "f10_insider_share": [
+   0.024,
+   0.034,
+   0.046,
+   0.072,
+   0.056,
+   0.051,
+   0.058
+  ],
+  "f10_bundle_wallets": [
+   0.012,
+   0.022,
+   0.024,
+   0.022,
+   0.003,
+   0.002,
+   0.012
+  ],
+  "f10_n_buys": [
+   0.011,
+   0.026,
+   0.025,
+   0.02,
+   0.003,
+   0.009,
+   0.013
+  ],
+  "f10_rs": [
+   0.024,
+   0.028,
+   0.042,
+   0.069,
+   0.057,
+   0.05,
+   0.055
+  ],
+  "dev_buy_sol": [
+   0.034,
+   0.036,
+   0.06,
+   0.109,
+   0.12,
+   0.077,
+   0.109
+  ]
+ },
+ "base_rate_by_week": [
+  0.0126,
+  0.0104,
+  0.0106,
+  0.0111,
+  0.0107,
+  0.0104,
+  0.0134,
+  0.0147
+ ]
+}

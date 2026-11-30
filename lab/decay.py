@@ -109,3 +109,15 @@ def obsolescence(inc: pd.DataFrame, k=3):
         else:
             state.append("never_useful")
     return None, state
+
+
+def page_hinkley_calibrated(x, warmup=7, k_sd=0.5, h_sd=5.0, direction="down"):
+    """Page-Hinkley on a series standardised by its own warm-up period: delta = k_sd and lambda = h_sd in
+    units of the warm-up standard deviation. Alarms only after the warm-up. The uncalibrated version fired
+    on ordinary day-to-day noise in the selection lab (found 30 Nov), so this is the default for monitoring."""
+    x = np.asarray(x, float); x = x[~np.isnan(x)]
+    if len(x) <= warmup:
+        return []
+    mu, sd = x[:warmup].mean(), x[:warmup].std(ddof=1) or 1.0
+    z = (x - mu) / sd
+    return [i for i in page_hinkley(z[warmup:], delta=k_sd, lam=h_sd, direction=direction) for i in [i + warmup]]

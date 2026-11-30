@@ -14,3 +14,5 @@ __pycache__/
 id_*
 .claude/settings.local.json
 meme/out_*.parquet
+narrative/lt_families_*.parquet
+narrative/out_h1c_*.parquet

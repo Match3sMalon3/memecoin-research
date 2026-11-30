@@ -1,0 +1,80 @@
+{
+ "theta": 0.62,
+ "dev_f1": 0.867,
+ "dev_n": 144,
+ "test_n": 53,
+ "test_ambiguous_excluded": 7,
+ "v02_lexical_precision": 0.774,
+ "semantic_precision": 0.833,
+ "semantic_recall": 0.854,
+ "semantic_kept_share": 0.792,
+ "false_kept": [
+  {
+   "a_name": "Luis Hernandez",
+   "b_name": "Luis Buenaventura",
+   "s": 0.7310000061988831
+  },
+  {
+   "a_name": "Florida Foid ",
+   "b_name": "70 IQ Foid",
+   "s": 0.6439999938011169
+  },
+  {
+   "a_name": "CATCH\u2019EM ALL",
+   "b_name": "Starship Catch",
+   "s": 0.6650000214576721
+  },
+  {
+   "a_name": "OTTER",
+   "b_name": "OTTERPRENEUR",
+   "s": 0.906000018119812
+  },
+  {
+   "a_name": "WAR INU",
+   "b_name": "Where\u2019s Inu ",
+   "s": 0.7379999756813049
+  },
+  {
+   "a_name": "donkey",
+   "b_name": "The Donkey Fucker Slingoor",
+   "s": 0.7170000076293945
+  },
+  {
+   "a_name": "zetacoin",
+   "b_name": "ZetaChain",
+   "s": 0.8949999809265137
+  }
+ ],
+ "true_dropped": [
+  {
+   "a_name": " Moo-tion Detected",
+   "b_name": "Mootion",
+   "s": 0.6119999885559082
+  },
+  {
+   "a_name": "Jail Abdulrahman Alfozan",
+   "b_name": "The OpenAI Spy",
+   "s": 0.37700000405311584
+  },
+  {
+   "a_name": "inbread cat",
+   "b_name": "Official Inbred",
+   "s": 0.6039999723434448
+  },
+  {
+   "a_name": "2026 ED138",
+   "b_name": "The Diamond Planet",
+   "s": 0.4869999885559082
+  },
+  {
+   "a_name": "FOMO",
+   "b_name": "SEYONGH ASKING FOR A TOKEN!",
+   "s": 0.5799999833106995
+  },
+  {
+   "a_name": "Bow Tie",
+   "b_name": "Bowtie",
+   "s": 0.5490000247955322
+  }
+ ]
+}

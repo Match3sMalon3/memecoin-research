@@ -1,0 +1,67 @@
+{
+ "tracker": "v01",
+ "exclude_selfcomplete": true,
+ "families_N_ge_5": 2398,
+ "inactive": 220,
+ "active": 2178,
+ "members": 22368,
+ "mean_first_win": 0.3566,
+ "mean_null_1_over_N": 0.1372,
+ "mean_crowding_null_share_first": 0.154,
+ "all": {
+  "n": 2178,
+  "E1": [
+   0.2193,
+   [
+    0.2,
+    0.2382
+   ]
+  ],
+  "C1": [
+   0.1157,
+   [
+    0.1043,
+    0.1277
+   ]
+  ],
+  "C2": [
+   0.2026,
+   [
+    0.1814,
+    0.224
+   ]
+  ],
+  "verdict_C1": "first-mover advantage beyond crowding supported within scope",
+  "first_win": 0.3566,
+  "first_share": 0.2697,
+  "null_share": 0.154
+ },
+ "fast_forming": {
+  "n": 932,
+  "E1": [
+   0.2829,
+   [
+    0.2525,
+    0.3161
+   ]
+  ],
+  "C1": [
+   0.1649,
+   [
+    0.1489,
+    0.1812
+   ]
+  ],
+  "C2": [
+   0.2894,
+   [
+    0.2577,
+    0.321
+   ]
+  ],
+  "verdict_C1": "first-mover advantage beyond crowding supported within scope",
+  "first_win": 0.402,
+  "first_share": 0.2774,
+  "null_share": 0.1126
+ }
+}

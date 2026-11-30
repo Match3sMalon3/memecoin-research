@@ -41,6 +41,16 @@ def t04_obsolescence_flagged_only_after_break():
     assert obsolescence(inc2, k=3)[0] is None
 
 
+def t05_calibrated_quiet_on_noise_fires_on_shift():
+    from lab.decay import page_hinkley_calibrated
+    rng = np.random.default_rng(3)
+    noise = 17 + rng.normal(0, 3, 60)
+    assert page_hinkley_calibrated(np.log(noise)) == []
+    shifted = np.concatenate([17 + rng.normal(0, 3, 30), 6 + rng.normal(0, 3, 30)])
+    a = page_hinkley_calibrated(np.log(np.clip(shifted, 0.5, None)))
+    assert a and a[0] >= 30
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("t0")]
 if __name__ == "__main__":
     for t in TESTS:

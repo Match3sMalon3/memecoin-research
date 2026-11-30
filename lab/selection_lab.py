@@ -9,7 +9,7 @@ daily lift) flags when a policy's edge disappears. Infrastructure: produces no v
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-from lab.decay import page_hinkley
+from lab.decay import page_hinkley, page_hinkley_calibrated
 
 OUTCOME_COLS = ("graduated", "rugged", "peak_rs", "terminal_rs", "rug_dt_s", "migrate_dt_s")
 
@@ -65,7 +65,7 @@ class SelectionLab:
         self.L = launches.sort_values(["t0", "mint"]).reset_index(drop=True)
         self.day_col, self.target = day_col, target
 
-    def run(self, policy: Policy, ph_lambda=0.05):
+    def run(self, policy: Policy, ph_lambda=None):
         rows = []
         for day, g in self.L.groupby(self.day_col, sort=True):
             info = g.drop(columns=[c for c in OUTCOME_COLS if c in g.columns])
@@ -79,6 +79,6 @@ class SelectionLab:
         r = pd.DataFrame(rows)
         lift = r.lift.values
         ll = np.log(np.clip(lift[~np.isnan(lift)], 0.05, None))   # clip: log(0) made the monitor NaN (found in testing)
-        alarms = page_hinkley(ll, delta=0.01, lam=ph_lambda) if len(ll) else []
+        alarms = page_hinkley_calibrated(ll) if ph_lambda is None else (page_hinkley(ll, delta=0.01, lam=ph_lambda) if len(ll) else [])
         days_valid = r.day[~r.lift.isna()].tolist()
         return r, [days_valid[a] for a in alarms]
