@@ -70,12 +70,15 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 - Q1: Answered by L12 (54.4%). New Q1: which factor causes the Mac's 10 s median lag — test one change at a time (endpoint set, connections, Python version, network).
 - Q2: Are the drops caused by client backlog (server closes slow consumers) or by the endpoint? Lag rises before most drops; not proven.
 - Q3: 1,908 SOL-quoted launches before 20:00 on 15 Oct have no curve trades in the dev table: confirm they had no landed trades.
-- Q6: RC02 (Mayhem mechanism) is proposed in `docs/RC02-proposal.md`, not authorised.
+- Q6: RC02 approved by Don 30 Nov with eight referee amendments; pre-registered in `docs/RC02-spec-v1.md`.
 - Q7: Free remote recording host: Oracle Always Free AMD micro VM is the only candidate found that is free, continuous and has generous egress; needs an account Don creates. Hugging Face free CPU Spaces sleep after 48 h without visits and free-tier access appears restricted since mid-2026; Google's free e2-micro has 1 GB/month egress, below the ~11 GB/month an hourly upload needs.
 - Q5: The 99% gate needs enough blocks: with clustered losses, showing a block-miss rate below 1% takes about 300 random blocks with no miss (rule of three), not 40.
 - Q4: Power: at the RC01 paired SD (~0.35 SOL), detecting +0.01 SOL/entry needs ~12 test days (~60 days total at 60/20/20); +0.025 needs ~2 test days. Day clustering will raise this.
 
 ## Data unavailable / pending
-- Multi-day recent data: **none usable yet** (new configuration recording since 29 Nov ~06:00 UTC into `pump_data_v2`). Don's recorder data fails the completeness gate (L12). RC01's prospective test cannot start until a configuration passes `validate_blocks.py`.
+- Multi-day recent data: **none usable yet.** Correction: the recorder was not running from 29 Nov 05:27 UTC (end of test A) to 20:00:16 UTC (restart into `pump_data_v2` with `/usr/bin/python3`; an earlier restart attempt failed on a missing package). That 14.5 h is not recorded coverage. The two changes in test A (PublicNode dropped, second connection added) were made together, so the improvement is not attributed to either alone; p90 receipt delay 13.2 s remains. Don's recorder data fails the completeness gate (L12). RC01's prospective test cannot start until a configuration passes `validate_blocks.py`.
 - Don's Mac disk was 98% full (8.6 GB free) on 29 Nov; the recorder uses about 15 MB per hour.
 - PumpPortal trade feed: metered, not free.
+
+## Preservation log
+- 30 Nov 2026: staged dataset re-verified against MANIFEST.json (59/59 files). The 27 upstream-copy and derived files sent to Don as a 7-part tar (2.54 GB) with `transfer_2026-11-29_SHA256SUMS`; a test rebuild from the parts matched all 27 sha256. Hugging Face upload pending (Don).
