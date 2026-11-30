@@ -69,3 +69,20 @@ Scope: no new infrastructure, no APIs, no graduation targets.
   * otherwise **inconclusive**.
   * The economic magnitude is reported in all cases. The 900 s horizon is reported without a separate verdict.
 * **Strongest alternative explanation, checked as stated:** inventory variables may proxy coin stage, size or "creator about to dump" (the RC05 abstention mechanism). Controls address stage and size. The dump channel is examined by reporting M3 − M2 separately for decisions where the creator holds more than 0 versus exactly 0. This is descriptive, with no verdict.
+
+## Amendment A1 (30 Nov 2026, 23:05 CET): registered after the outcome-blind coverage check, before any outcome
+
+**Coverage finding:**
+* Reconstructing wallet inventories from curve trades leaves 5.1% of wallets with negative balances. The negative mass equals **44% of positive inventory mass**, i.e. large off-curve redistribution (bundler-style buy, transfer, sell from many wallets).
+* Wallet-attributed inventory (creator, early cohort, concentration) is therefore **not reliably reconstructible**. Clipping does not fix this, because transferred-out tokens also overstate the sender's balance.
+* A separate ordering defect: trades were ordered by instruction index rather than execution sequence (`seq` disagrees for 13% of coins). Fixed by ordering on (slot, seq).
+
+**Revised M3 primary (M2 + wallet-free inventory, exact from curve state and agent trades):**
+* `outstanding` O = (1.073e9 − R2) − agent net tokens: tokens held off-curve by non-agent wallets, wherever they have been transferred.
+* `lpr_all` = constant-product payout if O were sold now, divided by real SOL R3. A value above 1 means the overhang cannot be absorbed.
+* `gain_ratio` = (O × current price) / (non-agent net SOL paid into the curve). A value above 1 means holders, in aggregate, sit on paper profit.
+* `agent_inv_share` = agent net tokens / (O + agent net tokens).
+
+**M3b (secondary, labelled "bounded, unreliable"):** M3 plus the wallet-attributed creator share, early-cohort share, top-10 share and HHI, all from clipped balances and capped at [0, 1]. M3b is reported but carries **no verdict**.
+
+The verdict rule (M3 − M2 at 300 s) is unchanged. The dump-channel description splits on whether the creator's attributed balance is above 0 (bounded, as above).
