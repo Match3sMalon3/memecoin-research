@@ -10,7 +10,10 @@ df = duckdb.sql(f"""select mint, t0, graduated, {', '.join(FEAT)} from '{SRC}'
 n_all = len(df); n_null = int(df.graduated.isna().sum())
 df = df[df.graduated.notna()].copy(); df["graduated"] = df.graduated.astype(int)
 df["day"] = pd.to_datetime(df.t0, unit="s", utc=True).dt.strftime("%Y-%m-%d")
-w = walk_forward(df, "day", "graduated", FEAT, train_days=7)
+import sys
+GAP = int(sys.argv[sys.argv.index("--gap") + 1]) if "--gap" in sys.argv else 0
+SUF = f"_gap{GAP}" if GAP else ""
+w = walk_forward(df, "day", "graduated", FEAT, train_days=7, gap_days=GAP)
 w["i"] = np.arange(len(w))
 slope = np.polyfit(w.i, w.auc_frozen, 1)[0]
 rng = np.random.default_rng(1); bl = 7; bs = []
@@ -26,15 +29,15 @@ groups = {"reputation": REP, "ownership": OWN, "demand": DEM}
 obs = {}
 for g, cols in groups.items():
     base = [c for c in FEAT if c not in cols]
-    inc = incremental_by_day(df, "day", "graduated", base, cols, B=200)
+    inc = incremental_by_day(df, "day", "graduated", base, cols, B=200, gap_days=GAP)
     d, state = obsolescence(inc, k=3)
     obs[g] = dict(obsolete_day=d, mean_delta_auc=round(float(inc.delta_auc.mean()), 4),
                   days_ci_above_0=int((inc.lo > 0).sum()), days=len(inc),
                   first_week=round(float(inc.delta_auc.head(7).mean()), 4), last_week=round(float(inc.delta_auc.tail(7).mean()), 4))
-    inc.to_csv(f"lab/out_decay1_inc_{g}.csv", index=False)
+    inc.to_csv(f"lab/out_decay1_inc_{g}{SUF}.csv", index=False)
 days = sorted(df.day.unique()); wk = {k: days[k * 7:(k + 1) * 7] for k in range(len(days) // 7 + 1) if days[k * 7:(k + 1) * 7]}
 psi_tab = {f: [round(psi(df[df.day.isin(wk[0])][f], df[df.day.isin(wk[k])][f]), 3) for k in sorted(wk) if k > 0] for f in FEAT}
-w.to_csv("lab/out_decay1_daily.csv", index=False)
+w.to_csv(f"lab/out_decay1_daily{SUF}.csv", index=False)
 res = dict(n_classic_rows=n_all, n_null_graduated=n_null, n_used=len(df), days=len(days), base_rate=round(float(df.graduated.mean()), 4),
            test_days=len(w), auc_frozen_first7=round(float(w.auc_frozen.head(7).mean()), 4),
            auc_frozen_last7=round(float(w.auc_frozen.tail(7).mean()), 4),
@@ -43,6 +46,6 @@ res = dict(n_classic_rows=n_all, n_null_graduated=n_null, n_used=len(df), days=l
            D1_slope_per_day=round(float(slope), 5), D1_ci=[round(lo, 5), round(hi, 5)], D1_verdict=verdict,
            page_hinkley_alarm_days=[w.day.iloc[a] for a in ph], D2=obs, psi_week1_vs_later=psi_tab,
            base_rate_by_week=[round(float(df[df.day.isin(wk[k])].graduated.mean()), 4) for k in sorted(wk)])
-json.dump(res, open("lab/out_decay1.json", "w"), indent=1)
+json.dump(res, open(f"lab/out_decay1{SUF}.json", "w"), indent=1)
 print(json.dumps({k: v for k, v in res.items() if k != "psi_week1_vs_later"}, indent=1))
 print("PSI", psi_tab)

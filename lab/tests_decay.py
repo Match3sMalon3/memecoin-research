@@ -51,6 +51,12 @@ def t05_calibrated_quiet_on_noise_fires_on_shift():
     assert a and a[0] >= 30
 
 
+def t06_gap_keeps_training_before_gap():
+    w0 = walk_forward(synth(15), "day", "y", ["b", "s"], train_days=5)
+    w2 = walk_forward(synth(15), "day", "y", ["b", "s"], train_days=5, gap_days=2)
+    assert w0.day.min() == 5 and w2.day.min() == 7 and len(w2) == len(w0) - 2
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("t0")]
 if __name__ == "__main__":
     for t in TESTS:

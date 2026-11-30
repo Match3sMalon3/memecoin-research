@@ -1,0 +1,66 @@
+{
+ "founders": 160264,
+ "positives": 5998,
+ "base_rate": 0.0374,
+ "snapshot_missing": 55542,
+ "test_days": 41,
+ "mean_daily_auc_trailing": 0.7701,
+ "ci": [
+  0.7581,
+  0.7818
+ ],
+ "verdict": "predictive information exists",
+ "mean_daily_auc_frozen": 0.7413,
+ "decay_alarms": [
+  "2026-11-05"
+ ],
+ "group_increments": {
+  "demand": {
+   "mean_delta_auc": 0.0206,
+   "days_ci_above_0": 22,
+   "days": 41,
+   "obsolete_day": "2026-10-27"
+  },
+  "ownership": {
+   "mean_delta_auc": 0.0015,
+   "days_ci_above_0": 4,
+   "days": 41,
+   "obsolete_day": "2026-10-15"
+  },
+  "reputation": {
+   "mean_delta_auc": 0.0175,
+   "days_ci_above_0": 12,
+   "days": 41,
+   "obsolete_day": "2026-10-13"
+  },
+  "name": {
+   "mean_delta_auc": 0.0922,
+   "days_ci_above_0": 33,
+   "days": 41,
+   "obsolete_day": null
+  },
+  "context": {
+   "mean_delta_auc": -0.0009,
+   "days_ci_above_0": 2,
+   "days": 41,
+   "obsolete_day": "2026-10-27"
+  }
+ },
+ "single_feature_auc": {
+  "f_rs": 0.661,
+  "f_n_buys": 0.676,
+  "f_insider_share": 0.585,
+  "f_bundle_wallets": 0.65,
+  "f_dev_share": 0.523,
+  "f_rep_n": 0.632,
+  "f_rep_rug": 0.61,
+  "f_rep_grad": 0.621,
+  "name_len": 0.556,
+  "name_words": 0.554,
+  "name_caps": 0.528,
+  "name_digit": 0.517,
+  "sym_len": 0.471,
+  "hour": 0.494,
+  "prior_1h": 0.503
+ }
+}
