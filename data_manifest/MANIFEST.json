@@ -22,6 +22,17 @@
   "rows": 3084591
  },
  {
+  "path": "derived/oct15_r3/paths_r3.parquet",
+  "bytes": 158654713,
+  "sha256": "e8757bbbe4382873ff35b90d19aa39b3fd8a3cd3c6bff76f011d05dae64401c0",
+  "rows": 3084591
+ },
+ {
+  "path": "derived/oct15_r3/upstream_revision.json",
+  "bytes": 95,
+  "sha256": "4cd448a1a379191ea77255990953fef5bd99aa18021bcc52592d75bd5b91ba89"
+ },
+ {
   "path": "prospective/claude_workspace/2026-11-29/single_conn/notifications_instrumented.jsonl.gz",
   "bytes": 54968341,
   "sha256": "2c39fc16d93cf757bcb4aca16f699d07eaa555cf2d8e095277156ac141680077"
@@ -384,5 +395,31 @@
   "path": "results/rc03/results.json",
   "bytes": 4245,
   "sha256": "15fc026004c3239894c09c46da55b1afb1af9ee8ce24296eb6a99e073eb052cd"
+ },
+ {
+  "path": "results/rc04/accessibility_rows.parquet",
+  "bytes": 9709685,
+  "sha256": "b5136d5a86476afe5390bb1dff7f243d9e3d99d51c56830c8d324ee2d61794d2",
+  "rows": 34072
+ },
+ {
+  "path": "results/rc04/accessibility_summary.json",
+  "bytes": 32807,
+  "sha256": "f8b5cee2ae303899bfa80fda69838683609635b7e498a72ee43302b1aac98870"
+ },
+ {
+  "path": "results/rc04/decay_curve_median.npy",
+  "bytes": 1336,
+  "sha256": "db978f5fed71519baad610773c6d7d6b2f8d45e3f1c5e33add075177cc1259e9"
+ },
+ {
+  "path": "results/rc04/latency_two_conn_random.npy",
+  "bytes": 1704,
+  "sha256": "5f618eae95383a4b8922f860f9cfa85f0f16ffdf2cb32777053f6464f5a6fce6"
+ },
+ {
+  "path": "results/rc04/verify_extremes.json",
+  "bytes": 1990,
+  "sha256": "7a12a779a876118c03070168e6bfec675241cc66298c0904a4b2437b513c3f21"
  }
 ]
