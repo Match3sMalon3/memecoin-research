@@ -10,7 +10,7 @@ Call-outs are trader theses with a performance record:
   * author_key      = salted hash of call_wallet; is_kol flag kept.
 Trenches / trending rows become `kind='market'` evidence (token name + symbol as text) so the topic layer
 can see which narratives the terminal is surfacing."""
-import glob, json, os
+import glob, hashlib, json, os
 from meme.evidence import Evidence, hash_author
 
 ADAPTER = "gmgn_v1"
@@ -32,6 +32,8 @@ def read(out_dir, salt):
             r = json.loads(line)
             if r.get("status") != 200 or r.get("data") is None:
                 continue
+            if isinstance(r["data"], dict) and "__headers" in r["data"]:   # validator transport wraps the body
+                r["data"] = r["data"]["body"]
             obs = r["observed_ms"] // 1000
             if r["route"] == "/v1/callout/global":
                 for c in _items(r["data"], "list"):
@@ -40,8 +42,9 @@ def read(out_dir, salt):
                                    observed_ts=obs, source_ts=int(c["create_time"]) // 1000 if c.get("create_time") else None,
                                    source_item_id=f"callout:{c.get('ulid')}", community="gmgn_callouts",
                                    author_key=hash_author(c.get("call_wallet"), salt),
-                                   metrics={k: c.get(k) for k in ("multiplier", "current_holding_usd", "unrealized_profit",
-                                                                  "callback_count", "is_safe") if k in c},
+                                   metrics=dict({k: c.get(k) for k in ("multiplier", "current_holding_usd", "unrealized_profit",
+                                                                       "callback_count", "is_safe") if k in c},
+                                                thesis_sha=hashlib.sha256(th.encode()).hexdigest()[:12]),  # detects later edits
                                    provenance=dict(token=c.get("call_token"), chain=c.get("chain"), call_price=c.get("call_price"),
                                                    call_mc=c.get("call_mc"), is_kol=c.get("is_kol"),
                                                    token_symbol=c.get("token_symbol")))
