@@ -55,4 +55,9 @@ Temporal integrity: event and covariate windows use trades up to block b only; r
 Results are stated as observed behaviour ("participant buying after agent-caused rises was X"). Whether participants mistake the moves for demand, trade momentum knowingly, or are bots is not inferred from RC02.
 
 ## Amendments
-(none yet)
+### A1 — 30 Nov 2026, implementation clarifications (written before any outcome was computed)
+- Selection order: within a coin, events are chosen first (earliest first, non-overlapping); no-move controls are then chosen from blocks not overlapping any event window or other control.
+- No-move control: the summed |Δlog p| over (b−10, b] is below 1% (stricter than |net Δlog p| < 1%).
+- Only blocks with at least one trade can be b.
+- Estimates use ATT weights: each matched cell weighted by its number of treated events (agent-rise, or agent-fall for symmetry). SMDs for the comparability gate use equal cell weights, as specified.
+- The 600 s horizon is measured with the trades' recorded timestamps (1 s resolution), not a slot conversion (D14).
