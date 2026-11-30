@@ -9,9 +9,11 @@ from narrative.families import (Launch, Evidence, Family, norm_key, usable, _evi
 
 
 class FamilyTracker:
-    def __init__(self, aliases=None, grow_keys=False):
+    def __init__(self, aliases=None, grow_keys=False, contain=True):
+        """contain=True reproduces frozen v0.1; contain=False is tracker v0.2 (exact keys only)."""
         self.aliases = aliases or {}
         self.grow = grow_keys
+        self.contain = contain
         self.fams = []
         self.key_index = {}
         self.term_first = {}
@@ -41,7 +43,7 @@ class FamilyTracker:
         for k in keys:
             if k in self.key_index:
                 matched.add(self.key_index[k])
-            if len(k) > MIN_CONTAIN:
+            if self.contain and len(k) > MIN_CONTAIN:
                 for i in range(len(k)):
                     for j in range(i + MIN_CONTAIN, len(k) + 1):
                         if (j - i) < len(k) and k[i:j] in self.key_index:

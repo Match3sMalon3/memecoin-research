@@ -64,6 +64,13 @@ def t05_replay_matches_batch_canonical():
     assert n == m, (n, m)
 
 
+def t06_v02_exact_only():
+    ls = [Launch(1, 1, 0, "a", "dacity", "DACITY"), Launch(2, 2, 0, "b", "audacity", "AUD"), Launch(3, 3, 0, "c", "Dacity", "DAC")]
+    r = [FamilyTracker(contain=False).add(l) for l in []]
+    ft = FamilyTracker(contain=False); r = [ft.add(l) for l in ls]
+    assert r[1]["family_id"] != r[0]["family_id"] and r[2]["family_id"] == r[0]["family_id"]
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("t0")]
 if __name__ == "__main__":
     for t in TESTS:
