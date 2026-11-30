@@ -61,3 +61,8 @@ Results are stated as observed behaviour ("participant buying after agent-caused
 - Only blocks with at least one trade can be b.
 - Estimates use ATT weights: each matched cell weighted by its number of treated events (agent-rise, or agent-fall for symmetry). SMDs for the comparability gate use equal cell weights, as specified.
 - The 600 s horizon is measured with the trades' recorded timestamps (1 s resolution), not a slot conversion (D14).
+
+### A2 — 30 Nov 2026, after the v1 comparability gate failed (no outcome computed or read)
+- Result under v1: **all 12 comparisons failed the gate** (`rc02/balance_v1.json`). The largest imbalance in every comparison is the agent's own trade count in the 50 blocks before the window (SMD 0.48–0.65), then volatility for the control comparisons (0.66–0.87). Under v1, P1 and P2 are therefore **inconclusive (groups not comparable)**; that verdict is recorded and stands for v1.
+- Change (outcome-blind design repair): matching cells additionally include tertiles of `cov_agent` and `cov_vol` (pooled ranks, as for flow). Everything else unchanged: gate threshold |SMD| < 0.25, tests, decision rules, variants.
+- If a comparison still fails, it stays inconclusive; no further matching changes will be made in RC02.

@@ -1,0 +1,206 @@
+{
+ "P1_agent_rise_vs_control|N25": {
+  "n_treated": 18134,
+  "n_comparison": 7439,
+  "cells": 424,
+  "smd": {
+   "cov_age": 0.04726776905727987,
+   "cov_progress": -0.15264073807956413,
+   "cov_pflow": 0.011520673921521136,
+   "cov_pcount": 0.09245773246097246,
+   "cov_trend": -0.04820131229837472,
+   "cov_vol": 0.8064108715483606,
+   "cov_hhi": -0.18906966085513036,
+   "cov_liq": -0.15264073807956413,
+   "cov_agent": 0.6096258110434513
+  },
+  "gate_pass": false
+ },
+ "P2_agent_rise_vs_participant_rise|N25": {
+  "n_treated": 7246,
+  "n_comparison": 973,
+  "cells": 168,
+  "smd": {
+   "cov_age": 0.0621142845939177,
+   "cov_progress": 0.07277273298420965,
+   "cov_pflow": -0.022701028567980782,
+   "cov_pcount": -0.11718797509526559,
+   "cov_trend": 0.227691101984867,
+   "cov_vol": 0.11925114167921246,
+   "cov_hhi": 0.12596795875273553,
+   "cov_liq": 0.07277273298420965,
+   "cov_agent": 0.6159548162189511
+  },
+  "gate_pass": false
+ },
+ "S1_agent_fall_vs_control_netsell|N25": {
+  "n_treated": 19270,
+  "n_comparison": 7453,
+  "cells": 426,
+  "smd": {
+   "cov_age": 0.03238210517939941,
+   "cov_progress": -0.17149917430003786,
+   "cov_pflow": 0.033645082933296544,
+   "cov_pcount": 0.0323388752221519,
+   "cov_trend": 0.10625949912360128,
+   "cov_vol": 0.7596283138366527,
+   "cov_hhi": -0.03681539828706472,
+   "cov_liq": -0.17149917430003786,
+   "cov_agent": 0.5629949248754065
+  },
+  "gate_pass": false
+ },
+ "S2_participant_fall_vs_participant_rise_netsell|N25": {
+  "n_treated": 2271,
+  "n_comparison": 950,
+  "cells": 147,
+  "smd": {
+   "cov_age": -0.20687856951941444,
+   "cov_progress": -0.12230068934117178,
+   "cov_pflow": 0.2847842183462404,
+   "cov_pcount": 0.07929595078034105,
+   "cov_trend": 0.27842983542289634,
+   "cov_vol": -0.019766242316895753,
+   "cov_hhi": -0.24642454862846258,
+   "cov_liq": -0.12230068934117178,
+   "cov_agent": -0.04244012314678496
+  },
+  "gate_pass": false
+ },
+ "P1_agent_rise_vs_control|N10": {
+  "n_treated": 26216,
+  "n_comparison": 10102,
+  "cells": 438,
+  "smd": {
+   "cov_age": 0.08788490057057712,
+   "cov_progress": -0.13456228558638927,
+   "cov_pflow": 0.05509960586871603,
+   "cov_pcount": 0.13219710256748293,
+   "cov_trend": -0.014099804783190563,
+   "cov_vol": 0.8716809221549349,
+   "cov_hhi": -0.3233179366525197,
+   "cov_liq": -0.13456228558638927,
+   "cov_agent": 0.64912977761893
+  },
+  "gate_pass": false
+ },
+ "P2_agent_rise_vs_participant_rise|N10": {
+  "n_treated": 11010,
+  "n_comparison": 1185,
+  "cells": 175,
+  "smd": {
+   "cov_age": 0.04149381308671563,
+   "cov_progress": 0.06968204308519732,
+   "cov_pflow": -0.07743995959303396,
+   "cov_pcount": -0.06609223975777262,
+   "cov_trend": 0.22722072548933353,
+   "cov_vol": 0.09691087433748104,
+   "cov_hhi": 0.026606338993753885,
+   "cov_liq": 0.06968204308519732,
+   "cov_agent": 0.6422726677209345
+  },
+  "gate_pass": false
+ },
+ "S1_agent_fall_vs_control_netsell|N10": {
+  "n_treated": 28382,
+  "n_comparison": 10137,
+  "cells": 438,
+  "smd": {
+   "cov_age": 0.021438109491192937,
+   "cov_progress": -0.1672498673116817,
+   "cov_pflow": 0.025821030480847027,
+   "cov_pcount": 0.04066634566658832,
+   "cov_trend": 0.1389123212700124,
+   "cov_vol": 0.8344942424463083,
+   "cov_hhi": -0.13161567931790602,
+   "cov_liq": -0.1672498673116817,
+   "cov_agent": 0.604712083738272
+  },
+  "gate_pass": false
+ },
+ "S2_participant_fall_vs_participant_rise_netsell|N10": {
+  "n_treated": 2618,
+  "n_comparison": 1164,
+  "cells": 151,
+  "smd": {
+   "cov_age": -0.22629219615768056,
+   "cov_progress": -0.0812274122381906,
+   "cov_pflow": 0.2362543591111552,
+   "cov_pcount": 0.11738985095082052,
+   "cov_trend": 0.24891220733877137,
+   "cov_vol": -0.07925176143634259,
+   "cov_hhi": -0.31723373237879265,
+   "cov_liq": -0.0812274122381906,
+   "cov_agent": 0.019098594181647766
+  },
+  "gate_pass": false
+ },
+ "P1_agent_rise_vs_control|N100": {
+  "n_treated": 8152,
+  "n_comparison": 3615,
+  "cells": 395,
+  "smd": {
+   "cov_age": 0.03274940013675757,
+   "cov_progress": -0.1591744437880982,
+   "cov_pflow": 0.06663701559622012,
+   "cov_pcount": 0.04642961656955956,
+   "cov_trend": -0.0014056776585261474,
+   "cov_vol": 0.6776880865509148,
+   "cov_hhi": -0.5554743732650235,
+   "cov_liq": -0.1591744437880982,
+   "cov_agent": 0.4767956399702572
+  },
+  "gate_pass": false
+ },
+ "P2_agent_rise_vs_participant_rise|N100": {
+  "n_treated": 2399,
+  "n_comparison": 531,
+  "cells": 128,
+  "smd": {
+   "cov_age": 0.04241367711575121,
+   "cov_progress": 0.09150390620641767,
+   "cov_pflow": 0.04549084937501833,
+   "cov_pcount": -0.015436121034331987,
+   "cov_trend": 0.143266455643308,
+   "cov_vol": 0.12149202912547825,
+   "cov_hhi": -0.2819961532739438,
+   "cov_liq": 0.09150390620641767,
+   "cov_agent": 0.5740757755498568
+  },
+  "gate_pass": false
+ },
+ "S1_agent_fall_vs_control_netsell|N100": {
+  "n_treated": 8426,
+  "n_comparison": 3676,
+  "cells": 411,
+  "smd": {
+   "cov_age": 0.03938480041379527,
+   "cov_progress": -0.1576793975401909,
+   "cov_pflow": 0.08186347436404759,
+   "cov_pcount": 0.01237939459776741,
+   "cov_trend": 0.07551883392460414,
+   "cov_vol": 0.6638361452103211,
+   "cov_hhi": -0.3449451241121852,
+   "cov_liq": -0.1576793975401909,
+   "cov_agent": 0.4756814162260486
+  },
+  "gate_pass": false
+ },
+ "S2_participant_fall_vs_participant_rise_netsell|N100": {
+  "n_treated": 1604,
+  "n_comparison": 557,
+  "cells": 115,
+  "smd": {
+   "cov_age": -0.2319986920004935,
+   "cov_progress": -0.053193622701167675,
+   "cov_pflow": 0.1027062053108889,
+   "cov_pcount": 0.13632366229227552,
+   "cov_trend": 0.2197837417524142,
+   "cov_vol": -0.08969081539129355,
+   "cov_hhi": -0.7388554454736651,
+   "cov_liq": -0.053193622701167675,
+   "cov_agent": 0.09570166307940112
+  },
+  "gate_pass": false
+ }
+}
