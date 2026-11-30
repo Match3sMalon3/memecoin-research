@@ -96,3 +96,9 @@ Date: 30 Nov 2026. Pre-registration: amendment A2 to `docs/LT-cycle1-spec.md` (c
 2. N1 on distinctive names, to test the lexical artefact.
 3. First non-graduation target: future selling pressure, with the decision-time migration exclusion.
 4. Connect the terminal to recorder data (information-mode replay) for paper decisions on live flow.
+
+## Addendum (30 Nov 2026, 20:05 CET): N1-D and source status
+
+* **N1-D (A3):** with distinctive names only, N1 holds (AUC 0.774; name-group increment +0.113). The lexical-collision artefact does **not** explain N1 (L38).
+* **Post hoc (labelled):** long, sentence-like names spawn the most families. 25% of copies within 6 h come from the founder's own creator wallet; 15.5% of large families are pure self-relaunches. "Family" therefore mixes imitation by others with serial self-relaunch. The next registered test counts only copies by other creators.
+* **Sources:** GMGN API on hold (it requires a $100 balance). Telegram unavailable (no account). Remaining free, authorised sources: DexScreener (supplementary), loopholetape, our recorder, the TikTok laboratory, and Discord with consent.
