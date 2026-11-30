@@ -1,0 +1,177 @@
+{
+ "eligible": 1375,
+ "groups": {
+  "ordinary": 825,
+  "loser": 275,
+  "winner": 219,
+  "top_quintile_lucky": 56
+ },
+ "clean": {
+  "winner": {
+   "wallets": 113,
+   "positions_2": 9181,
+   "volume_2": 3252.743399834888,
+   "net_2": -24.04725355138657,
+   "agg_rov2": -0.007392914409604899,
+   "mean_rov2": -0.016412365013967107,
+   "share_profitable_2": 0.415929203539823,
+   "costs_2": {
+    "protocol_fees": 81.17113872123751,
+    "network_fees_tips": 19.524510101999997,
+    "failed_attempt_costs": 5.428024525,
+    "end_of_day_inventory": 13.557469919850636
+   }
+  },
+  "ordinary": {
+   "wallets": 467,
+   "positions_2": 33729,
+   "volume_2": 33944.3025043122,
+   "net_2": -210.20878846168597,
+   "agg_rov2": -0.006192756160919246,
+   "mean_rov2": -0.03594773777765546,
+   "share_profitable_2": 0.32119914346895073,
+   "costs_2": {
+    "protocol_fees": 845.266177107575,
+    "network_fees_tips": 61.11060610200002,
+    "failed_attempt_costs": 10.247448335999977,
+    "end_of_day_inventory": 135.59535706988777
+   }
+  },
+  "loser": {
+   "wallets": 178,
+   "positions_2": 10186,
+   "volume_2": 10071.355331670075,
+   "net_2": -6008.327401332845,
+   "agg_rov2": -0.5965758533451047,
+   "mean_rov2": -0.227147208807121,
+   "share_profitable_2": 0.09550561797752809,
+   "costs_2": {
+    "protocol_fees": 162.5315390201625,
+    "network_fees_tips": 44.092664016,
+    "failed_attempt_costs": 5.189135371999992,
+    "end_of_day_inventory": 1094.9980385143172
+   }
+  },
+  "top_quintile_lucky": {
+   "wallets": 34,
+   "positions_2": 1899,
+   "volume_2": 938.2972174731001,
+   "net_2": -499.33020533129326,
+   "agg_rov2": -0.5321663498864724,
+   "mean_rov2": -0.13135106876350178,
+   "share_profitable_2": 0.23529411764705882,
+   "costs_2": {
+    "protocol_fees": 15.979981944550003,
+    "network_fees_tips": 1.9889330060000001,
+    "failed_attempt_costs": 0.09891839200000001,
+    "end_of_day_inventory": 93.76567486325675
+   }
+  },
+  "winner_agg_rov2_ci": [
+   -0.023974011695694495,
+   0.0058030705404348475
+  ],
+  "winner_minus_ordinary_mean_rov2": 0.019535372763688354,
+  "winner_minus_ordinary_ci": [
+   -0.00099175711236409,
+   0.04060468502242871
+  ],
+  "loser_minus_ordinary_mean_rov2": -0.19119947102946555,
+  "loser_minus_ordinary_ci": [
+   -0.23837861345184772,
+   -0.14722352756069734
+  ],
+  "spearman_rov1_rov2": 0.3778788550295876,
+  "spearman_null_p95": 0.0605720202231155
+ },
+ "coordinated": 466,
+ "speed": 122,
+ "creator": 90,
+ "quintile_cuts": [
+  -0.07869301319452543,
+  0.03977901169333586
+ ],
+ "all_eligible": {
+  "winner": {
+   "wallets": 219,
+   "positions_2": 18485,
+   "volume_2": 10105.0184789712,
+   "net_2": 184.86037524931191,
+   "agg_rov2": 0.018293917585010956,
+   "mean_rov2": 0.007580629393680614,
+   "share_profitable_2": 0.5159817351598174,
+   "costs_2": {
+    "protocol_fees": 255.4381628702,
+    "network_fees_tips": 49.907881967,
+    "failed_attempt_costs": 23.971678097,
+    "end_of_day_inventory": 39.65539739951106
+   }
+  },
+  "ordinary": {
+   "wallets": 825,
+   "positions_2": 81065,
+   "volume_2": 68195.38326850788,
+   "net_2": -39.4329430120556,
+   "agg_rov2": -0.0005782347883696908,
+   "mean_rov2": -0.02477002023022067,
+   "share_profitable_2": 0.38303030303030305,
+   "costs_2": {
+    "protocol_fees": 1704.2381448704878,
+    "network_fees_tips": 133.40166246500002,
+    "failed_attempt_costs": 27.031647377999978,
+    "end_of_day_inventory": 193.1168351644277
+   }
+  },
+  "loser": {
+   "wallets": 275,
+   "positions_2": 15288,
+   "volume_2": 12207.315337307886,
+   "net_2": -6510.057032505754,
+   "agg_rov2": -0.5332914611134667,
+   "mean_rov2": -0.22922166458523952,
+   "share_profitable_2": 0.12363636363636364,
+   "costs_2": {
+    "protocol_fees": 208.6704947365125,
+    "network_fees_tips": 50.507012345,
+    "failed_attempt_costs": 5.574364980999992,
+    "end_of_day_inventory": 1174.2707417377578
+   }
+  },
+  "top_quintile_lucky": {
+   "wallets": 56,
+   "positions_2": 3548,
+   "volume_2": 1938.5075919947624,
+   "net_2": -557.2710645082057,
+   "agg_rov2": -0.2874742749574495,
+   "mean_rov2": -0.10483705625020227,
+   "share_profitable_2": 0.21428571428571427,
+   "costs_2": {
+    "protocol_fees": 40.072679895412506,
+    "network_fees_tips": 3.234674674,
+    "failed_attempt_costs": 0.12641582399999998,
+    "end_of_day_inventory": 109.49911325420672
+   }
+  },
+  "winner_agg_rov2_ci": [
+   0.004841781478460095,
+   0.03027357107013391
+  ],
+  "winner_minus_ordinary_mean_rov2": 0.03235064962390129,
+  "winner_minus_ordinary_ci": [
+   0.015350179950043395,
+   0.04918000019649713
+  ],
+  "loser_minus_ordinary_mean_rov2": -0.20445164435501884,
+  "loser_minus_ordinary_ci": [
+   -0.24114103830417916,
+   -0.16648982661819395
+  ],
+  "spearman_rov1_rov2": 0.3728870214278461,
+  "spearman_null_p95": 0.03903399535622287
+ },
+ "gate": {
+  "a_winner_agg_rov2_lo": -0.023974011695694495,
+  "b_winner_minus_ordinary_lo": -0.00099175711236409,
+  "passed": false
+ }
+}

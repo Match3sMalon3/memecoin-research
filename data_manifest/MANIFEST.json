@@ -482,6 +482,11 @@
   "sha256": "002d8f5152ffd9616127da55130ce5aa88f20c6a19209ccc98c3ac2fb62ed42a"
  },
  {
+  "path": "results/rc05/decomposition.json",
+  "bytes": 912,
+  "sha256": "a8ed545b47519c1547e378ed9dd79d03fc0fad785c8530cdc6e64915c812e35e"
+ },
+ {
   "path": "results/rc05/rc05_odd.parquet",
   "bytes": 441275,
   "sha256": "8a086f4ac19072e7974faf0ed5d4c61c94c6159b2d5370da21fd9c7c3c8b12eb",
@@ -491,5 +496,39 @@
   "path": "results/rc05/rc05_summary.json",
   "bytes": 12481,
   "sha256": "22cd47daaa8dc53bc6dceeebee6a16af8b37b29409f329552094e74b735582da"
+ },
+ {
+  "path": "results/rc06/creator_wallets.parquet",
+  "bytes": 966417,
+  "sha256": "130cc4ffd2fa82c2d0f33bc2c7e9f9a779f10c2ad5b1576e5bd3b18165a1ad32",
+  "rows": 20632
+ },
+ {
+  "path": "results/rc06/first_buys.parquet",
+  "bytes": 33682131,
+  "sha256": "87349b8f6bcb8528a759216be728a84647ba2a1dd0acbaf22d209184c9a0207e",
+  "rows": 712275
+ },
+ {
+  "path": "results/rc06/positions.parquet",
+  "bytes": 160865511,
+  "sha256": "06cc9519e0889aef32f3b7614f417fbacff5e2dc0765a644af86513b1fc4bf83",
+  "rows": 1714610
+ },
+ {
+  "path": "results/rc06/rc06a_posthoc_winner_flags.json",
+  "bytes": 487,
+  "sha256": "3fbcf66ce5e834c380466ce794a3d1870653d3eb1028ed5a15c9d2f6cb8e089a"
+ },
+ {
+  "path": "results/rc06/rc06a_results.json",
+  "bytes": 4905,
+  "sha256": "eb1dc5dfddaf825af3953af0e24a35603a00e23a73b34cd69c70b4a327bce3c3"
+ },
+ {
+  "path": "results/rc06/rc06a_wallets.parquet",
+  "bytes": 296964,
+  "sha256": "a3df15c9606d44b2c4716eabc7cd14c2448e1dde2881da682f71c4d0694734ec",
+  "rows": 1375
  }
 ]
