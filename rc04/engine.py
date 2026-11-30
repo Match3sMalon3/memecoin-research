@@ -85,7 +85,7 @@ def enter(coin, rng, cfg, k):
         if rng.random() < coin.p('buy', E): E += 1; continue
         i = coin.state(E, cfg.order)
         if i < 0: E += 1; continue
-        T = coin.R2[i] * S / (coin.R1[i] + S)
+        T = coin.R2[i] * S / (coin.R1[i] + S); coin._last_entry_idx = i
         return True, T, E, (coin.R1[i] + S) * T / coin.R2[i], cost, att + 1
     return False, 0, E, 0, cost, MAX_ENTRY_ATTEMPTS
 
@@ -111,6 +111,7 @@ def liquidate(coin, rng, cfg, T, D, deadline):
             if cfg.liq == 'fails': E += 1; continue                    # deterministic liquidity failure
             q = cap                                                      # hypothetical capped sale
         if rng.random() < coin.p('sell', E): E += 1; continue           # stochastic failure
+        coin._last_exit_idx = i
         return q * (1 - FEE), cost, 'curve', E, att
     return 0.0, cost, 'terminal_unsold', E, att
 
@@ -137,5 +138,7 @@ def run_position(coin, k, rng_seed, cfg, x5_durations):
         r = np.random.default_rng(rng_seed + 100 + int(x[1]))
         pr, cx, st, Ex, ax = liquidate(coin, r, cfg, T, D, deadline)
         out[x] = dict(net=pr - STAKE - ce - cx, status=st, dur=(D - Ee), fired=(x == 'X4' and d4 is not None),
+                      entry_idx=getattr(coin, '_last_entry_idx', -1), exit_idx=(getattr(coin, '_last_exit_idx', -1) if st == 'curve' else -1),
+                      T=T, entry_cost=ce, exit_cost=cx, proceeds=pr,
                       exit_attempts=ax, entry_attempts=ae, unsold_tokens=(T if st == 'terminal_unsold' else 0.0))
     return out

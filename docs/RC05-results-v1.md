@@ -36,3 +36,21 @@ H1 shrinks from +0.021 to +0.019 with the top 1% of |net| removed and to **+0.00
 - Visible agent exposure, and especially high recent agent dominance, identify worse entries before the decision. Avoiding them removes the catastrophic tail (P1: no unsold positions, worst 1% −0.13 instead of −0.52).
 - It does not create a profitable policy. What remains loses ~3.5% of stake per trade, close to the cost floor (2.5% fees + two 0.001 SOL attempts ≈ 2.9%): in non-agent coins at these delays and this exit, the gross expectancy is about zero. **Abstention can remove losses; it cannot supply an edge.** A net-positive policy needs a source of positive gross expectancy that this study does not contain.
 - Next: the positive part has to come from selecting winners (BL4: what persistent profitable traders' entry states look like), or from cheaper execution. Prospective confirmation of H1/H2 on recorder data is pending sufficient clean days.
+
+## Follow-up notes and return decomposition (30 Nov, no change to RC05's verdicts)
+- **Not an executable entry policy.** The candidate's decision time is a trade drawn at random from a completed age window. Choosing among a window's trades requires knowing them, so this is a sampling device for comparing selection rules, not a policy a trader could run as is. A live version needs a forward-looking trigger (e.g. a random time, then the next observed trade).
+- **Canonical vs available information.** Exposure and dominance were computed from canonical trades up to the decision trade, not from a delayed, possibly incomplete feed (the information-feed simulation applies only to exit detection). Prospective data must use information mode.
+- **Failed entries.** Net per candidate includes failed-entry attempt costs (entries never filled count their attempt costs, not zero). Net per executed trade excludes them. Policy-level expectancy = net per candidate.
+- **Decomposition** (`rc05/decompose.py`, `decomposition.json`; recomputed nets equal RC05's exactly; components sum to the total):
+
+| Per executed trade (SOL, 0.5 stake) | P0 unfiltered | P1 abstain if exposed |
+|---|---|---|
+| Gross market return (mid-price change × tokens) | −0.0097 (CI −0.0115, −0.0083) | **−0.0032** (−0.0041, −0.0024) |
+| Protocol fees, entry + exit | −0.0119 | −0.0124 |
+| Price impact, entry / exit | −0.0531 / +0.0515 | −0.0075 / +0.0074 |
+| Transaction attempt costs | −0.0027 | −0.0021 |
+| Failed liquidation (unsold) losses | −0.0126 | 0 |
+| PumpSwap exits | −0.0004 | +0.0001 |
+| **Net** | −0.0390 | −0.0176 |
+
+- **Correction to the wording above:** gross market expectancy in the accepted (mostly normal) coins is not zero but slightly negative (−0.6% of stake over a ~15 s hold). Fees (−2.5%) dominate. Entry and exit impact nearly cancel because of the position-shift valuation (A1); in agent coins they are an order of magnitude larger (tiny virtual reserves), which is a model-sensitive part of P0's numbers.
