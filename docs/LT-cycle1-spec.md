@@ -85,3 +85,56 @@ Written 30 Nov 2026 **before any outcome column of the loopholetape data was rea
 **Corrected population (decision-time information only):** classic launches with `f10_rs` < 80 SOL, or with `f10_rs` missing. All other DECAY-1 settings are unchanged. The outcome is never used to filter rows.
 
 **SG-H1c declared sensitivity:** members with `f10_rs` ≥ 80 (self-completed curves) are removed from families before E1, C1 and C2 are recomputed. The primary SG-H1c results stand as pre-registered and are reported next to this sensitivity run.
+
+## Amendment A2 (30 Nov 2026, 19:40 CET): referee corrections and new hypotheses, registered before running
+
+### SG-H1c-R: corrections to SG-H1c (the result L31 is preserved; its interpretation is corrected)
+
+* **R0 (interpretation, effective now):**
+  * Family eligibility (N ≥ 5 within 6 h, active families) depends on future launches and outcomes. It is **not** information available when the founder launches, so L31 cannot be read as a signal at founder launch.
+  * The fast-forming split (copies within 10 min) **does not eliminate selection on success**, because early demand can be visible within minutes.
+  * Lifetime peak reserve is not cumulative inflow, and it does not match the 1 h exposure of the null.
+* **R1 (do copies respond to visible founder demand?):**
+  * Unit: classic launches that start a v0.2 family (rank 1), with founder t0 on or after 29 Sep, and a feature snapshot at age 50–90 s.
+  * X = the founder's `f_rs` at that snapshot, in deciles over all such founders.
+  * Y2 = at least 1 further classic member launched between the snapshot time and t0 + 600 s. Y5 = at least 4 further.
+  * Report P(Y) by decile, plus a logistic slope on log(1 + X) with founder-day-clustered bootstrap CIs (2,000 resamples).
+  * A positive slope with CI above 0 means copying responds to visible early demand, so selection on success remains a live explanation even within 10 minutes. No verdict on "selection eliminated" is possible in either direction.
+* **R2 (horizon-matched outcome):**
+  * Y10 = a member's `f_rs` at its latest feature snapshot with age ≤ 600 s. It is missing if that snapshot's age is below 300 s.
+  * Families with any missing member outcome are excluded and counted.
+  * Null exposure H = 600 s. Otherwise as SG-H1c: v0.1 and v0.2, W = 6 h, N ≥ 5, active if max Y10 ≥ 1.
+  * Statistic: C1. Same verdict rule.
+* **R3 (dependence and 15 October):**
+  * Recompute C1 (lifetime outcome, as in L31) excluding families whose founder launched on 15 Oct 2026.
+  * Report CIs from founder-day-clustered and founder-week-clustered bootstraps, alongside the family bootstrap.
+
+### N1–N3: narrative-game hypotheses (decision variables strictly before the outcome)
+
+**Competing explanations,** recorded for every result:
+* network effects: value rises with the number of holders and copies;
+* anchoring: the first or most salient name becomes the reference;
+* social proof: visible buying draws buying;
+* strategic imitation: creators copy what is visibly working;
+* attention fragmentation: copies split a fixed audience.
+
+None is assumed. Buying the first token is **not** assumed to be the right strategy.
+
+* **N1 (emergence; run this cycle):**
+  * Question: at founder t0 + 60 s, does information available then predict that a new classic founder will start a substantial family (at least 4 further v0.2 classic members within 6 h)?
+  * Feature groups, all at the latest snapshot with age ≤ 60 s:
+    * demand: `f_rs`, `f_n_buys`;
+    * ownership: `f_insider_share`, `f_bundle_wallets`, `f_dev_share`;
+    * reputation: `f_rep_n`, `f_rep_rug`, `f_rep_grad`;
+    * name salience: name length, word count, all-caps, contains a digit, symbol length;
+    * context: hour of day, classic launches in the previous hour.
+  * Walk-forward: train on 7 days, with a **1-day label-maturity gap** (labels need 6 h), test on each later day.
+  * Verdict: **predictive information exists** if the mean daily AUC of the full model is at least 0.55, with the founder-day bootstrap CI lower bound above 0.55. **Absent** if the CI upper bound is below 0.55. Otherwise **inconclusive**.
+  * Daily incremental AUC per feature group (the obsolescence rule) and the calibrated decay monitor are reported. Group increments indicate which competing explanation the data favour; they are **not** identification.
+* **N2 (dominance; registered, design only):** given everything observed up to the k-th member's launch, predict which member will hold the largest Y10. It needs denser time series than loopholetape's snapshots provide (GMGN and recorder data).
+* **N3 (loss of coordination; registered, design only):** does the dominant member's share of family inflow decline, and is that predictable from new entrants, holder concentration or sells? It needs continuous per-token time series.
+
+### Target and maturity corrections
+
+* **T1 (D20 chronology check):** in the A1 population (`f10_rs` < 80), count graduations with `migrate_dt_s` ≤ 10 s and ≤ 60 s. This verifies that A1 removed outcomes already decided at decision time.
+* **T2 (label maturity):** labels mature up to 72 h after launch. DECAY-1 is re-run as a sensitivity with a 3-day gap between the training window and the test day, so the trailing model trains only on matured labels. The frozen model is unaffected (it trains on days 1–7 and is tested from day 11).
