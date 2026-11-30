@@ -13,3 +13,4 @@ __pycache__/
 *.pem
 id_*
 .claude/settings.local.json
+meme/out_*.parquet

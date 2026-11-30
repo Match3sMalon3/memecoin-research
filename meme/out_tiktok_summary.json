@@ -1,0 +1,137 @@
+{
+ "provenance": {
+  "repo": "lingbow/tiktok-trending-hashtags-music",
+  "revision": "4f11b978d642244a5767d06da1a39de3196e17de",
+  "file_sha256": "537c061b7aa729783ee432e4ef9b9c0bed33d48b98066400ff8639dfdda7e201",
+  "licence": "cc-by-nc-4.0"
+ },
+ "rows": 107698,
+ "countries": [
+  "US"
+ ],
+ "date_range": [
+  "2024-05-23",
+  "2025-07-09"
+ ],
+ "items_country_hashtag": 11721,
+ "events": 35900,
+ "topics": 4395,
+ "topics_multi_item": 1941,
+ "rule": {
+  "max_age_windows": 3,
+  "min_velocity": null,
+  "min_breadth": 3,
+  "min_communities": 1,
+  "confirm_windows": 3
+ },
+ "diffusion_observable": false,
+ "min_velocity_q75_nonzero": 1.0,
+ "alerts": 132,
+ "confirmed": 4,
+ "false_alerts": 128,
+ "alert_precision": 0.0303,
+ "never_alerted_topics": 4263,
+ "never_alerted_but_persistent_ge7": 1132,
+ "examples_confirmed": [
+  {
+   "birth_text": "memorialdayweekend",
+   "size_items": 7,
+   "peak_velocity": 6.0,
+   "active_windows": 8
+  },
+  {
+   "birth_text": "eldenringdlc",
+   "size_items": 11,
+   "peak_velocity": 6.0,
+   "active_windows": 16
+  },
+  {
+   "birth_text": "erikmenendez",
+   "size_items": 8,
+   "peak_velocity": 6.0,
+   "active_windows": 16
+  },
+  {
+   "birth_text": "dukedennislive",
+   "size_items": 5,
+   "peak_velocity": 4.0,
+   "active_windows": 15
+  }
+ ],
+ "examples_false": [
+  {
+   "birth_text": "helluvaboss",
+   "size_items": 22,
+   "peak_velocity": 12.0,
+   "active_windows": 39
+  },
+  {
+   "birth_text": "mademyyear",
+   "size_items": 18,
+   "peak_velocity": 12.0,
+   "active_windows": 28
+  },
+  {
+   "birth_text": "player222",
+   "size_items": 14,
+   "peak_velocity": 11.0,
+   "active_windows": 22
+  },
+  {
+   "birth_text": "boyfriendsday",
+   "size_items": 20,
+   "peak_velocity": 10.0,
+   "active_windows": 39
+  },
+  {
+   "birth_text": "junioryear",
+   "size_items": 13,
+   "peak_velocity": 8.0,
+   "active_windows": 18
+  },
+  {
+   "birth_text": "politics",
+   "size_items": 12,
+   "peak_velocity": 8.0,
+   "active_windows": 29
+  },
+  {
+   "birth_text": "sundaydinner",
+   "size_items": 28,
+   "peak_velocity": 7.0,
+   "active_windows": 129
+  },
+  {
+   "birth_text": "airforce",
+   "size_items": 11,
+   "peak_velocity": 7.0,
+   "active_windows": 7
+  },
+  {
+   "birth_text": "trumptrial",
+   "size_items": 20,
+   "peak_velocity": 7.0,
+   "active_windows": 25
+  },
+  {
+   "birth_text": "june1st",
+   "size_items": 79,
+   "peak_velocity": 7.0,
+   "active_windows": 94
+  },
+  {
+   "birth_text": "bloxburg",
+   "size_items": 14,
+   "peak_velocity": 6.0,
+   "active_windows": 37
+  },
+  {
+   "birth_text": "genxcrew",
+   "size_items": 10,
+   "peak_velocity": 6.0,
+   "active_windows": 13
+  }
+ ],
+ "runtime_s": 55.5,
+ "label": "historical virality laboratory; not memecoin evidence"
+}

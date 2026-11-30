@@ -1,0 +1,38 @@
+{
+ "provenance": {
+  "repo": "lingbow/tiktok-trending-hashtags-music",
+  "revision": "4f11b978d642244a5767d06da1a39de3196e17de",
+  "file_sha256": "537c061b7aa729783ee432e4ef9b9c0bed33d48b98066400ff8639dfdda7e201",
+  "licence": "cc-by-nc-4.0"
+ },
+ "rows": 107698,
+ "countries": [
+  "US"
+ ],
+ "date_range": [
+  "2024-05-23",
+  "2025-07-09"
+ ],
+ "items_country_hashtag": 13399,
+ "events": 99972,
+ "topics": 4687,
+ "topics_multi_item": 2179,
+ "rule": {
+  "max_age_windows": 3,
+  "min_velocity": null,
+  "min_breadth": 3,
+  "min_communities": 2,
+  "confirm_windows": 3
+ },
+ "min_velocity_q75": 0.0,
+ "alerts": 0,
+ "confirmed": 0,
+ "false_alerts": 0,
+ "alert_precision": null,
+ "never_alerted_topics": 4687,
+ "never_alerted_but_persistent_ge7": 2402,
+ "examples_confirmed": [],
+ "examples_false": [],
+ "runtime_s": 69.1,
+ "label": "historical virality laboratory; not memecoin evidence"
+}
