@@ -1,0 +1,182 @@
+{
+ "grow_keys": false,
+ "n_launches": 46540,
+ "runtime_s": 1.2,
+ "unassignable": 1015,
+ "n_families": 8477,
+ "singleton_families": 4741,
+ "launches_in_multi_member_families": 40784,
+ "share_launches_rank_gt1": 0.8138,
+ "family_size_quantiles": {
+  "0.5": 1.0,
+  "0.9": 9.0,
+  "0.99": 72.23999999999978,
+  "0.999": 259.76399999999376
+ },
+ "max_family_size": 715,
+ "bridges_with_also_matches": 8570,
+ "median_secs_since_family_first_for_rank_gt1": 29547.0,
+ "prefix_invariance_real_data": "pass at 5000/20000/40000",
+ "top20_families": [
+  {
+   "family_id": 884.0,
+   "n": 715,
+   "first_name": "Trump$$$",
+   "first_symbol": "TRMP",
+   "first_ts": 1792026916,
+   "span_s": 81854
+  },
+  {
+   "family_id": 7.0,
+   "n": 543,
+   "first_name": "TESLA",
+   "first_symbol": "$TESLA",
+   "first_ts": 1792022417,
+   "span_s": 86350
+  },
+  {
+   "family_id": 4636.0,
+   "n": 526,
+   "first_name": "Dacity Coin",
+   "first_symbol": "Dacity",
+   "first_ts": 1792069457,
+   "span_s": 35537
+  },
+  {
+   "family_id": 649.0,
+   "n": 386,
+   "first_name": "Justice for little Javier",
+   "first_symbol": "Justice",
+   "first_ts": 1792025414,
+   "span_s": 82647
+  },
+  {
+   "family_id": 216.0,
+   "n": 303,
+   "first_name": "DODO",
+   "first_symbol": "$DODO",
+   "first_ts": 1792023167,
+   "span_s": 73280
+  },
+  {
+   "family_id": 2583.0,
+   "n": 289,
+   "first_name": "ditto",
+   "first_symbol": "ditto",
+   "first_ts": 1792042455,
+   "span_s": 50827
+  },
+  {
+   "family_id": 4322.0,
+   "n": 275,
+   "first_name": "Auda City",
+   "first_symbol": "Auda City",
+   "first_ts": 1792065695,
+   "span_s": 26269
+  },
+  {
+   "family_id": 116.0,
+   "n": 268,
+   "first_name": "Monkey Mine ",
+   "first_symbol": "MONKEY",
+   "first_ts": 1792022717,
+   "span_s": 85479
+  },
+  {
+   "family_id": 2328.0,
+   "n": 265,
+   "first_name": "NiggaCoin",
+   "first_symbol": "Nigga",
+   "first_ts": 1792039363,
+   "span_s": 65982
+  },
+  {
+   "family_id": 80.0,
+   "n": 254,
+   "first_name": "Cat + Inu",
+   "first_symbol": "CINU",
+   "first_ts": 1792022587,
+   "span_s": 86008
+  },
+  {
+   "family_id": 169.0,
+   "n": 231,
+   "first_name": "Super Inu",
+   "first_symbol": "Jackie",
+   "first_ts": 1792022935,
+   "span_s": 84937
+  },
+  {
+   "family_id": 224.0,
+   "n": 221,
+   "first_name": "BYD AUTO",
+   "first_symbol": "$BYD",
+   "first_ts": 1792023225,
+   "span_s": 85562
+  },
+  {
+   "family_id": 48.0,
+   "n": 219,
+   "first_name": "\ud83d\udc38 Moon Frog",
+   "first_symbol": "$MFRG",
+   "first_ts": 1792022506,
+   "span_s": 85440
+  },
+  {
+   "family_id": 1473.0,
+   "n": 218,
+   "first_name": "TEDDY ROOSEVELT",
+   "first_symbol": "TEDDY",
+   "first_ts": 1792031138,
+   "span_s": 76021
+  },
+  {
+   "family_id": 27.0,
+   "n": 210,
+   "first_name": "mayhem",
+   "first_symbol": "sir",
+   "first_ts": 1792022460,
+   "span_s": 85542
+  },
+  {
+   "family_id": 2410.0,
+   "n": 202,
+   "first_name": "nihilism",
+   "first_symbol": "NIHILISM",
+   "first_ts": 1792040266,
+   "span_s": 54686
+  },
+  {
+   "family_id": 1703.0,
+   "n": 201,
+   "first_name": "streamoors",
+   "first_symbol": "STREAM",
+   "first_ts": 1792032923,
+   "span_s": 66165
+  },
+  {
+   "family_id": 4692.0,
+   "n": 201,
+   "first_name": "Hours",
+   "first_symbol": "Hours",
+   "first_ts": 1792070368,
+   "span_s": 22896
+  },
+  {
+   "family_id": 557.0,
+   "n": 200,
+   "first_name": "quantum solana",
+   "first_symbol": "qsol",
+   "first_ts": 1792024860,
+   "span_s": 83872
+  },
+  {
+   "family_id": 710.0,
+   "n": 196,
+   "first_name": "Pok\u00e9mon ",
+   "first_symbol": "Pok\u00e9mon ",
+   "first_ts": 1792025759,
+   "span_s": 76662
+  }
+ ]
+}

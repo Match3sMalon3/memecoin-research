@@ -1,0 +1,182 @@
+{
+ "grow_keys": true,
+ "n_launches": 46540,
+ "runtime_s": 1.4,
+ "unassignable": 1015,
+ "n_families": 7832,
+ "singleton_families": 4464,
+ "launches_in_multi_member_families": 41061,
+ "share_launches_rank_gt1": 0.828,
+ "family_size_quantiles": {
+  "0.5": 1.0,
+  "0.9": 9.0,
+  "0.99": 78.6899999999996,
+  "0.999": 336.6899999999987
+ },
+ "max_family_size": 808,
+ "bridges_with_also_matches": 9438,
+ "median_secs_since_family_first_for_rank_gt1": 35524.0,
+ "prefix_invariance_real_data": "pass at 5000/20000/40000",
+ "top20_families": [
+  {
+   "family_id": 116.0,
+   "n": 808,
+   "first_name": "Monkey Mine ",
+   "first_symbol": "MONKEY",
+   "first_ts": 1792022717,
+   "span_s": 85523
+  },
+  {
+   "family_id": 872.0,
+   "n": 735,
+   "first_name": "Trump$$$",
+   "first_symbol": "TRMP",
+   "first_ts": 1792026916,
+   "span_s": 81878
+  },
+  {
+   "family_id": 7.0,
+   "n": 636,
+   "first_name": "TESLA",
+   "first_symbol": "$TESLA",
+   "first_ts": 1792022417,
+   "span_s": 86350
+  },
+  {
+   "family_id": 1082.0,
+   "n": 502,
+   "first_name": "STARVIEW.com",
+   "first_symbol": "Space",
+   "first_ts": 1792028285,
+   "span_s": 80404
+  },
+  {
+   "family_id": 4408.0,
+   "n": 439,
+   "first_name": "Dacity Coin",
+   "first_symbol": "Dacity",
+   "first_ts": 1792069457,
+   "span_s": 26571
+  },
+  {
+   "family_id": 641.0,
+   "n": 437,
+   "first_name": "Justice for little Javier",
+   "first_symbol": "Justice",
+   "first_ts": 1792025414,
+   "span_s": 82838
+  },
+  {
+   "family_id": 4119.0,
+   "n": 346,
+   "first_name": "Auda City",
+   "first_symbol": "Auda City",
+   "first_ts": 1792065695,
+   "span_s": 39299
+  },
+  {
+   "family_id": 168.0,
+   "n": 345,
+   "first_name": "Super Inu",
+   "first_symbol": "Jackie",
+   "first_ts": 1792022935,
+   "span_s": 85733
+  },
+  {
+   "family_id": 252.0,
+   "n": 335,
+   "first_name": "Anti-AI Dog",
+   "first_symbol": "Scout",
+   "first_ts": 1792023384,
+   "span_s": 79629
+  },
+  {
+   "family_id": 215.0,
+   "n": 303,
+   "first_name": "DODO",
+   "first_symbol": "$DODO",
+   "first_ts": 1792023167,
+   "span_s": 73280
+  },
+  {
+   "family_id": 80.0,
+   "n": 299,
+   "first_name": "Cat + Inu",
+   "first_symbol": "CINU",
+   "first_ts": 1792022587,
+   "span_s": 86008
+  },
+  {
+   "family_id": 2348.0,
+   "n": 271,
+   "first_name": "nihilism",
+   "first_symbol": "NIHILISM",
+   "first_ts": 1792040266,
+   "span_s": 64858
+  },
+  {
+   "family_id": 2267.0,
+   "n": 265,
+   "first_name": "NiggaCoin",
+   "first_symbol": "Nigga",
+   "first_ts": 1792039363,
+   "span_s": 68838
+  },
+  {
+   "family_id": 2506.0,
+   "n": 258,
+   "first_name": "ditto",
+   "first_symbol": "ditto",
+   "first_ts": 1792042455,
+   "span_s": 49834
+  },
+  {
+   "family_id": 702.0,
+   "n": 238,
+   "first_name": "Pok\u00e9mon ",
+   "first_symbol": "Pok\u00e9mon ",
+   "first_ts": 1792025759,
+   "span_s": 80269
+  },
+  {
+   "family_id": 186.0,
+   "n": 225,
+   "first_name": "Life Before ChatGPT",
+   "first_symbol": "LIFE",
+   "first_ts": 1792023044,
+   "span_s": 85479
+  },
+  {
+   "family_id": 549.0,
+   "n": 223,
+   "first_name": "quantum solana",
+   "first_symbol": "qsol",
+   "first_ts": 1792024860,
+   "span_s": 83872
+  },
+  {
+   "family_id": 48.0,
+   "n": 222,
+   "first_name": "\ud83d\udc38 Moon Frog",
+   "first_symbol": "$MFRG",
+   "first_ts": 1792022506,
+   "span_s": 85440
+  },
+  {
+   "family_id": 223.0,
+   "n": 221,
+   "first_name": "BYD AUTO",
+   "first_symbol": "$BYD",
+   "first_ts": 1792023225,
+   "span_s": 85562
+  },
+  {
+   "family_id": 583.0,
+   "n": 217,
+   "first_name": "Elon coin ",
+   "first_symbol": "musk ",
+   "first_ts": 1792025078,
+   "span_s": 83472
+  }
+ ]
+}
