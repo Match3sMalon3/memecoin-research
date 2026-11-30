@@ -82,6 +82,7 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 
 ## Backlog (registered 30 Nov, not tested in RC04)
 - BL1: **Avoid agent-dominated entries** — entries in coins or moments where recent price movement is mostly agent-made have worse outcomes than entries where it is participant-made. May need less speed than selling into a short rally.
+- BL3: **Liquidation-value divergence** — the gap between a position's displayed value (quote) and its genuinely accessible liquidation value (real-SOL limited) predicts subsequent adverse outcomes. Registered 30 Nov, untested.
 - BL2: **Sustainable participant demand vs temporary protocol inflation** — a measure that separates participant-driven price support from agent-made inflation predicts which rallies persist.
 - Q8: The Mayhem agent's trading is weakly predictable from visible state (AUC 0.57): more likely after volatility and recent rises.
 - Q7: Free remote recording host: Oracle Always Free AMD micro VM is the only candidate found that is free, continuous and has generous egress; needs an account Don creates. Hugging Face free CPU Spaces sleep after 48 h without visits and free-tier access appears restricted since mid-2026; Google's free e2-micro has 1 GB/month egress, below the ~11 GB/month an hourly upload needs.
