@@ -7,7 +7,8 @@ toks, _ = pickle.load(open(os.path.join(HERE, '..', 'rc01', 'toks_rc01.pkl'), 'r
 P3 = pd.read_parquet('/home/claude/upstream_r3/paths_r3.parquet', columns=['mint', 'R3'])
 r3 = {m: g.R3.to_numpy(float) for m, g in P3.groupby('mint', sort=False)}
 pool_df = pd.read_parquet('/home/claude/upstream_r3/pool_states.parquet')
-pools = {m: dict(slot=g.slot.to_numpy(), coin=g.coin_res.to_numpy(float), quote=g.quote_res.to_numpy(float)) for m, g in pool_df.groupby('mint')}
+# D17 fix: pool reserves are raw units (token base units 1e6, lamports 1e9); the curve model uses whole tokens and SOL
+pools = {m: dict(slot=g.slot.to_numpy(), coin=g.coin_res.to_numpy(float) / 1e6, quote=g.quote_res.to_numpy(float) / 1e9) for m, g in pool_df.groupby('mint')}
 fr = pd.read_csv(os.path.join(HERE, 'failure_rates.csv')); PF = {(r.side, bool(r.agent_coin), int(r.vt)): float(r.p_slip) for r in fr.itertuples()}
 cuts = json.load(open(os.path.join(HERE, 'failure_rates_meta.json')))['vol_tertile_cuts']
 lat_ws = np.clip(np.load(os.path.join(HERE, 'latency_two_conn_random.npy')), 0, None)
