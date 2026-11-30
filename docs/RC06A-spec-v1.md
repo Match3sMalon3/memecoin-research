@@ -38,4 +38,7 @@ Approved by Don 30 Nov 2026 as the first part of RC06 (BL4). Committed before an
 - Otherwise → "persistent net-profitable skill not shown"; BL4 paused until multi-day recorder data exist.
 
 ## Amendments
-(none)
+### A1 — 30 Nov 2026, implementation clarifications before any outcome
+- A *position* for counting eligibility is a wallet–coin pair with at least one landed buy. Wallet–coin pairs with only failed attempts are not positions, but their attempt costs are charged to the wallet's net and volume-free cost in that period. Pairs with sells but no landed buys are incomplete-inventory positions.
+- Co-buy linkage is computed for eligible wallets against all wallets (first landed curve buy per coin, within 10 slots).
+- Pool end-of-day value uses the reserves before the last recorded pool trade (the closest stored state).
