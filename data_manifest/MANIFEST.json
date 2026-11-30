@@ -28,6 +28,12 @@
   "rows": 3084591
  },
  {
+  "path": "derived/oct15_r3/pool_states.parquet",
+  "bytes": 141096520,
+  "sha256": "e5deceb98b8aae93428750b06acdb34064640050b2e17812a17a6c9027497b90",
+  "rows": 8080176
+ },
+ {
   "path": "derived/oct15_r3/upstream_revision.json",
   "bytes": 95,
   "sha256": "4cd448a1a379191ea77255990953fef5bd99aa18021bcc52592d75bd5b91ba89"
@@ -413,13 +419,45 @@
   "sha256": "db978f5fed71519baad610773c6d7d6b2f8d45e3f1c5e33add075177cc1259e9"
  },
  {
+  "path": "results/rc04/defective_D17/rc04b_odd.parquet",
+  "bytes": 769710,
+  "sha256": "b29766387755b698636ba20a39051764021dcb6cd0188d551d5031c3986811a2",
+  "rows": 98880
+ },
+ {
+  "path": "results/rc04/defective_D17/rc04b_summary.json",
+  "bytes": 37476,
+  "sha256": "95f35d5d409849c09eb4e94a97ff70403f575b1f80828b5b2ab031b013abe6e2"
+ },
+ {
+  "path": "results/rc04/failure_rates.csv",
+  "bytes": 545,
+  "sha256": "b2eb4eb3f0394490ebf7b56a69fc2b685a0acdcfcf7e3eb6412b0e3edb17c5fe"
+ },
+ {
   "path": "results/rc04/latency_two_conn_random.npy",
   "bytes": 1704,
   "sha256": "5f618eae95383a4b8922f860f9cfa85f0f16ffdf2cb32777053f6464f5a6fce6"
  },
  {
+  "path": "results/rc04/rc04b_odd.parquet",
+  "bytes": 769738,
+  "sha256": "2462fdbbeebc102e31751cdb4756b12113150e713c959d3fcd2a2fd486f700a0",
+  "rows": 98880
+ },
+ {
+  "path": "results/rc04/rc04b_summary.json",
+  "bytes": 38601,
+  "sha256": "82bb9edf7ca56257e0d301aa6446bc9c5f229e024a5f419c43b8e2cadd7f1eec"
+ },
+ {
   "path": "results/rc04/verify_extremes.json",
   "bytes": 1990,
   "sha256": "7a12a779a876118c03070168e6bfec675241cc66298c0904a4b2437b513c3f21"
+ },
+ {
+  "path": "results/rc04/x4_durations_even.npy",
+  "bytes": 19952,
+  "sha256": "002d8f5152ffd9616127da55130ce5aa88f20c6a19209ccc98c3ac2fb62ed42a"
  }
 ]
