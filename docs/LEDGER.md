@@ -47,6 +47,10 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 | L41 | GT-02 V1: inference-vs-speed boundary | Bayesian entry game, analytic + sympy + MC | **Derived (mathematical, illustrative parameters)** | δ* = (q_S−q_F)/(q_S q_F)·[a + ((1−π)/π)·b]. Low base rate π raises the value of inference (loss avoidance) relative to speed. |
 | L42 | GT-02 V2: delay as information | same | **Derived** | When fast entries are informative, an equal-inference slow player using confirmation beats the fast one (trench-like illustration: up to δ = 0.51a). Vanishes when fast entries are indiscriminate (V3). |
 | L43 | GT-02 counterexamples | same | **Derived** | CE1: δ·q_F > a means even perfect inference loses. CE2: with δ ≥ a and shared public info, only near-perfect contrarian private signals pay (q_p > 0.924 to profit; > ~0.995 to beat F). |
+| L44 | GT-01 reconstructed symmetric pure Bayesian game | exact enumeration, two holders | **Supported within scope (mathematical)** | Eight payoffs agree; two symmetric pure equilibria. U1 resolved. |
+| L45 | GT-02 independent referee verification | exact rational enumeration, specified toy policies | **Supported within scope (mathematical)** | V1 boundary, V2 .1296 and 2.55 crossing, CE1 -.01, V3 examples reproduced; exact contrarian threshold to beat F .996960486; policy and information qualifications in GT-03 analytical results. |
+| L46 | GT-03: classic curve queue premium maps to a good-state-only additive penalty | fixed cash, fixed external terminal reserve, infinitesimal and finite stakes | **Disproved within scope (mathematical)** | Both states' gross multiples divided by m=(1+X/x)^2; delta_G=(1+a)(1-1/m), delta_B=(1-b)(1-1/m). CE1's a=5, qF=.8 example cannot be reached with this mapping. Illustrative bad terminal reserve below classic floor; no empirical calibration. Exact finite-swap checks passed. |
+| L47 | GT-03: empirical queue capital lies within profitable region | development data | **Data unavailable to this bounded analytical cycle / inconclusive** | f10_rs alone cannot identify queue capital; root/manifest/inventory checked, no raw data fetched. Need decision-time reserve and conditional terminal distributions. Holdout untouched. |
 | RC01-dev | Sell-absorption exit beats fixed hold on identical entries | 15 Oct dev data, odd hours (holdout within dev) | Development only, no verdict | **v1.0 (preserved, tag `rc01-v1.0`) is affected by D09; v1.1 supersedes it.** v1.0 figures: X3−X1 paired: −0.001 SOL/entry at 1 block (CI −0.042 to +0.038), +0.004 at 4 blocks (−0.034 to +0.042). Leakage-null check: not beyond the null. Not an acceptance test; prospective test pending. **v1.1** (D09 fixed, selection re-run on even hours, changed): X3−X1 +0.005 at 1 block (−0.042, +0.050), +0.002 at 4 blocks (−0.040, +0.041); measured-latency scenarios 10/33/51 blocks: +0.008, +0.011, +0.015, all CIs include 0. Null p95 +0.066; real not beyond. Top 5% removed: negative at every delay. Excluding graduated entries gives +0.05 with CI above 0, **but that conditions on a future outcome (graduation) and is inadmissible as evidence**; it shows the fixed hold's advantage comes from the graduating winners. |
 
 ## Implementation defects (now barrier checks)
@@ -134,7 +138,7 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 
 - GT-03 (registered 1 Dec, CRP v1.0): map δ to bonding-curve mechanics and locate observed early-buying volumes relative to the GT-02 boundary and CE1 region. Development data only.
 - EGT-P2 (registered 1 Dec, spec 95a2ae0): counterparty identity (persistent losers' share of early buying) as a slow-seat condition. Not run yet.
-- U1: ChatGPT's GT-01 is not in the repository; GT-02 could not verify it.
+- U1: **Resolved 1 Dec 2026.** GT-01 reconstructed and committed at `9ce8600996eac82f7247583d98df1e7f8c9ff39b`; all eight conditional payoffs independently recalculated. Historical GT-02 missing-document statement preserved. See `docs/GT-03-analytic-results.md`.
 
 ## Data unavailable / pending
 - Telegram (30 Nov): unavailable (Don has no account; blocked for him). Public web previews not used.
@@ -150,3 +154,5 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 
 ## Preservation log
 - 30 Nov 2026: staged dataset re-verified against MANIFEST.json (59/59 files). The 27 upstream-copy and derived files sent to Don as a 7-part tar (2.54 GB) with `transfer_2026-11-29_SHA256SUMS`; a test rebuild from the parts matched all 27 sha256. Hugging Face upload pending (Don).
+
+- 1 Dec 2026: user-approved ECP v1.0 added at `63a0e08537a5f6a2394d34e9540ec2eeea650882` (verified read-back). CRP unchanged. GT-03 analytical specification `daeb8e79f8441b516ed5117e44df45b9afd22a39`, verification code `c14870c11259c82e47dd81fa2067f9e9f9059fb4`, results/referee review `ae627838191242851bb89614585721ccfaa4a94d`; all file contents read back and matched. GT-03 empirical phase remains pending; GT-04 remains registered. No new financial commitments or holdout access.
