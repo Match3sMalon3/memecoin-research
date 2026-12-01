@@ -102,3 +102,32 @@ These are the author's claims, not verified profitability.
 | C12 | CE-B found only analytically; CE-D labelled post hoc. |
 
 **Stopping condition (ECP 11.5(1)):** the registered objective is met, with verification and preservation complete. The next proposition (E2) is a new registration, outside this issue's two-cycle budget.
+
+---
+
+## 8. Referee corrections (Issue #2, item 2; appended 1 Dec 2026, original text above preserved)
+
+Evidence: `gt/gt06_corrections.py` imports the registered model unchanged; output `gt/gt06_corrections.json`; 0.07 CPU s.
+
+**Defects recorded:**
+- **D-G6-1:** in `gt/gt06_exit.py` the hold-region containment loop was literally `pass`. §2 P3 was asserted in prose only, never checked in code. **Fixed in the corrections script, not by editing the registered file.**
+  - The check covers all 63 non-terminal states in each variant, for "B3 holds ⇒ optimal continuation ≥ sell value", with ties counted separately.
+  - Result: 0 violations and 0 ties in both variants.
+  - B3 holds in 7 of 63 states in V1, so the check is non-vacuous. In V2 B3 holds in no state, so the check is **vacuous**.
+- **D-G6-2:** the V2 CE-C figure of 0.56248 is the **expected queued proceeds** p·L(R) + (1 − p)·L(R − S_q), not L(R) (L(50 + rs) = 0.59993). The inequality CE-C needs (sell value < continuation < buy cost) uses the variant's own sell value, so the counterexample stands with the label corrected.
+- **D-G6-3:** "exit-queue priority value 12.6% of stake" (§3, L54) overstates what was shown.
+  - The queue cost is exogenous and charged only at liquidation; it is not a persistent market path.
+  - 12.6% is the **difference between two model variants**, not an empirical or general value of priority.
+
+**Corrections to claims:**
+- **C6.1 Strict value dominance.**
+  - P3 gives weak dominance. A strict gap from the initial state needs a positive probability, *under the benchmark's own policy*, of reaching a state where its action has strictly positive advantage. A reachable state under some other policy is not enough.
+  - Computed along B3's path: V1 probability 1 (B3 sells at t = 0, where holding is strictly better), so the gap is 0.012368. V2 probability 0, so the gap is exactly 0.
+  - The performance-difference identity, gap = E_B3[Σ advantage], holds exactly in Fractions in both variants.
+  - The V2 CE-C state (t = 1) is **not reachable under B3**, because B3 exits at t = 0. It therefore contributes nothing to B3's value gap.
+- **C6.2 Scope of the Spyzer comparison.** B3 is a formalised **full-position** rule: hold everything iff continuation ≥ the cost to rebuy everything. The guide's advice is about *sizing*: sell the difference between the current holding and what you would buy now. P3 therefore does not refute that advice. Partial sales remain unmodelled (E3).
+- **C6.3 Floor identifiability.**
+  - On the registered grid (±5 moves, floor 30) the observed reserve path determines the move sequence uniquely for all histories. A censored down move at the floor appears as "unchanged at 30", which is distinguishable from an up move to 35.
+  - The Bayes update by move label therefore equals the update from the observable reserve path. 13 floor states are visited.
+  - If floor moves were not observable (for example, latent outflow absorbed by the floor), the posterior would differ. That case is not modelled.
+- **C6.4 Reproduction.** All registered values (optimal, sell now, fixed target, B3 in V1 and V2) were reproduced exactly from the committed code.

@@ -1,0 +1,36 @@
+{
+ "reproduced_registered_values": true,
+ "reserve_path_identifies_moves": true,
+ "floor_states_visited": 13,
+ "variants": {
+  "V1": {
+   "containment_violations": 0,
+   "ties": 0,
+   "states": 63,
+   "value_gap_opt_minus_B3": 0.012367895834726278,
+   "prob_strict_loss_on_B3_path": 1.0,
+   "performance_difference_identity_exact": true,
+   "b3_action_t0": "sell",
+   "ceC_check": {
+    "L_at_R": 0.5999268031760362,
+    "sell_value_used": 0.5999268031760362,
+    "sell_value_is_expected_queued": false
+   }
+  },
+  "V2": {
+   "containment_violations": 0,
+   "ties": 0,
+   "states": 63,
+   "value_gap_opt_minus_B3": 0.0,
+   "prob_strict_loss_on_B3_path": 0.0,
+   "performance_difference_identity_exact": true,
+   "b3_action_t0": "sell",
+   "ceC_check": {
+    "L_at_R": 0.5999268031760362,
+    "sell_value_used": 0.5624772437840242,
+    "sell_value_is_expected_queued": true
+   }
+  }
+ },
+ "cpu_seconds": 0.05594415
+}

@@ -1,0 +1,108 @@
+{
+ "slope_Hout": "-q_F*rho0 - q_F + rho0*u - u + 1",
+ "slope_Hin": "q_F*rho1 + q_F - rho1*u + u - 1",
+ "roots_verified_symbolically": true,
+ "registered_cases": {
+  "infinitesimal_X0": {
+   "t_out": 0.06237768953658888,
+   "t_in": -0.06237768953658888,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": false
+  },
+  "infinitesimal_X5": {
+   "t_out": 0.06237768953658888,
+   "t_in": 0.29345621528246624,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": true
+  },
+  "infinitesimal_X10": {
+   "t_out": 0.06237768953658888,
+   "t_in": 0.5889046706987593,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": true
+  },
+  "infinitesimal_X15": {
+   "t_out": 0.06237768953658888,
+   "t_in": 0.8350217746010824,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": true
+  },
+  "infinitesimal_X20": {
+   "t_out": 0.06237768953658888,
+   "t_in": 1.0410378258106587,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": false
+  },
+  "finite_X0": {
+   "t_out": 0.047444263594785534,
+   "t_in": -0.047444263594785534,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": false
+  },
+  "finite_X5": {
+   "t_out": 0.047444263594785534,
+   "t_in": 0.30545348493257696,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": true
+  },
+  "finite_X10": {
+   "t_out": 0.047444263594785534,
+   "t_in": 0.5980738922395326,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": true
+  },
+  "finite_X15": {
+   "t_out": 0.047444263594785534,
+   "t_in": 0.8417855923540898,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": true
+  },
+  "finite_X20": {
+   "t_out": 0.047444263594785534,
+   "t_in": 1.0458650443913067,
+   "t_out_eq_t_in": false,
+   "t_in_eq_1": false,
+   "strict_reversal": false
+  }
+ },
+ "fast_EV": {
+  "infinitesimal": {
+   "informed_per_entry": 0.036397946859903385,
+   "P_high": 0.23,
+   "informed_per_opportunity": 0.008371527777777778,
+   "random_per_entry": -0.3932361111111111,
+   "random_per_opportunity": -0.19661805555555556
+  },
+  "finite": {
+   "informed_per_entry": 0.027124342335414706,
+   "P_high": 0.23,
+   "informed_per_opportunity": 0.006238598737145382,
+   "random_per_entry": -0.3914206747517165,
+   "random_per_opportunity": -0.19571033737585825
+  }
+ },
+ "q_star_formula": "B0*(1 - pi)/(A0*pi - B0*pi + B0)",
+ "q_star_registered": 0.7877483611972153,
+ "q_star_by_prior": {
+  "1/100": 0.9508316558957517,
+  "1/20": 0.7877483611972153,
+  "1/10": 0.637421875,
+  "1/4": 0.36948645955982246
+ },
+ "t1_X0_posteriors": {
+  "fast_action_only": 0.17391304347826086,
+  "own_h_plus_fast_in": 0.16325837929571488,
+  "EV_fast_only": 0.036397946859903385,
+  "EV_combined": -0.0005441415641352001
+ },
+ "cpu_seconds": 0.310574262
+}

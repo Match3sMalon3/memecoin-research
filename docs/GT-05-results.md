@@ -158,3 +158,51 @@ All parameters are illustrative. **No empirical claim and no trading claim.**
 | C12 | Absent reversal at primary X reported; magnitudes stated. |
 
 The same agent wrote and checked this; ChatGPT's referee review is pending.
+
+---
+
+## 10. Referee corrections (Issue #2, item 1; appended 1 Dec 2026, original text above preserved)
+
+Evidence: `gt/gt05_corrections.py`, output `gt/gt05_corrections.json`, 0.31 CPU s, exact or symbolic arithmetic.
+
+**C5.1 The strictness of the theorem is corrected.**
+- §5 stated reversal iff 0 < t_out < t_in ≤ 1. That is wrong at the boundary.
+  - If t_in = 1, the payoff at t = 1 is exactly zero, so positivity is not restored.
+  - If t_out = t_in, the zero set is a single point, not an interval of positive width.
+- **Corrected statement:** under assumptions A1–A4, a positive-width no-trade interval followed by a restored, strictly positive payoff within t ∈ [0, 1] exists iff **0 < t_out < t_in < 1**.
+- Special case u = 1/2, q_F = 4/5: **1/4 < ρ1 < 1/ρ0 < 1**, all strict. The ρ1 = 1/4 endpoint is excluded, consistent with the open X-window (1.6487, 18.9320).
+- The code's detection used strict positivity, so the registered results are unaffected. None of the 10 registered cases is degenerate:
+  - X = 20 has t_in = 1.041 (infinitesimal) and 1.046 (finite), so payoff is never restored.
+  - X = 0 has t_in < 0.
+
+**C5.2 Domain assumptions, now explicit:**
+- A1: π, q, q_F ∈ (0, 1) and u ∈ (0, 1).
+- A2: A_f > 0 and B_f > 0 (strictly positive gain in G and loss in B, both fast actions).
+- A3: q_F > u and q_F + u > 1.
+- A4: both low-signal cells are ≤ 0 for all t. This was asserted on the registered grid; for general parameters it is an assumption.
+
+**C5.3 Proof replaces evidence by sampling.**
+- With the common positive factor (1 − π)(1 − q)B_f removed, H_out(t) = ρ0(1 − g) − (1 − h) and H_in(t) = ρ1 g − h are linear in t.
+- sympy confirms slope(H_out) = −[(q_F − u)ρ0 + (q_F + u − 1)], which is < 0 under A2–A3, and slope(H_in) = +[(q_F − u)ρ1 + (q_F + u − 1)] > 0. sympy also confirms the roots.
+- Under A4, V_obs = c_out·max(0, H_out) + c_in·max(0, H_in) with positive constants c_out, c_in. So V_obs > 0 exactly on [0, t_out) ∪ (t_in, 1], and V_obs = 0 on [t_out, t_in] when t_out ≤ t_in. That proves C5.1.
+- The 2,000-case random-grid agreement in §5 is retained only as a numerical check, **not as proof**.
+
+**C5.4 Per-entry versus per-opportunity fast EV.** §3 reported conditional values per entry. Per opportunity:
+
+| Type | Per entry (infinitesimal / finite) | Per opportunity (infinitesimal / finite) |
+|---|---|---|
+| Informed, enters on h, P(h) = 0.23 | +0.03640 / +0.02712 | +0.00837 / +0.00624 |
+| Random, enters with probability 1/2 | −0.39324 / −0.39142 | −0.19662 / −0.19571 |
+
+**C5.5 The ~79% threshold is not universal.**
+- q* = B0(1 − π)/(π A0 + (1 − π) B0), which is specific to the assumed prior, payoffs and symmetric signals.
+- With the same payoffs, q* = 0.951, 0.788, 0.637 and 0.369 for π = 1/100, 1/20, 1/10 and 1/4. Below 1/2 the threshold is degenerate: entering on any signal is profitable.
+
+**C5.6 "Copying" was the wrong word.**
+- The (own h, fast in) cell at t = 1 uses a posterior that **combines** the observed informed action with the participant's own signal.
+- At X = 0 and q = 0.481 the combined posterior is 0.1633, against 0.1739 from the fast action alone. EV is −0.00054, so the cell is at break-even.
+- Profit below the stand-alone threshold is information aggregation, not necessarily imitation.
+
+**C5.7 Objection O1 is restated.**
+- A fixed terminal external reserve does not logically imply that fast holders never sell. Compensating flows from other participants can produce the same endpoint.
+- The correct statement: the model fixes the terminal reserve independently of the fast action and does not model *who* provides the terminal flow.
