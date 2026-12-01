@@ -1,0 +1,2372 @@
+{
+ "spec": "docs/GT-06-exit-spec.md @ 577ca28",
+ "Q_tokens": 7763612.217795485,
+ "wedge_c_gt_L_all_grid": true,
+ "V1": {
+  "optimal": 0.4999460208347263,
+  "sell_now": 0.487578125,
+  "fixed_target_2x": 0.427743976861254,
+  "would_i_buy_now": 0.487578125,
+  "gaps": {
+   "sell_now": 0.012367895834726278,
+   "fixed_target_2x": 0.07220204397347227,
+   "would_i_buy_now": 0.012367895834726278
+  },
+  "returns_on_stake": {
+   "optimal": -0.00010795833054744476,
+   "sell_now": -0.02484375,
+   "fixed_target_2x": -0.144512046277492,
+   "would_i_buy_now": -0.02484375
+  },
+  "counterexamples": {
+   "A": {
+    "t": 4,
+    "history": "1111",
+    "R_ext": "65",
+    "belief_C": "3456/4039",
+    "marked_multiple": 2.0690575435327654,
+    "sell_value": 1.0057111107005816,
+    "hold_value": 1.0616155219394465
+   },
+   "B": null,
+   "C": {
+    "t": 0,
+    "history": "",
+    "R_ext": "45",
+    "belief_C": 0.5,
+    "sell_value": 0.487578125,
+    "hold_value_opt": 0.4999460208347263,
+    "buy_cost": 0.5110939474792866
+   }
+  },
+  "states": [
+   {
+    "t": 0,
+    "history": "",
+    "R_ext": 45.0,
+    "belief_C": 0.5,
+    "sell_value": 0.487578125,
+    "cont_value": 0.4999460208347263,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 1,
+    "history": "0",
+    "R_ext": 40.0,
+    "belief_C": 0.18181818181818182,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.3592588354160249,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 1,
+    "history": "1",
+    "R_ext": 50.0,
+    "belief_C": 0.6666666666666666,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.6382915380232619,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 2,
+    "history": "00",
+    "R_ext": 35.0,
+    "belief_C": 0.053691275167785234,
+    "sell_value": 0.2974964697984173,
+    "cont_value": 0.29811340212433207,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 2,
+    "history": "01",
+    "R_ext": 45.0,
+    "belief_C": 0.3380281690140845,
+    "sell_value": 0.487578125,
+    "cont_value": 0.4718395876093298,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 2,
+    "history": "10",
+    "R_ext": 45.0,
+    "belief_C": 0.27586206896551724,
+    "sell_value": 0.487578125,
+    "cont_value": 0.4635698667140603,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 2,
+    "history": "11",
+    "R_ext": 55.0,
+    "belief_C": 0.7741935483870968,
+    "sell_value": 0.7237591258544304,
+    "cont_value": 0.7792815050450229,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 3,
+    "history": "000",
+    "R_ext": 30.0,
+    "belief_C": 0.014739751266697375,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.265082341312219,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 3,
+    "history": "001",
+    "R_ext": 40.0,
+    "belief_C": 0.11866501854140915,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.354039300854364,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "010",
+    "R_ext": 40.0,
+    "belief_C": 0.10996563573883161,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.35337786362142554,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "011",
+    "R_ext": 50.0,
+    "belief_C": 0.526508226691042,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.6076339453103173,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 3,
+    "history": "100",
+    "R_ext": 40.0,
+    "belief_C": 0.0862533692722372,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.35157495687800505,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "101",
+    "R_ext": 50.0,
+    "belief_C": 0.45933014354066987,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5974491120298469,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "110",
+    "R_ext": 50.0,
+    "belief_C": 0.3516483516483517,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5811235331158033,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "111",
+    "R_ext": 60.0,
+    "belief_C": 0.829971181556196,
+    "sell_value": 0.8590341459202937,
+    "cont_value": 0.920387653777684,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "0000",
+    "R_ext": 30.0,
+    "belief_C": 0.003961744405583584,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.2539351878376408,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "0001",
+    "R_ext": 35.0,
+    "belief_C": 0.034560345603456034,
+    "sell_value": 0.2974964697984173,
+    "cont_value": 0.27838641466051345,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0010",
+    "R_ext": 35.0,
+    "belief_C": 0.03378200052784376,
+    "sell_value": 0.2974964697984173,
+    "cont_value": 0.2783356586662577,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0011",
+    "R_ext": 45.0,
+    "belief_C": 0.23935175566174943,
+    "sell_value": 0.487578125,
+    "cont_value": 0.46045666779934996,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0100",
+    "R_ext": 35.0,
+    "belief_C": 0.031151131662204914,
+    "sell_value": 0.2974964697984173,
+    "cont_value": 0.27816409932938274,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0101",
+    "R_ext": 45.0,
+    "belief_C": 0.2244301578024547,
+    "sell_value": 0.487578125,
+    "cont_value": 0.45918431765886225,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0110",
+    "R_ext": 45.0,
+    "belief_C": 0.19522114895780376,
+    "sell_value": 0.487578125,
+    "cont_value": 0.45669369387597764,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0111",
+    "R_ext": 55.0,
+    "belief_C": 0.6858503671363366,
+    "sell_value": 0.7237591258544304,
+    "cont_value": 0.7482271970767755,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "1000",
+    "R_ext": 35.0,
+    "belief_C": 0.0241100018835939,
+    "sell_value": 0.2974964697984173,
+    "cont_value": 0.2777049462444662,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1001",
+    "R_ext": 45.0,
+    "belief_C": 0.18190431075319755,
+    "sell_value": 0.487578125,
+    "cont_value": 0.45555818003086157,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1010",
+    "R_ext": 45.0,
+    "belief_C": 0.16223067173637515,
+    "sell_value": 0.487578125,
+    "cont_value": 0.4538806279615055,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1011",
+    "R_ext": 55.0,
+    "belief_C": 0.6354109211252068,
+    "sell_value": 0.7237591258544304,
+    "cont_value": 0.7408934729231991,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "1100",
+    "R_ext": 45.0,
+    "belief_C": 0.11541929666366095,
+    "sell_value": 0.487578125,
+    "cont_value": 0.44988906752596597,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1101",
+    "R_ext": 55.0,
+    "belief_C": 0.540084388185654,
+    "sell_value": 0.7237591258544304,
+    "cont_value": 0.7270333187704107,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "1110",
+    "R_ext": 55.0,
+    "belief_C": 0.39710444674250256,
+    "sell_value": 0.7237591258544304,
+    "cont_value": 0.706244520856032,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1111",
+    "R_ext": 65.0,
+    "belief_C": 0.8556573409259718,
+    "sell_value": 1.0057111107005816,
+    "cont_value": 1.0616155219394465,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00000",
+    "R_ext": 30.0,
+    "belief_C": 0.001058702138702387,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.23929177805771132,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00001",
+    "R_ext": 35.0,
+    "belief_C": 0.00944829580055238,
+    "sell_value": 0.2974964697984173,
+    "cont_value": 0.26220413373781004,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "00010",
+    "R_ext": 30.0,
+    "belief_C": 0.009389154792686729,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.23955052225067994,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00011",
+    "R_ext": 40.0,
+    "belief_C": 0.07859859791563614,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.3509929442341441,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "00100",
+    "R_ext": 30.0,
+    "belief_C": 0.00917381878124384,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.23954383390554287,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00101",
+    "R_ext": 40.0,
+    "belief_C": 0.07691922479843757,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.3508652570254168,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "00110",
+    "R_ext": 40.0,
+    "belief_C": 0.07316724622493212,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.35057998410640373,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "00111",
+    "R_ext": 50.0,
+    "belief_C": 0.41537213425077374,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.585864577771363,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01000",
+    "R_ext": 30.0,
+    "belief_C": 0.008447311544109154,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.23952126856166947,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "01001",
+    "R_ext": 40.0,
+    "belief_C": 0.07121331540637026,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.3504314215447471,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01010",
+    "R_ext": 40.0,
+    "belief_C": 0.06798565927499668,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.35018601425679785,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01011",
+    "R_ext": 50.0,
+    "belief_C": 0.39631891287520427,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5840645742137698,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01100",
+    "R_ext": 40.0,
+    "belief_C": 0.058109181704687325,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.34943507937514756,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01101",
+    "R_ext": 50.0,
+    "belief_C": 0.3570155729449136,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5803514933491066,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01110",
+    "R_ext": 50.0,
+    "belief_C": 0.2883784967770198,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5738671840110846,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01111",
+    "R_ext": 60.0,
+    "belief_C": 0.7848153965520505,
+    "sell_value": 0.8590341459202937,
+    "cont_value": 0.8827592255842361,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "10000",
+    "R_ext": 30.0,
+    "belief_C": 0.006513083410718602,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.23946119135840344,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "10001",
+    "R_ext": 40.0,
+    "belief_C": 0.05571475207660778,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.34925302451636,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10010",
+    "R_ext": 40.0,
+    "belief_C": 0.053719441821424824,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.3491013157659816,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10011",
+    "R_ext": 50.0,
+    "belief_C": 0.33815219784251854,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5785694250246362,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10100",
+    "R_ext": 40.0,
+    "belief_C": 0.04735917121450375,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.3486177274601842,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10101",
+    "R_ext": 50.0,
+    "belief_C": 0.3091165224391226,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5758263550737327,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10110",
+    "R_ext": 50.0,
+    "belief_C": 0.25629901551810447,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.570836558414836,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10111",
+    "R_ext": 60.0,
+    "belief_C": 0.7561949565122258,
+    "sell_value": 0.8590341459202937,
+    "cont_value": 0.8795313896336766,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "11000",
+    "R_ext": 40.0,
+    "belief_C": 0.03279738645826661,
+    "sell_value": 0.38675423404410625,
+    "cont_value": 0.3475105562005223,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11001",
+    "R_ext": 50.0,
+    "belief_C": 0.23382554422286497,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5687134356375628,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11010",
+    "R_ext": 50.0,
+    "belief_C": 0.20229158435401026,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.565734346756471,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11011",
+    "R_ext": 60.0,
+    "belief_C": 0.6953372566772296,
+    "sell_value": 0.8590341459202937,
+    "cont_value": 0.8726678099290173,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "11100",
+    "R_ext": 50.0,
+    "belief_C": 0.13434794017318288,
+    "sell_value": 0.5999268031760362,
+    "cont_value": 0.5593155476027409,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11101",
+    "R_ext": 60.0,
+    "belief_C": 0.5827747565448337,
+    "sell_value": 0.8590341459202937,
+    "cont_value": 0.8599729217963875,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "11110",
+    "R_ext": 60.0,
+    "belief_C": 0.41971035613443847,
+    "sell_value": 0.8590341459202937,
+    "cont_value": 0.8415823892550042,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11111",
+    "R_ext": 70.0,
+    "belief_C": 0.8668352737077525,
+    "sell_value": 1.163749460811302,
+    "cont_value": 1.2010804965844906,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 6,
+    "history": "000000",
+    "R_ext": 30.0,
+    "belief_C": 0.0002824800701896768,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000001",
+    "R_ext": 35.0,
+    "belief_C": 0.002536588346473857,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000010",
+    "R_ext": 30.0,
+    "belief_C": 0.00253230606776639,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000011",
+    "R_ext": 40.0,
+    "belief_C": 0.022338216990473052,
+    "sell_value": 0.38675423404410625,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000100",
+    "R_ext": 30.0,
+    "belief_C": 0.0025163754854896797,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000101",
+    "R_ext": 35.0,
+    "belief_C": 0.022200461786949278,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000110",
+    "R_ext": 35.0,
+    "belief_C": 0.02187668018529662,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000111",
+    "R_ext": 45.0,
+    "belief_C": 0.1675641441337701,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001000",
+    "R_ext": 30.0,
+    "belief_C": 0.0024583797980719485,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001001",
+    "R_ext": 35.0,
+    "belief_C": 0.021698669614446,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001010",
+    "R_ext": 35.0,
+    "belief_C": 0.02138925732905827,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001011",
+    "R_ext": 45.0,
+    "belief_C": 0.1643762317961706,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001100",
+    "R_ext": 35.0,
+    "belief_C": 0.02030356204582181,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001101",
+    "R_ext": 45.0,
+    "belief_C": 0.15719853649800006,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001110",
+    "R_ext": 45.0,
+    "belief_C": 0.1422869979388765,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001111",
+    "R_ext": 55.0,
+    "belief_C": 0.5988801322758008,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010000",
+    "R_ext": 30.0,
+    "belief_C": 0.0022628109017102565,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010001",
+    "R_ext": 35.0,
+    "belief_C": 0.020003190613086072,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010010",
+    "R_ext": 35.0,
+    "belief_C": 0.019739949300716153,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010011",
+    "R_ext": 45.0,
+    "belief_C": 0.1534299484737749,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010100",
+    "R_ext": 35.0,
+    "belief_C": 0.018811599261497763,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010101",
+    "R_ext": 45.0,
+    "belief_C": 0.14715815190055329,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010110",
+    "R_ext": 45.0,
+    "belief_C": 0.13401094946234213,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010111",
+    "R_ext": 55.0,
+    "belief_C": 0.5820692849398414,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011000",
+    "R_ext": 35.0,
+    "belief_C": 0.01599137964690909,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011001",
+    "R_ext": 45.0,
+    "belief_C": 0.12759859608315507,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011010",
+    "R_ext": 45.0,
+    "belief_C": 0.1175952686278638,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011011",
+    "R_ext": 55.0,
+    "belief_C": 0.5453308218029763,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011100",
+    "R_ext": 45.0,
+    "belief_C": 0.0908781635037792,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011101",
+    "R_ext": 55.0,
+    "belief_C": 0.4735909009155611,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011110",
+    "R_ext": 55.0,
+    "belief_C": 0.3599461018206909,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011111",
+    "R_ext": 65.0,
+    "belief_C": 0.8350193207615552,
+    "sell_value": 1.0057111107005816,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100000",
+    "R_ext": 30.0,
+    "belief_C": 0.0017428763757702738,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100001",
+    "R_ext": 35.0,
+    "belief_C": 0.015470186402652896,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100010",
+    "R_ext": 35.0,
+    "belief_C": 0.01531226401692723,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100011",
+    "R_ext": 45.0,
+    "belief_C": 0.12277114291994431,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100100",
+    "R_ext": 35.0,
+    "belief_C": 0.014747711872340119,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100101",
+    "R_ext": 45.0,
+    "belief_C": 0.11872234352959363,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100110",
+    "R_ext": 45.0,
+    "belief_C": 0.11001486203377084,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100111",
+    "R_ext": 55.0,
+    "belief_C": 0.5266335869865427,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101000",
+    "R_ext": 35.0,
+    "belief_C": 0.012956367156115367,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101001",
+    "R_ext": 45.0,
+    "belief_C": 0.10565596464377225,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101010",
+    "R_ext": 45.0,
+    "belief_C": 0.0987035519784086,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101011",
+    "R_ext": 55.0,
+    "belief_C": 0.4963778849002235,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101100",
+    "R_ext": 45.0,
+    "belief_C": 0.07916811627817079,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101101",
+    "R_ext": 55.0,
+    "belief_C": 0.43622938016235535,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101110",
+    "R_ext": 55.0,
+    "belief_C": 0.33794759905392274,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101111",
+    "R_ext": 65.0,
+    "belief_C": 0.8212399194047436,
+    "sell_value": 1.0057111107005816,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110000",
+    "R_ext": 35.0,
+    "belief_C": 0.00890167732289009,
+    "sell_value": 0.2974964697984173,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110001",
+    "R_ext": 45.0,
+    "belief_C": 0.07478910786235103,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110010",
+    "R_ext": 45.0,
+    "belief_C": 0.07123726042644962,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110011",
+    "R_ext": 55.0,
+    "belief_C": 0.40839297188310103,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110100",
+    "R_ext": 45.0,
+    "belief_C": 0.06046827482358499,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110101",
+    "R_ext": 55.0,
+    "belief_C": 0.36678407259268103,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110110",
+    "R_ext": 55.0,
+    "belief_C": 0.2947186645560512,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110111",
+    "R_ext": 65.0,
+    "belief_C": 0.7899541422020314,
+    "sell_value": 1.0057111107005816,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111000",
+    "R_ext": 45.0,
+    "belief_C": 0.03859126797188566,
+    "sell_value": 0.487578125,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111001",
+    "R_ext": 55.0,
+    "belief_C": 0.26538810418556436,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111010",
+    "R_ext": 55.0,
+    "belief_C": 0.22549271479428928,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111011",
+    "R_ext": 65.0,
+    "belief_C": 0.723779107056375,
+    "sell_value": 1.0057111107005816,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111100",
+    "R_ext": 55.0,
+    "belief_C": 0.14420165700471754,
+    "sell_value": 0.7237591258544304,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111101",
+    "R_ext": 65.0,
+    "belief_C": 0.6026220861168932,
+    "sell_value": 1.0057111107005816,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111110",
+    "R_ext": 65.0,
+    "belief_C": 0.4299075593012136,
+    "sell_value": 1.0057111107005816,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111111",
+    "R_ext": 75.0,
+    "belief_C": 0.871579411934689,
+    "sell_value": 1.333108829012914,
+    "cont_value": null,
+    "optimal_action": "sell"
+   }
+  ]
+ },
+ "V2": {
+  "optimal": 0.4371661795220531,
+  "sell_now": 0.4371661795220531,
+  "fixed_target_2x": 0.3796088517813644,
+  "would_i_buy_now": 0.4371661795220531,
+  "gaps": {
+   "sell_now": 0.0,
+   "fixed_target_2x": 0.05755732774068876,
+   "would_i_buy_now": 0.0
+  },
+  "returns_on_stake": {
+   "optimal": -0.12566764095589375,
+   "sell_now": -0.12566764095589375,
+   "fixed_target_2x": -0.24078229643727128,
+   "would_i_buy_now": -0.12566764095589375
+  },
+  "counterexamples": {
+   "A": {
+    "t": 4,
+    "history": "1111",
+    "R_ext": "65",
+    "belief_C": "3456/4039",
+    "marked_multiple": 2.0690575435327654,
+    "sell_value": 0.9845393675792873,
+    "hold_value": 1.0019503888917682
+   },
+   "B": null,
+   "C": {
+    "t": 1,
+    "history": "1",
+    "R_ext": "50",
+    "belief_C": 0.6666666666666666,
+    "sell_value": 0.5624772437840242,
+    "hold_value_opt": 0.5673663209600636,
+    "buy_cost": 0.6303799134175855
+   }
+  },
+  "states": [
+   {
+    "t": 0,
+    "history": "",
+    "R_ext": 45.0,
+    "belief_C": 0.5,
+    "sell_value": 0.4371661795220531,
+    "cont_value": 0.427863679245727,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 1,
+    "history": "0",
+    "R_ext": 40.0,
+    "belief_C": 0.18181818181818182,
+    "sell_value": 0.31372515420672437,
+    "cont_value": 0.30567698114834013,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 1,
+    "history": "1",
+    "R_ext": 50.0,
+    "belief_C": 0.6666666666666666,
+    "sell_value": 0.5624772437840242,
+    "cont_value": 0.5673663209600636,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 2,
+    "history": "00",
+    "R_ext": 35.0,
+    "belief_C": 0.053691275167785234,
+    "sell_value": 0.2240155025940801,
+    "cont_value": 0.25080276411115326,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 2,
+    "history": "01",
+    "R_ext": 45.0,
+    "belief_C": 0.3380281690140845,
+    "sell_value": 0.4208355492968027,
+    "cont_value": 0.3995386036558471,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 2,
+    "history": "10",
+    "R_ext": 45.0,
+    "belief_C": 0.27586206896551724,
+    "sell_value": 0.4145677212043528,
+    "cont_value": 0.3895116206568523,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 2,
+    "history": "11",
+    "R_ext": 55.0,
+    "belief_C": 0.7741935483870968,
+    "sell_value": 0.6957969884754381,
+    "cont_value": 0.7103069465379865,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 3,
+    "history": "000",
+    "R_ext": 30.0,
+    "belief_C": 0.014739751266697375,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.22945594086445462,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 3,
+    "history": "001",
+    "R_ext": 40.0,
+    "belief_C": 0.11866501854140915,
+    "sell_value": 0.3080882440475967,
+    "cont_value": 0.29254161112888344,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "010",
+    "R_ext": 40.0,
+    "belief_C": 0.10996563573883161,
+    "sell_value": 0.30731175658832127,
+    "cont_value": 0.2913386690662811,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "011",
+    "R_ext": 50.0,
+    "belief_C": 0.526508226691042,
+    "sell_value": 0.5467306283175474,
+    "cont_value": 0.534707400355074,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "100",
+    "R_ext": 40.0,
+    "belief_C": 0.0862533692722372,
+    "sell_value": 0.305195252698315,
+    "cont_value": 0.2880597602770447,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "101",
+    "R_ext": 50.0,
+    "belief_C": 0.45933014354066987,
+    "sell_value": 0.5391832594732032,
+    "cont_value": 0.5226042526299345,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "110",
+    "R_ext": 50.0,
+    "belief_C": 0.3516483516483517,
+    "sell_value": 0.5270853524904743,
+    "cont_value": 0.5032502596505128,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 3,
+    "history": "111",
+    "R_ext": 60.0,
+    "belief_C": 0.829971181556196,
+    "sell_value": 0.836033494093533,
+    "cont_value": 0.8544553476185941,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "0000",
+    "R_ext": 30.0,
+    "belief_C": 0.003961744405583584,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.22496831261118705,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "0001",
+    "R_ext": 35.0,
+    "belief_C": 0.034560345603456034,
+    "sell_value": 0.2225299839984926,
+    "cont_value": 0.24250524166859655,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "0010",
+    "R_ext": 35.0,
+    "belief_C": 0.03378200052784376,
+    "sell_value": 0.22246954542546257,
+    "cont_value": 0.24243212960586447,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "0011",
+    "R_ext": 45.0,
+    "belief_C": 0.23935175566174943,
+    "sell_value": 0.4108866093570482,
+    "cont_value": 0.38362274729180534,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0100",
+    "R_ext": 35.0,
+    "belief_C": 0.031151131662204914,
+    "sell_value": 0.22226525819470794,
+    "cont_value": 0.24218500496208975,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "0101",
+    "R_ext": 45.0,
+    "belief_C": 0.2244301578024547,
+    "sell_value": 0.409382155801595,
+    "cont_value": 0.38121599171382803,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0110",
+    "R_ext": 45.0,
+    "belief_C": 0.19522114895780376,
+    "sell_value": 0.40643718987891214,
+    "cont_value": 0.376504770728854,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "0111",
+    "R_ext": 55.0,
+    "belief_C": 0.6858503671363366,
+    "sell_value": 0.6848572471483582,
+    "cont_value": 0.6849202425896108,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "1000",
+    "R_ext": 35.0,
+    "belief_C": 0.0241100018835939,
+    "sell_value": 0.22171851376261434,
+    "cont_value": 0.24152361255631954,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 4,
+    "history": "1001",
+    "R_ext": 45.0,
+    "belief_C": 0.18190431075319755,
+    "sell_value": 0.40509453443589366,
+    "cont_value": 0.3743568523268048,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1010",
+    "R_ext": 45.0,
+    "belief_C": 0.16223067173637515,
+    "sell_value": 0.40311096160095594,
+    "cont_value": 0.3711836237698273,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1011",
+    "R_ext": 55.0,
+    "belief_C": 0.6354109211252068,
+    "sell_value": 0.6786112133941885,
+    "cont_value": 0.6736637072614927,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1100",
+    "R_ext": 45.0,
+    "belief_C": 0.11541929666366095,
+    "sell_value": 0.39839125662512914,
+    "cont_value": 0.36363325690352916,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1101",
+    "R_ext": 55.0,
+    "belief_C": 0.540084388185654,
+    "sell_value": 0.6668067074074052,
+    "cont_value": 0.6536179530453023,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1110",
+    "R_ext": 55.0,
+    "belief_C": 0.39710444674250256,
+    "sell_value": 0.6491011691620789,
+    "cont_value": 0.6252926046224339,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 4,
+    "history": "1111",
+    "R_ext": 65.0,
+    "belief_C": 0.8556573409259718,
+    "sell_value": 0.9845393675792873,
+    "cont_value": 1.0019503888917682,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00000",
+    "R_ext": 30.0,
+    "belief_C": 0.001058702138702387,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.21989569469927872,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00001",
+    "R_ext": 35.0,
+    "belief_C": 0.00944829580055238,
+    "sell_value": 0.22058003081769736,
+    "cont_value": 0.2400583594282057,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00010",
+    "R_ext": 30.0,
+    "belief_C": 0.009389154792686729,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.22028381098873168,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00011",
+    "R_ext": 40.0,
+    "belief_C": 0.07859859791563614,
+    "sell_value": 0.3045120049212129,
+    "cont_value": 0.27279623311405715,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "00100",
+    "R_ext": 30.0,
+    "belief_C": 0.00917381878124384,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.22027377847102605,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "00101",
+    "R_ext": 40.0,
+    "belief_C": 0.07691922479843757,
+    "sell_value": 0.3043621078314374,
+    "cont_value": 0.2725564396245326,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "00110",
+    "R_ext": 40.0,
+    "belief_C": 0.07316724622493212,
+    "sell_value": 0.30402721461246857,
+    "cont_value": 0.2720207039827337,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "00111",
+    "R_ext": 50.0,
+    "belief_C": 0.41537213425077374,
+    "sell_value": 0.5342446352342335,
+    "cont_value": 0.5147035389787653,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01000",
+    "R_ext": 30.0,
+    "belief_C": 0.008447311544109154,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.22023993045521595,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "01001",
+    "R_ext": 40.0,
+    "belief_C": 0.07121331540637026,
+    "sell_value": 0.303852811116113,
+    "cont_value": 0.27174170708533535,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01010",
+    "R_ext": 40.0,
+    "belief_C": 0.06798565927499668,
+    "sell_value": 0.3035647177460727,
+    "cont_value": 0.2712808381344149,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01011",
+    "R_ext": 50.0,
+    "belief_C": 0.39631891287520427,
+    "sell_value": 0.5321040309976929,
+    "cont_value": 0.5112790425410862,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01100",
+    "R_ext": 40.0,
+    "belief_C": 0.058109181704687325,
+    "sell_value": 0.30268316543952417,
+    "cont_value": 0.26987060059009466,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01101",
+    "R_ext": 50.0,
+    "belief_C": 0.3570155729449136,
+    "sell_value": 0.5276883527086212,
+    "cont_value": 0.5042149275063054,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01110",
+    "R_ext": 50.0,
+    "belief_C": 0.2883784967770198,
+    "sell_value": 0.5199770679272905,
+    "cont_value": 0.4918785662056887,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "01111",
+    "R_ext": 60.0,
+    "belief_C": 0.7848153965520505,
+    "sell_value": 0.8299250443710074,
+    "cont_value": 0.8345499184934704,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "10000",
+    "R_ext": 30.0,
+    "belief_C": 0.006513083410718602,
+    "sell_value": 0.21984636970305388,
+    "cont_value": 0.22014981465031694,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "10001",
+    "R_ext": 40.0,
+    "belief_C": 0.05571475207660778,
+    "sell_value": 0.30246944400427817,
+    "cont_value": 0.2695287059687874,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10010",
+    "R_ext": 40.0,
+    "belief_C": 0.053719441821424824,
+    "sell_value": 0.30229134707192407,
+    "cont_value": 0.269243800605069,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10011",
+    "R_ext": 50.0,
+    "belief_C": 0.33815219784251854,
+    "sell_value": 0.5255690774499284,
+    "cont_value": 0.5008245527467078,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10100",
+    "R_ext": 40.0,
+    "belief_C": 0.04735917121450375,
+    "sell_value": 0.3017236435375527,
+    "cont_value": 0.2683356334636905,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10101",
+    "R_ext": 50.0,
+    "belief_C": 0.3091165224391226,
+    "sell_value": 0.5223069576984085,
+    "cont_value": 0.4956058779082351,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10110",
+    "R_ext": 50.0,
+    "belief_C": 0.25629901551810447,
+    "sell_value": 0.5163729806112785,
+    "cont_value": 0.48611281840229587,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "10111",
+    "R_ext": 60.0,
+    "belief_C": 0.7561949565122258,
+    "sell_value": 0.8260534137703263,
+    "cont_value": 0.8283560093480418,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 5,
+    "history": "11000",
+    "R_ext": 40.0,
+    "belief_C": 0.03279738645826661,
+    "sell_value": 0.30042389118678403,
+    "cont_value": 0.26625639261801803,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11001",
+    "R_ext": 50.0,
+    "belief_C": 0.23382554422286497,
+    "sell_value": 0.5138481158172312,
+    "cont_value": 0.48207358950363255,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11010",
+    "R_ext": 50.0,
+    "belief_C": 0.20229158435401026,
+    "sell_value": 0.5103053171083092,
+    "cont_value": 0.4764058900050443,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11011",
+    "R_ext": 60.0,
+    "belief_C": 0.6953372566772296,
+    "sell_value": 0.8178208872039849,
+    "cont_value": 0.8151854549102617,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11100",
+    "R_ext": 50.0,
+    "belief_C": 0.13434794017318288,
+    "sell_value": 0.5026719384941303,
+    "cont_value": 0.4641941614540647,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11101",
+    "R_ext": 60.0,
+    "belief_C": 0.5827747565448337,
+    "sell_value": 0.8025939927399113,
+    "cont_value": 0.7908251761014029,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11110",
+    "R_ext": 60.0,
+    "belief_C": 0.41971035613443847,
+    "sell_value": 0.7805354527023671,
+    "cont_value": 0.7555354992274493,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 5,
+    "history": "11111",
+    "R_ext": 70.0,
+    "belief_C": 0.8668352737077525,
+    "sell_value": 1.1427043271751296,
+    "cont_value": 1.1543811259540409,
+    "optimal_action": "hold"
+   },
+   {
+    "t": 6,
+    "history": "000000",
+    "R_ext": 30.0,
+    "belief_C": 0.0002824800701896768,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000001",
+    "R_ext": 35.0,
+    "belief_C": 0.002536588346473857,
+    "sell_value": 0.2200433360420583,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000010",
+    "R_ext": 30.0,
+    "belief_C": 0.00253230606776639,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000011",
+    "R_ext": 40.0,
+    "belief_C": 0.022338216990473052,
+    "sell_value": 0.299490329104222,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000100",
+    "R_ext": 30.0,
+    "belief_C": 0.0025163754854896797,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000101",
+    "R_ext": 35.0,
+    "belief_C": 0.022200461786949278,
+    "sell_value": 0.22157023778297377,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000110",
+    "R_ext": 35.0,
+    "belief_C": 0.02187668018529662,
+    "sell_value": 0.22154509610919643,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "000111",
+    "R_ext": 45.0,
+    "belief_C": 0.1675641441337701,
+    "sell_value": 0.40364870304036715,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001000",
+    "R_ext": 30.0,
+    "belief_C": 0.0024583797980719485,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001001",
+    "R_ext": 35.0,
+    "belief_C": 0.021698669614446,
+    "sell_value": 0.22153127357055183,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001010",
+    "R_ext": 35.0,
+    "belief_C": 0.02138925732905827,
+    "sell_value": 0.22150724767562074,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001011",
+    "R_ext": 45.0,
+    "belief_C": 0.1643762317961706,
+    "sell_value": 0.40332728531446405,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001100",
+    "R_ext": 35.0,
+    "belief_C": 0.02030356204582181,
+    "sell_value": 0.22142294332820436,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001101",
+    "R_ext": 45.0,
+    "belief_C": 0.15719853649800006,
+    "sell_value": 0.40260360214640667,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001110",
+    "R_ext": 45.0,
+    "belief_C": 0.1422869979388765,
+    "sell_value": 0.401100162808737,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "001111",
+    "R_ext": 55.0,
+    "belief_C": 0.5988801322758008,
+    "sell_value": 0.6740875209616926,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010000",
+    "R_ext": 30.0,
+    "belief_C": 0.0022628109017102565,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010001",
+    "R_ext": 35.0,
+    "belief_C": 0.020003190613086072,
+    "sell_value": 0.22139961945638664,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010010",
+    "R_ext": 35.0,
+    "belief_C": 0.019739949300716153,
+    "sell_value": 0.2213791787421319,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010011",
+    "R_ext": 45.0,
+    "belief_C": 0.1534299484737749,
+    "sell_value": 0.40222363843839454,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010100",
+    "R_ext": 35.0,
+    "belief_C": 0.018811599261497763,
+    "sell_value": 0.22130709226866305,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010101",
+    "R_ext": 45.0,
+    "belief_C": 0.14715815190055329,
+    "sell_value": 0.4015912915045985,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010110",
+    "R_ext": 45.0,
+    "belief_C": 0.13401094946234213,
+    "sell_value": 0.4002657393995932,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "010111",
+    "R_ext": 55.0,
+    "belief_C": 0.5820692849398414,
+    "sell_value": 0.6720057946898887,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011000",
+    "R_ext": 35.0,
+    "belief_C": 0.01599137964690909,
+    "sell_value": 0.22108810193329934,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011001",
+    "R_ext": 45.0,
+    "belief_C": 0.12759859608315507,
+    "sell_value": 0.3996192209817194,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011010",
+    "R_ext": 45.0,
+    "belief_C": 0.1175952686278638,
+    "sell_value": 0.39861064658517104,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011011",
+    "R_ext": 55.0,
+    "belief_C": 0.5453308218029763,
+    "sell_value": 0.6674563854680162,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011100",
+    "R_ext": 45.0,
+    "belief_C": 0.0908781635037792,
+    "sell_value": 0.39591692409148316,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011101",
+    "R_ext": 55.0,
+    "belief_C": 0.4735909009155611,
+    "sell_value": 0.6585726644357633,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011110",
+    "R_ext": 55.0,
+    "belief_C": 0.3599461018206909,
+    "sell_value": 0.6444997650035261,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "011111",
+    "R_ext": 65.0,
+    "belief_C": 0.8350193207615552,
+    "sell_value": 0.9815122454224963,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100000",
+    "R_ext": 30.0,
+    "belief_C": 0.0017428763757702738,
+    "sell_value": 0.21984636970305388,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100001",
+    "R_ext": 35.0,
+    "belief_C": 0.015470186402652896,
+    "sell_value": 0.2210476312257138,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100010",
+    "R_ext": 35.0,
+    "belief_C": 0.01531226401692723,
+    "sell_value": 0.22103536853665492,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100011",
+    "R_ext": 45.0,
+    "belief_C": 0.12277114291994431,
+    "sell_value": 0.39913249837039716,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100100",
+    "R_ext": 35.0,
+    "belief_C": 0.014747711872340119,
+    "sell_value": 0.22099153100611868,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100101",
+    "R_ext": 45.0,
+    "belief_C": 0.11872234352959363,
+    "sell_value": 0.39872428266216214,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100110",
+    "R_ext": 45.0,
+    "belief_C": 0.11001486203377084,
+    "sell_value": 0.39784636049732686,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "100111",
+    "R_ext": 55.0,
+    "belief_C": 0.5266335869865427,
+    "sell_value": 0.6651410634530339,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101000",
+    "R_ext": 35.0,
+    "belief_C": 0.012956367156115367,
+    "sell_value": 0.22085243290959852,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101001",
+    "R_ext": 45.0,
+    "belief_C": 0.10565596464377225,
+    "sell_value": 0.3974068795021897,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101010",
+    "R_ext": 45.0,
+    "belief_C": 0.0987035519784086,
+    "sell_value": 0.3967059102057367,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101011",
+    "R_ext": 55.0,
+    "belief_C": 0.4963778849002235,
+    "sell_value": 0.6613944295894195,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101100",
+    "R_ext": 45.0,
+    "belief_C": 0.07916811627817079,
+    "sell_value": 0.39473627156692004,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101101",
+    "R_ext": 55.0,
+    "belief_C": 0.43622938016235535,
+    "sell_value": 0.6539461005420969,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101110",
+    "R_ext": 55.0,
+    "belief_C": 0.33794759905392274,
+    "sell_value": 0.6417756393104701,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "101111",
+    "R_ext": 65.0,
+    "belief_C": 0.8212399194047436,
+    "sell_value": 0.9794911246549898,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110000",
+    "R_ext": 35.0,
+    "belief_C": 0.00890167732289009,
+    "sell_value": 0.2205375858381929,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110001",
+    "R_ext": 45.0,
+    "belief_C": 0.07478910786235103,
+    "sell_value": 0.3942947628999085,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110010",
+    "R_ext": 45.0,
+    "belief_C": 0.07123726042644962,
+    "sell_value": 0.3939366518213392,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110011",
+    "R_ext": 55.0,
+    "belief_C": 0.40839297188310103,
+    "sell_value": 0.6504990534498527,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110100",
+    "R_ext": 45.0,
+    "belief_C": 0.06046827482358499,
+    "sell_value": 0.3928508807912104,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110101",
+    "R_ext": 55.0,
+    "belief_C": 0.36678407259268103,
+    "sell_value": 0.6453465268066286,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110110",
+    "R_ext": 55.0,
+    "belief_C": 0.2947186645560512,
+    "sell_value": 0.6364224999446866,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "110111",
+    "R_ext": 65.0,
+    "belief_C": 0.7899541422020314,
+    "sell_value": 0.9749022218141037,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111000",
+    "R_ext": 45.0,
+    "belief_C": 0.03859126797188566,
+    "sell_value": 0.39064515583795334,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111001",
+    "R_ext": 55.0,
+    "belief_C": 0.26538810418556436,
+    "sell_value": 0.6327904285285503,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111010",
+    "R_ext": 55.0,
+    "belief_C": 0.22549271479428928,
+    "sell_value": 0.6278500897960697,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111011",
+    "R_ext": 65.0,
+    "belief_C": 0.723779107056375,
+    "sell_value": 0.9651958685147098,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111100",
+    "R_ext": 55.0,
+    "belief_C": 0.14420165700471754,
+    "sell_value": 0.6177836292970035,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111101",
+    "R_ext": 65.0,
+    "belief_C": 0.6026220861168932,
+    "sell_value": 0.9474249244214848,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111110",
+    "R_ext": 65.0,
+    "belief_C": 0.4299075593012136,
+    "sell_value": 0.9220916818546974,
+    "cont_value": null,
+    "optimal_action": "sell"
+   },
+   {
+    "t": 6,
+    "history": "111111",
+    "R_ext": 75.0,
+    "belief_C": 0.871579411934689,
+    "sell_value": 1.3113595993540936,
+    "cont_value": null,
+    "optimal_action": "sell"
+   }
+  ]
+ },
+ "cpu_seconds": 0.036196468999999995
+}
