@@ -16,3 +16,4 @@ id_*
 meme/out_*.parquet
 narrative/lt_families_*.parquet
 narrative/out_h1c_*.parquet
+iad/*.parquet
