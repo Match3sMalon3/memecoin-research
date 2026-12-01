@@ -1,0 +1,506 @@
+{
+  "grid_checks": 2142,
+  "examples": [
+    {
+      "t": 0.0,
+      "delta": 0.0,
+      "u": 1.0,
+      "observed": 0.048,
+      "blind": 0.048,
+      "observation_value": 0.0,
+      "fast": -0.51,
+      "policy": "0001"
+    },
+    {
+      "t": 0.25,
+      "delta": 0.0,
+      "u": 1.0,
+      "observed": 0.0684,
+      "blind": 0.048,
+      "observation_value": 0.0204,
+      "fast": -0.3705,
+      "policy": "0001"
+    },
+    {
+      "t": 0.5,
+      "delta": 0.0,
+      "u": 1.0,
+      "observed": 0.0888,
+      "blind": 0.048,
+      "observation_value": 0.0408,
+      "fast": -0.231,
+      "policy": "0001"
+    },
+    {
+      "t": 0.75,
+      "delta": 0.0,
+      "u": 1.0,
+      "observed": 0.1092,
+      "blind": 0.048,
+      "observation_value": 0.0612,
+      "fast": -0.0915,
+      "policy": "0001"
+    },
+    {
+      "t": 1.0,
+      "delta": 0.0,
+      "u": 1.0,
+      "observed": 0.1296,
+      "blind": 0.048,
+      "observation_value": 0.0816,
+      "fast": 0.048,
+      "policy": "0001"
+    },
+    {
+      "t": 0.0,
+      "delta": 1.0,
+      "u": 1.0,
+      "observed": 0.008,
+      "blind": 0.008,
+      "observation_value": 0.0,
+      "fast": -0.51,
+      "policy": "0001"
+    },
+    {
+      "t": 0.25,
+      "delta": 1.0,
+      "u": 1.0,
+      "observed": 0.0304,
+      "blind": 0.01,
+      "observation_value": 0.0204,
+      "fast": -0.3705,
+      "policy": "0001"
+    },
+    {
+      "t": 0.5,
+      "delta": 1.0,
+      "u": 1.0,
+      "observed": 0.0528,
+      "blind": 0.012,
+      "observation_value": 0.0408,
+      "fast": -0.231,
+      "policy": "0001"
+    },
+    {
+      "t": 0.75,
+      "delta": 1.0,
+      "u": 1.0,
+      "observed": 0.0752,
+      "blind": 0.014,
+      "observation_value": 0.0612,
+      "fast": -0.0915,
+      "policy": "0001"
+    },
+    {
+      "t": 1.0,
+      "delta": 1.0,
+      "u": 1.0,
+      "observed": 0.0976,
+      "blind": 0.016,
+      "observation_value": 0.0816,
+      "fast": 0.048,
+      "policy": "0001"
+    },
+    {
+      "t": 0.0,
+      "delta": 2.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.51,
+      "policy": "0000"
+    },
+    {
+      "t": 0.25,
+      "delta": 2.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.3705,
+      "policy": "0000"
+    },
+    {
+      "t": 0.5,
+      "delta": 2.0,
+      "u": 1.0,
+      "observed": 0.0168,
+      "blind": 0.0,
+      "observation_value": 0.0168,
+      "fast": -0.231,
+      "policy": "0001"
+    },
+    {
+      "t": 0.75,
+      "delta": 2.0,
+      "u": 1.0,
+      "observed": 0.0412,
+      "blind": 0.0,
+      "observation_value": 0.0412,
+      "fast": -0.0915,
+      "policy": "0001"
+    },
+    {
+      "t": 1.0,
+      "delta": 2.0,
+      "u": 1.0,
+      "observed": 0.0656,
+      "blind": 0.0,
+      "observation_value": 0.0656,
+      "fast": 0.048,
+      "policy": "0001"
+    },
+    {
+      "t": 0.0,
+      "delta": 3.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.51,
+      "policy": "0000"
+    },
+    {
+      "t": 0.25,
+      "delta": 3.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.3705,
+      "policy": "0000"
+    },
+    {
+      "t": 0.5,
+      "delta": 3.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.231,
+      "policy": "0000"
+    },
+    {
+      "t": 0.75,
+      "delta": 3.0,
+      "u": 1.0,
+      "observed": 0.0072,
+      "blind": 0.0,
+      "observation_value": 0.0072,
+      "fast": -0.0915,
+      "policy": "0001"
+    },
+    {
+      "t": 1.0,
+      "delta": 3.0,
+      "u": 1.0,
+      "observed": 0.0336,
+      "blind": 0.0,
+      "observation_value": 0.0336,
+      "fast": 0.048,
+      "policy": "0001"
+    },
+    {
+      "t": 0.0,
+      "delta": 5.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.51,
+      "policy": "0000"
+    },
+    {
+      "t": 0.25,
+      "delta": 5.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.3705,
+      "policy": "0000"
+    },
+    {
+      "t": 0.5,
+      "delta": 5.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.231,
+      "policy": "0000"
+    },
+    {
+      "t": 0.75,
+      "delta": 5.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.0915,
+      "policy": "0000"
+    },
+    {
+      "t": 1.0,
+      "delta": 5.0,
+      "u": 1.0,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": 0.048,
+      "policy": "0000"
+    },
+    {
+      "t": 0.0,
+      "delta": 0.0,
+      "u": 0.5,
+      "observed": 0.048,
+      "blind": 0.048,
+      "observation_value": 0.0,
+      "fast": -0.255,
+      "policy": "0011"
+    },
+    {
+      "t": 0.25,
+      "delta": 0.0,
+      "u": 0.5,
+      "observed": 0.0504,
+      "blind": 0.048,
+      "observation_value": 0.0024,
+      "fast": -0.17925,
+      "policy": "0001"
+    },
+    {
+      "t": 0.5,
+      "delta": 0.0,
+      "u": 0.5,
+      "observed": 0.0768,
+      "blind": 0.048,
+      "observation_value": 0.0288,
+      "fast": -0.1035,
+      "policy": "0001"
+    },
+    {
+      "t": 0.75,
+      "delta": 0.0,
+      "u": 0.5,
+      "observed": 0.1032,
+      "blind": 0.048,
+      "observation_value": 0.0552,
+      "fast": -0.02775,
+      "policy": "0001"
+    },
+    {
+      "t": 1.0,
+      "delta": 0.0,
+      "u": 0.5,
+      "observed": 0.1296,
+      "blind": 0.048,
+      "observation_value": 0.0816,
+      "fast": 0.048,
+      "policy": "0001"
+    },
+    {
+      "t": 0.0,
+      "delta": 1.0,
+      "u": 0.5,
+      "observed": 0.028,
+      "blind": 0.028,
+      "observation_value": 0.0,
+      "fast": -0.255,
+      "policy": "0011"
+    },
+    {
+      "t": 0.25,
+      "delta": 1.0,
+      "u": 0.5,
+      "observed": 0.0274,
+      "blind": 0.025,
+      "observation_value": 0.0024,
+      "fast": -0.17925,
+      "policy": "0001"
+    },
+    {
+      "t": 0.5,
+      "delta": 1.0,
+      "u": 0.5,
+      "observed": 0.0508,
+      "blind": 0.022,
+      "observation_value": 0.0288,
+      "fast": -0.1035,
+      "policy": "0001"
+    },
+    {
+      "t": 0.75,
+      "delta": 1.0,
+      "u": 0.5,
+      "observed": 0.0742,
+      "blind": 0.019,
+      "observation_value": 0.0552,
+      "fast": -0.02775,
+      "policy": "0001"
+    },
+    {
+      "t": 1.0,
+      "delta": 1.0,
+      "u": 0.5,
+      "observed": 0.0976,
+      "blind": 0.016,
+      "observation_value": 0.0816,
+      "fast": 0.048,
+      "policy": "0001"
+    },
+    {
+      "t": 0.0,
+      "delta": 2.0,
+      "u": 0.5,
+      "observed": 0.024,
+      "blind": 0.008,
+      "observation_value": 0.016,
+      "fast": -0.255,
+      "policy": "0010"
+    },
+    {
+      "t": 0.25,
+      "delta": 2.0,
+      "u": 0.5,
+      "observed": 0.0044,
+      "blind": 0.002,
+      "observation_value": 0.0024,
+      "fast": -0.17925,
+      "policy": "0001"
+    },
+    {
+      "t": 0.5,
+      "delta": 2.0,
+      "u": 0.5,
+      "observed": 0.0248,
+      "blind": 0.0,
+      "observation_value": 0.0248,
+      "fast": -0.1035,
+      "policy": "0001"
+    },
+    {
+      "t": 0.75,
+      "delta": 2.0,
+      "u": 0.5,
+      "observed": 0.0452,
+      "blind": 0.0,
+      "observation_value": 0.0452,
+      "fast": -0.02775,
+      "policy": "0001"
+    },
+    {
+      "t": 1.0,
+      "delta": 2.0,
+      "u": 0.5,
+      "observed": 0.0656,
+      "blind": 0.0,
+      "observation_value": 0.0656,
+      "fast": 0.048,
+      "policy": "0001"
+    },
+    {
+      "t": 0.0,
+      "delta": 3.0,
+      "u": 0.5,
+      "observed": 0.024,
+      "blind": 0.0,
+      "observation_value": 0.024,
+      "fast": -0.255,
+      "policy": "0010"
+    },
+    {
+      "t": 0.25,
+      "delta": 3.0,
+      "u": 0.5,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.17925,
+      "policy": "0000"
+    },
+    {
+      "t": 0.5,
+      "delta": 3.0,
+      "u": 0.5,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.1035,
+      "policy": "0000"
+    },
+    {
+      "t": 0.75,
+      "delta": 3.0,
+      "u": 0.5,
+      "observed": 0.0162,
+      "blind": 0.0,
+      "observation_value": 0.0162,
+      "fast": -0.02775,
+      "policy": "0001"
+    },
+    {
+      "t": 1.0,
+      "delta": 3.0,
+      "u": 0.5,
+      "observed": 0.0336,
+      "blind": 0.0,
+      "observation_value": 0.0336,
+      "fast": 0.048,
+      "policy": "0001"
+    },
+    {
+      "t": 0.0,
+      "delta": 5.0,
+      "u": 0.5,
+      "observed": 0.024,
+      "blind": 0.0,
+      "observation_value": 0.024,
+      "fast": -0.255,
+      "policy": "0010"
+    },
+    {
+      "t": 0.25,
+      "delta": 5.0,
+      "u": 0.5,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.17925,
+      "policy": "0000"
+    },
+    {
+      "t": 0.5,
+      "delta": 5.0,
+      "u": 0.5,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.1035,
+      "policy": "0000"
+    },
+    {
+      "t": 0.75,
+      "delta": 5.0,
+      "u": 0.5,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": -0.02775,
+      "policy": "0000"
+    },
+    {
+      "t": 1.0,
+      "delta": 5.0,
+      "u": 0.5,
+      "observed": 0.0,
+      "blind": 0.0,
+      "observation_value": 0.0,
+      "fast": 0.048,
+      "policy": "0000"
+    }
+  ],
+  "cpu_seconds": 3.7429668929999997
+}
