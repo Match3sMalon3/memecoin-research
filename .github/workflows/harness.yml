@@ -18,4 +18,9 @@ jobs:
       - name: Programme rules
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: python3 harness/check.py check --strict --base "$BASE"
+        run: |
+          # A new branch has no previous commit (all zeros): compare it with main instead.
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE=$(git merge-base origin/main HEAD)
+          fi
+          python3 harness/check.py check --strict --base "$BASE"
