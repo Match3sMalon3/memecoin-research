@@ -155,6 +155,8 @@ Every hypothesis tested, its verdict and its scope. Verdicts (BRIEF rule 2): sup
 - GT-07 (proposed 1 Dec, not registered): endogenous seller queue as a preemption / war-of-attrition game among holders (GT-06 E2).
 - GT-06 CE-D (post hoc): floor-hold option value contradicts literal thesis-invalidation rule in-model; requires its own registration.
 
+- CE-02 (Claude, 2 Dec): literature review not performed — web access usage-limited until 4 Dec 09:00 CET, no local copies; papers 2607.02795, 2606.08232, 2602.14860, 2608.20271, SOLMEMES unread. No claims made (docs/CE-02-access-limitation.md).
+
 ## Data unavailable / pending
 - Telegram (30 Nov): unavailable (Don has no account; blocked for him). Public web previews not used.
 - GMGN API (30 Nov, evening): Don reports a $100 balance is required for API access. Not pursued (no new financial commitments); adapter kept dormant.
