@@ -1,0 +1,22 @@
+{
+  "id": "FOLDER-NAME",
+  "queue_item": "Q000",
+  "registered": "2026-12-02",
+  "brief_dependency": "D/RD05",
+  "evidence_class": "empirical",
+  "decision_at_stake": "What decision or expertise claim this cycle settles.",
+  "if_supported": "What we do next if supported.",
+  "if_disproved": "What we do next if disproved (must differ).",
+  "competing_explanations": ["Rival explanation 1"],
+  "evidence_bridge": "Mathematical cycles only: the observable data that will test the result.",
+  "data": ["derived/oct15/paths.parquet"],
+  "uses_holdout": false,
+  "variants": ["V1"],
+  "budget": {"cpu_seconds": 60, "sessions": 1},
+  "spec": "docs/FOLDER-NAME-spec.md",
+  "decision_rule": {
+    "results_file": "cycles/FOLDER-NAME/results.json",
+    "supported_if": {"key": "primary.ci_low", "op": ">", "value": 0},
+    "disproved_if": {"key": "primary.ci_high", "op": "<", "value": 0}
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "author_email": "luos.delbuort@gmail.com",
+  "committer_email": "noreply@github.com",
+  "note": "Changes to docs/QUEUE.md, harness/ and .github/workflows/ must be authored by author_email and, if committer_email is set, committed by it. GitHub sets the committer to noreply@github.com for edits made on the github.com website. Set committer_email to null to check the author only."
+}
