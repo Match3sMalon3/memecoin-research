@@ -1,0 +1,49 @@
+{
+  "id": "Q000-C1",
+  "queue_item": "Q000",
+  "registered": "2026-12-04",
+  "brief_dependency": "C",
+  "evidence_class": "engineering",
+  "decision_at_stake": "Whether multi-week recent pump.fun and PumpSwap data, failed transactions included, can be recorded completely enough for Q001 on free infrastructure (Gate 0).",
+  "if_supported": "Keep recording and validating daily; register Q001 with its minimum duration on this data.",
+  "if_disproved": "Record 'not accessible to us at free infrastructure' in the Ledger and return D1 to Don.",
+  "competing_explanations": [
+    "Misses are structural to free public websockets (rate limits, dropped notifications), so no recorder change fixes them.",
+    "The 1/8-OCPU VM, not the data source, causes misses by falling behind under load.",
+    "Backfill RPC limits, not the live stream, cap completeness on busy days."
+  ],
+  "data": [
+    "live:recorder"
+  ],
+  "uses_holdout": false,
+  "variants": [
+    "V1"
+  ],
+  "budget": {
+    "fix_rounds": 3,
+    "days": 21,
+    "cost": "0 CHF (Oracle Always Free, public RPC)"
+  },
+  "spec": "docs/Q000-C1-spec.md",
+  "analysis_code": {
+    "validation/validate_blocks.py": "ae61751ccfe00af94fb2fc7ccfc332b0a0821f242e2ba828b6a09f6f6bdf27f6",
+    "validation/q000_summary.py": "7e6ddb4df061c3f70afc7b006ba72c9ec82ec07446330afdaab721b2a473407c",
+    "recorder/blocks.py": "7b54e2ef0e7aeb734a3e396ed158aa832e84b08fbe3ff424109d82379180943a",
+    "recorder/events.py": "3fa7fd7022a5a84e0f16e584e341c5f110f087920e331701db21e571480edaaf",
+    "recorder/idl/pump.json": "a6c28543705f154d55215f6b12ecebdd1208bde6b68ea3b0dd30021b522a09c7",
+    "recorder/idl/pump_amm.json": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b"
+  },
+  "decision_rule": {
+    "results_file": "cycles/Q000-C1/results.json",
+    "supported_if": {
+      "key": "consecutive_passing_days",
+      "op": ">=",
+      "value": 7
+    },
+    "disproved_if": {
+      "key": "failed_after_max_fixes",
+      "op": ">=",
+      "value": 1
+    }
+  }
+}
