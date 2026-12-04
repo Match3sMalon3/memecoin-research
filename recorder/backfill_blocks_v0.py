@@ -16,7 +16,7 @@ import glob, gzip, json, os, struct, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "validation"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from validate_blocks import rpc, b58dec, PUMP, TE, CPI, vsol_of     # noqa: E402
-from pump_recorder import decode_trade                               # noqa: E402
+from pump_recorder_v2 import decode_trade                               # noqa: E402
 
 
 def recorded(folder):

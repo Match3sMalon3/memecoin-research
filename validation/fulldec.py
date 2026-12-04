@@ -1,6 +1,6 @@
 import struct, sys
 import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'recorder'))
-from pump_recorder import b58, TRADE_EVENT
+from pump_recorder_v2 import b58, TRADE_EVENT
 def full(b):
     """complete TradeEvent decode per official IDL; returns dict or None"""
     if b[:8]!=TRADE_EVENT or len(b)<262: return None
