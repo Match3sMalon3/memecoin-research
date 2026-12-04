@@ -14,6 +14,7 @@
   "variants": ["V1"],
   "budget": {"cpu_seconds": 60, "sessions": 1},
   "spec": "docs/FOLDER-NAME-spec.md",
+  "analysis_code": {"cycles/FOLDER-NAME/analyse.py": "sha256 of the file, from: sha256sum cycles/FOLDER-NAME/analyse.py"},
   "decision_rule": {
     "results_file": "cycles/FOLDER-NAME/results.json",
     "supported_if": {"key": "primary.ci_low", "op": ">", "value": 0},

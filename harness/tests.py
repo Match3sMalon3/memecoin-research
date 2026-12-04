@@ -54,6 +54,10 @@ def cycle(root, cid="X1", **kw):
              decision_rule=dict(results_file=f"cycles/{cid}/results.json",
                                 supported_if=dict(key="primary.ci_low", op=">", value=0),
                                 disproved_if=dict(key="primary.ci_high", op="<", value=0)))
+    code = d / "analyse.py"
+    if not code.exists():
+        code.write_text("print('analysis')\n")
+    c["analysis_code"] = {f"cycles/{cid}/analyse.py": hashlib.sha256(code.read_bytes()).hexdigest()}
     c.update(kw)
     (d / "cycle.json").write_text(json.dumps(c))
     return d
@@ -146,6 +150,16 @@ def t_holdout_code_changed():
     ok = expect("authorised holdout with frozen code passes", r, 0, "pass")
     (r / "run.py").write_text("v2\n"); commit(r, "edit code")
     return ok and expect("holdout code changed after freeze rejected", r, 2, "changed since it was frozen")
+
+def t_analysis_code_required():
+    r = repo(); cycle(r, analysis_code={}); commit(r, "register")
+    return expect("empirical cycle without hashed analysis code rejected", r, 2, "must hash the code")
+
+def t_analysis_code_changed():
+    r = repo(); d = cycle(r); commit(r, "register")
+    ok = expect("registered analysis code unchanged passes", r, 0, "pass")
+    (d / "analyse.py").write_text("print('tuned')\n"); commit(r, "tweak analysis")
+    return ok and expect("analysis code edited after registration rejected", r, 2, "changed since registration")
 
 def t_data_not_in_manifest():
     r = repo(); cycle(r, data=["mystery.parquet"]); commit(r, "register")

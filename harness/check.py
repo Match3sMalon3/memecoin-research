@@ -164,6 +164,16 @@ def check_cycle(c, rows, manifest, root):
             f = root / p
             if not f.exists() or hashlib.sha256(f.read_bytes()).hexdigest() != h:
                 e.append(f"{cid}: frozen code {p} is missing or changed since it was frozen")
+    if c["evidence_class"] in ("empirical", "engineering"):
+        code = c.get("analysis_code") or {}
+        if not isinstance(code, dict) or not code:
+            e.append(f"{cid}: an {c['evidence_class']} cycle must hash the code that writes its results "
+                     "(analysis_code: path -> sha256) at registration")
+        else:
+            for p, h in code.items():
+                f = root / p
+                if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != h:
+                    e.append(f"{cid}: analysis code {p} is missing or changed since registration")
     rule = c.get("decision_rule")
     if rule:
         for k in ("supported_if", "disproved_if"):
@@ -208,7 +218,9 @@ def check_order(c, root):
     cid, e = c["_dir"].name, []
     rel = lambda p: str(Path(p).relative_to(root)) if Path(p).is_absolute() else p
     reg = rel(str(c["_dir"] / "cycle.json"))
-    outputs = [rel(str(p)) for p in c["_dir"].iterdir() if p.name not in ("cycle.json",) and not p.name.startswith("amendment")]
+    inputs = set((c.get("analysis_code") or {}) if isinstance(c.get("analysis_code"), dict) else {})
+    outputs = [rel(str(p)) for p in c["_dir"].iterdir() if p.name not in ("cycle.json",)
+               and not p.name.startswith("amendment") and rel(str(p)) not in inputs]
     rf = (c.get("decision_rule") or {}).get("results_file")
     if rf and rf not in outputs and (root / rf).exists():
         outputs.append(rf)
