@@ -1,7 +1,7 @@
 # instrumented copy of pump_recorder: logs every notification (incl. failed tx) with timing
 import asyncio, base64, gzip, json, sys, time, websockets
 import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'recorder'))
-from pump_recorder import decode_trade, TRADE_EVENT, PUMP_PROGRAM
+from pump_recorder_v2 import decode_trade, TRADE_EVENT, PUMP_PROGRAM
 DUR=float(sys.argv[1]); out=gzip.open('notif.jsonl.gz','wt'); log=open('rec.log','a',buffering=1)
 async def main():
     t0=time.time(); seq=0
