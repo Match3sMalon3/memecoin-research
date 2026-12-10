@@ -18,6 +18,14 @@
   "decision_rule": {
     "results_file": "cycles/FOLDER-NAME/results.json",
     "supported_if": {"key": "primary.ci_low", "op": ">", "value": 0},
-    "disproved_if": {"key": "primary.ci_high", "op": "<", "value": 0}
+    "disproved_if": {"key": "primary.ci_high", "op": "<", "value": 0},
+    "controls": [
+      {"role": "positive", "key": "controls.planted_recovered", "op": ">=", "value": 0.9,
+       "_note": "share of planted effects the unchanged pipeline recovers (known-answer run before the real one)"},
+      {"role": "negative", "key": "controls.null_hit_rate", "op": "<=", "value": 0.075,
+       "_note": "hit rate on label-shuffled data; chance alone gives the nominal rate (e.g. 5%)"},
+      {"role": "cross_check", "key": "controls.route_gap", "op": "<=", "value": 0.01,
+       "_note": "relative gap between two independent computations of the primary quantity"}
+    ]
   }
 }
