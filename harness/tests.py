@@ -53,7 +53,10 @@ def cycle(root, cid="X1", **kw):
              budget={"cpu_seconds": 60}, spec=f"docs/{cid}-spec.md",
              decision_rule=dict(results_file=f"cycles/{cid}/results.json",
                                 supported_if=dict(key="primary.ci_low", op=">", value=0),
-                                disproved_if=dict(key="primary.ci_high", op="<", value=0)))
+                                disproved_if=dict(key="primary.ci_high", op="<", value=0),
+                                controls=[dict(role="positive", key="controls.planted_recovered", op=">=", value=0.9),
+                                          dict(role="negative", key="controls.null_hit_rate", op="<=", value=0.075),
+                                          dict(role="cross_check", key="controls.route_gap", op="<=", value=0.01)]))
     code = d / "analyse.py"
     if not code.exists():
         code.write_text("print('analysis')\n")
@@ -63,8 +66,9 @@ def cycle(root, cid="X1", **kw):
     return d
 
 
-def results(d, lo, hi):
-    (d / "results.json").write_text(json.dumps({"primary": {"ci_low": lo, "ci_high": hi}}))
+def results(d, lo, hi, planted=1.0, null=0.05, gap=0.0):
+    (d / "results.json").write_text(json.dumps({"primary": {"ci_low": lo, "ci_high": hi},
+        "controls": {"planted_recovered": planted, "null_hit_rate": null, "route_gap": gap}}))
 
 
 def close(root, d, verdict, lid="L90", **kw):
@@ -91,6 +95,27 @@ def t_valid_full_cycle():
     results(d, 0.1, 0.3); commit(r, "results")
     close(r, d, "supported within scope"); commit(r, "close")
     return expect("valid cycle passes", r, 0, "pass")
+
+def t_empirical_needs_controls():
+    r = repo(); d = cycle(r); c = json.loads((d / "cycle.json").read_text())
+    c["decision_rule"].pop("controls"); (d / "cycle.json").write_text(json.dumps(c)); commit(r, "register")
+    return expect("empirical cycle without positive/negative/cross-check controls rejected", r, 2, "needs decision_rule.controls")
+
+def t_failed_control_blocks_verdict():
+    ok = True
+    for name, kw in (("planted effect not recovered", dict(planted=0.4)), ("null not clean", dict(null=0.2)),
+                     ("routes disagree", dict(gap=0.08))):
+        r = repo(); d = cycle(r); commit(r, "register")
+        results(d, 0.1, 0.3, **kw); commit(r, "results")
+        close(r, d, "supported within scope"); commit(r, "close")
+        ok &= expect(f"'supported' rejected when a control fails ({name})", r, 2, "a registered control failed")
+    return ok
+
+def t_failed_control_defective_accepted():
+    r = repo(); d = cycle(r); commit(r, "register")
+    results(d, 0.1, 0.3, planted=0.4); commit(r, "results")
+    close(r, d, "implementation defective", reason="positive control failed"); commit(r, "close")
+    return expect("failed control closed as implementation defective passes", r, 0, "pass")
 
 def t_off_queue():
     r = repo(); cycle(r, queue_item="Q009"); commit(r, "register")

@@ -31,6 +31,7 @@ REQUIRED = ["id", "queue_item", "registered", "brief_dependency", "evidence_clas
             "competing_explanations", "data", "variants", "budget", "spec"]
 MAX_VARIANTS = 3
 MAX_THEORY_RUN = 2
+CONTROL_ROLES = ("positive", "negative", "cross_check")
 OPS = {">": lambda a, b: a > b, ">=": lambda a, b: a >= b,
        "<": lambda a, b: a < b, "<=": lambda a, b: a <= b}
 
@@ -105,6 +106,9 @@ def computed_verdict(cycle, root):
         if isinstance(v, bool) or not isinstance(v, (int, float)):
             raise ValueError(f"{cond['key']} is not a number")
         return OPS[cond["op"]](v, cond["value"])
+    failed = [c.get("role", c["key"]) for c in rule.get("controls") or [] if not holds(c)]
+    if failed:          # a failed control means the pipeline cannot be trusted, whatever the primary says
+        return DECLARED[0], None
     s, d = holds(rule["supported_if"]), holds(rule["disproved_if"])
     if s and d:
         return None, "decision rule is contradictory: both conditions hold"
@@ -175,6 +179,17 @@ def check_cycle(c, rows, manifest, root):
                 if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != h:
                     e.append(f"{cid}: analysis code {p} is missing or changed since registration")
     rule = c.get("decision_rule")
+    if rule and c["evidence_class"] == "empirical":
+        ctl = rule.get("controls") or []
+        roles = {x.get("role") for x in ctl if isinstance(x, dict)}
+        if not set(CONTROL_ROLES) <= roles:
+            e.append(f"{cid}: an empirical cycle needs decision_rule.controls with roles {', '.join(CONTROL_ROLES)}: "
+                     "positive (a planted effect is recovered), negative (shuffled data shows nothing beyond chance), "
+                     "cross_check (two independent computation routes agree)")
+        for x in ctl:
+            if not isinstance(x, dict) or x.get("op") not in OPS or "key" not in x \
+                    or not isinstance(x.get("value"), (int, float)):
+                e.append(f"{cid}: each control needs role, key, op in {sorted(OPS)} and a numeric value")
     if rule:
         for k in ("supported_if", "disproved_if"):
             cond = rule.get(k) or {}
@@ -199,6 +214,9 @@ def check_close(c, root):
             return e + [f"{cid}: results cannot be evaluated against the decision rule ({x!r})"]
         if err:
             e.append(f"{cid}: {err}")
+        elif cv == DECLARED[0]:
+            e.append(f"{cid}: a registered control failed (planted effect not recovered, null not clean, or the two "
+                     f"computation routes disagree), so the result cannot be read: the verdict is '{DECLARED[0]}'")
         elif cv != v:
             e.append(f"{cid}: recorded verdict '{v}' but the registered rule gives '{cv}'")
     lid = cl.get("ledger_id", "")
