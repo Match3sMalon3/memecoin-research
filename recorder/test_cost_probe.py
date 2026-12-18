@@ -1,0 +1,167 @@
+"""Q000 transaction evidence tests. Synthetic identifiers only."""
+import gzip
+import json
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "validation"))
+import q000_cost_probe as probe
+import events
+
+
+def ix(program, data, accounts=()):
+    return dict(programIdIndex=program, data=events.b58(data), accounts=list(accounts))
+
+
+def fixture():
+    keys = ["payer", probe.SYSTEM, "trader", probe.COMPUTE]
+    tip = next(iter(probe.JITO))
+    tx = {"transaction": {"message": {"accountKeys": keys, "instructions": []},
+                          "signatures": ["sig"]}, "slot": 9, "version": 0,
+          "meta": {"err": None, "fee": 5002, "innerInstructions": [],
+                   "loadedAddresses": {"writable": [tip]},
+                   "preBalances": [10000, 1, 2, 3, 4], "postBalances": [4997, 1, 2, 3, 5]}}
+    return tx, keys + [tip], tx["transaction"]["message"]["instructions"]
+
+
+class CostTests(unittest.TestCase):
+    def test_priority_is_ceiling_on_requested_units(self):
+        tx, keys, instructions = fixture()
+        instructions.extend([ix(3, struct.pack("<BI", 2, 200_000)),
+                             ix(3, struct.pack("<BQ", 3, 6))])
+        self.assertEqual(probe.priority(tx, keys), 2)
+        tx["version"] = 1
+        self.assertIsNone(probe.priority(tx, keys))
+
+    def test_unknown_price_split_stays_unknown(self):
+        tx, keys, instructions = fixture()
+        self.assertEqual(probe.priority(tx, keys), 0)
+        instructions.append(ix(3, struct.pack("<BQ", 3, 6)))
+        self.assertIsNone(probe.priority(tx, keys))
+        instructions.append(ix(3, struct.pack("<BI", 2, 1_000_000)))
+        tx["meta"]["fee"] = 1
+        self.assertIsNone(probe.priority(tx, keys))
+
+    def test_conditional_fee_residual_excludes_precompiles_and_unknown_versions(self):
+        tx, keys, _ = fixture()
+        self.assertIsNone(probe.fee_residual(tx, keys))
+        tx["transaction"]["message"]["header"] = {"numRequiredSignatures": 1}
+        self.assertEqual(probe.fee_residual(tx, keys), 2)
+        self.assertIsNone(probe.fee_residual(tx, keys + [next(iter(probe.PRECOMPILES))]))
+        tx["version"] = 1
+        self.assertIsNone(probe.fee_residual(tx, keys))
+
+    def test_tip_is_not_charged_on_failure(self):
+        tx, keys, instructions = fixture()
+        instructions.append(ix(1, struct.pack("<IQ", 2, 1), [0,4]))
+        self.assertEqual(probe.tip_transfers(tx, keys), [("payer", 1)])
+        tx["meta"]["err"] = "failed"
+        tx["meta"]["postBalances"][0] = 4998
+        self.assertEqual(probe.tip_transfers(tx, keys), [])
+        result = probe.evidence(tx, 9, "sig", "fail", set())
+        self.assertEqual(result["failed_payer_delta_equals_negative_fee"], 1)
+
+    def test_payer_sponsorship_and_inner_tip_are_distinct(self):
+        tx, keys, _ = fixture()
+        tx["meta"]["innerInstructions"] = [{"instructions": [ix(1, struct.pack("<IQ", 2, 1), [2,4])]}]
+        result = probe.evidence(tx, 9, "sig", "c", {"trader"})
+        self.assertFalse(result["single_event_user_is_payer"])
+        self.assertFalse(result["single_event_user_signed"])
+        self.assertTrue(result["observed_transfer_from_nonpayer"])
+        self.assertTrue(result["observed_jito_transfer"])
+        self.assertEqual(probe.tip_transfers(tx, keys), [("trader", 1)])
+        tx["meta"]["innerInstructions"] = None
+        self.assertIsNone(probe.tip_transfers(tx, keys))
+
+    def test_history_uses_one_page_reports_censoring_and_checks_the_slot(self):
+        rpc = Mock()
+        def query():
+            return probe.history(rpc, "payer", "sig", 9, (12, "later"))
+        rpc.call.return_value = [dict(signature="sig", slot=9)]
+        self.assertEqual(query(), "found")
+        rpc.call.assert_called_once_with("getSignaturesForAddress", ["payer", dict(
+            commitment="finalized", before="later", limit=1000)])
+        rpc.call.return_value = [dict(signature="sig", slot=8)]
+        self.assertEqual(query(), "slot_mismatch")
+        rpc.call.return_value = [dict(signature="another", slot=9)] * 1000
+        self.assertEqual(query(), "page_exhausted")
+        rpc.call.return_value = []
+        self.assertEqual(query(), "missing")
+        rpc.call.side_effect = probe.Unavailable()
+        self.assertEqual(query(), "unavailable")
+        self.assertEqual(probe.history(rpc, "payer", "sig", 12, (12, "later")), "no_later_anchor")
+
+    def test_payer_and_event_user_lookups_do_not_collapse_distinct_keys(self):
+        rpc = Mock(peer="test", calls=0)
+        tx, _, _ = fixture()
+        def answer(method, params):
+            if method == "getTransaction":
+                if params[0] == "later":
+                    raise probe.Unavailable()
+                return tx
+            if params[0] == "payer":
+                return []
+            return [dict(signature="sig", slot=9)]
+        rpc.call.side_effect = answer
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "dev.gz"
+            with gzip.open(f, "wt") as out:
+                for s, g in [(9,"sig"),(20,"later")]:
+                    print(json.dumps(dict(k="c", user="trader", s=s, g=g)), file=out)
+            counts = probe.probe([f], 2, rpc, True)["strata"]["c"]
+        self.assertEqual(counts["payer_history_missing"], 1)
+        self.assertEqual(counts["user_history_found"], 1)
+        self.assertEqual(counts["unavailable"], 1)
+
+    def test_fail_closed_on_reference_or_balance_disagreement(self):
+        tx, _, _ = fixture()
+        for args in [(10, "sig", "c"), (9, "other", "a"), (9, "sig", "fail")]:
+            with self.assertRaises(ValueError):
+                probe.evidence(tx, *args, {"trader"})
+        tx["meta"]["postBalances"].pop()
+        with self.assertRaises(ValueError):
+            probe.evidence(tx, 9, "sig", "a", {"trader"})
+
+    def test_block_receipt_differences_missing_duplicates_and_failures_stay_visible(self):
+        tx, _, _ = fixture()
+        selected = {"c":{"sig":(9, {"trader"})}, "a":{"other":(9, set())}}
+        peer = Mock(peer="test", calls=1)
+        peer.block.return_value = dict(blockhash="h", transactions=[tx])
+        def compare(direct):
+            return probe.compare_blocks(selected, direct, peer)["strata"]
+        key = {("c","sig"):probe.receipt_digest(tx)}
+        seen = compare(key)
+        peer.block.assert_called_once_with(9)
+        self.assertEqual(seen["c"]["same_receipt"], 1)
+        self.assertEqual(seen["a"]["missing_or_ambiguous_signature"], 1)
+        self.assertEqual(compare({})["c"]["only_block_verified"], 1)
+        tx["meta"]["postBalances"][0] += 1
+        self.assertEqual(compare(key)["c"]["receipt_disagreements"], 1)
+        peer.block.return_value["transactions"].append(tx)
+        self.assertEqual(compare(key)["c"]["missing_or_ambiguous_signature"], 1)
+        peer.block.side_effect = probe.Unavailable("no response")
+        self.assertEqual(compare(key)["c"]["block_unavailable"], 1)
+
+    def test_sampling_is_stable_and_keeps_one_signature_per_kind(self):
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "sample.gz"
+            rows = [dict(k="a", g=f"sig{i}", s=i, user=u) for i in range(40)
+                    for u in ("payer", "trader")]
+            def draw(records):
+                with gzip.open(f,"wt") as g:
+                    for row in records:
+                        print(json.dumps(row), file=g)
+                return probe.sample([f], 5)
+            first = draw(rows)
+            self.assertEqual(first, draw(reversed(rows)))
+            self.assertEqual(len(first["a"]), 5)
+            self.assertTrue(all(u == {"payer", "trader"} for _,u in first["a"].values()))
+
+
+if __name__ == "__main__":
+    unittest.main()

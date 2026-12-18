@@ -1,0 +1,10 @@
+[Unit]
+Description=Q000 previous UTC day at 02:30
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+Persistent=true
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

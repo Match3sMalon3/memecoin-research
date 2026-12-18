@@ -1,0 +1,480 @@
+"""Offline tests for Q000-C1 collection, recovery and admission. No market or remote access."""
+import calendar
+from collections import Counter
+from contextlib import redirect_stdout
+import fcntl
+import gzip
+import io
+import json
+import random
+from pathlib import Path
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "recorder"))
+sys.path.insert(0, str(ROOT / "validation"))
+import canonical
+import events
+import public_rpc
+import pump_recorder as capture
+import q000_store as store
+import recover_minutes as repair
+import q000_daily as daily
+import q000_health as health
+import q000_summary as summary
+import q000_window_audit as inverse
+import validate_blocks as validator
+
+DAY = "20261217"
+T = calendar.timegm((2026, 12, 17, 0, 0, 0))
+
+
+def row(s, kind="fail"):
+    fields = {"c": dict(mint="m", buy=False, sol=3, tok=4, user="u"),
+              "a": dict(pool="p", buy=False, quote=5, base=6, user="u"),
+              "fail": dict(err="failed")}
+    return dict(s=s, g=f"sig{s}{kind}", k=kind, **fields[kind])
+
+
+class FakeRPC:
+    peer = "test"
+
+    def __init__(self, broken=None):
+        self.broken = broken
+        self.fetched = []
+
+    def produced(self, lo, hi):
+        return list(range(lo, hi + 1))
+
+    def block(self, slot):
+        self.fetched.append(slot)
+        if slot == self.broken:
+            raise public_rpc.Unavailable("offline")
+        return slot
+
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.out = io.StringIO()
+        context = redirect_stdout(self.out)
+        context.__enter__()
+        self.addCleanup(context.__exit__, None, None, None)
+        # Fixtures use kilobytes. Run on CI even with <4 GiB free.
+        free = patch.object(store.shutil, "disk_usage", return_value=type("Disk", (), {"free": 2**35}))
+        free.start()
+        self.addCleanup(free.stop)
+
+    def write(self, slots, t=T, kinds=("fail",), truncated=None):
+        w = store.Writer(self.folder)
+        streams = {k: store.Stream() for k in ("a", "c")}
+        for s in slots:
+            for kind, stream in streams.items():
+                w.observe(s, stream, kind, t)
+            for k in kinds:
+                w.write(dict(row(s, k), r=t*1000))
+            if truncated == s:
+                w.write(dict(s=s, g=f"sig{s}", k="trunc", r=t*1000))
+        w.close()
+
+    def test_contract(self):
+        daily.verify_code()
+
+    def test_venue_fields_round_trip_without_changing_registered_identity(self):
+        notifications = store.read(ROOT / "recorder/fixtures/log_samples.json")
+        checked = set()
+        for msg in notifications:
+            value = msg["params"]["result"]["value"]
+            for data in capture.parse_logs(value["logs"])[0]:
+                original = events.decode(data)
+                if not original or original["k"] not in ("a", "c"):
+                    continue
+                name, fields = events.raw(data)
+                extended = capture.event(data)
+                self.assertEqual(canonical.identity(dict(extended, g="test")),
+                                 canonical.identity(dict(original, g="test")))
+                quote = {"TradeEvent":"quote_amount", "BuyEvent":"quote_amount_in",
+                         "SellEvent":"quote_amount_out"}[name]
+                for key in (quote, "virtual_quote_reserves", "cashback", "buyback_fee"):
+                    self.assertEqual(extended[key], fields[key])
+                checked.add(name)
+        self.assertEqual(checked, {"TradeEvent", "BuyEvent", "SellEvent"})
+        self.assertEqual(json.loads(store.dumps({"reserve": -(2**100)})), {"reserve": -(2**100)})
+
+    def test_low_disk_is_a_distinct_stop(self):
+        with self.assertRaises(store.LowSpace):
+            store.check_space(self.folder, 2**36)
+
+    def test_no_recovery_or_checkpoint_below_reserve(self):
+        self.write([1, 2, 3])
+        with patch.object(store.shutil, "disk_usage", return_value=type("Disk", (), {"free": 1})):
+            with self.assertRaises(store.LowSpace):
+                repair.process(self.folder, FakeRPC())
+        self.assertFalse((self.folder / "backfill").exists())
+
+    def test_daily_and_recovery_timer_collision_preserves_cursor(self):
+        self.write([1, 2, 3])
+        with (self.folder / "recovery.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with patch.object(repair, "Client", side_effect=AssertionError):
+                self.assertIsNone(repair.run(self.folder))
+        self.assertFalse((self.folder / "backfill").exists())
+        self.assertIn("in progress", self.out.getvalue())
+        with patch.object(repair, "block_rows", lambda s, _: [row(s)]):
+            result = repair.process(self.folder, FakeRPC())
+        self.assertEqual(result["high"], 3)
+        self.assertEqual(result["minutes"], 1)
+
+    def test_stream_never_credits_open_ends_or_jumps(self):
+        stream = store.Stream()
+        self.assertEqual([stream.observe(s) for s in [1, 1, 2, 3, 6, 7, 8]],
+                         [None, None, None, 2, None, None, 7])
+        self.assertIsNone(store.Stream().observe(9))
+
+    def test_witnesses_are_per_program_and_truncation_overrides(self):
+        indexes = [dict(c=[1, 2, 3], a=[2, 3, 4], trunc=[3])]
+        self.assertEqual(repair.candidates([1, 2, 3, 4], indexes), [1, 3, 4])
+
+    def test_missing_result_does_not_turn_into_a_valid_frame(self):
+        w = store.Writer(self.folder)
+        sh = capture.Shared(w)
+        with self.assertRaises(capture.FeedError):
+            sh.handle(b'{"params":{"error":{}}}', T, "a", "a", store.Stream())
+        self.assertFalse(sh.seen)
+        w.close()
+
+    def test_duplicate_notices_and_replay_after_restart(self):
+        now = time.time()
+        for i in range(2):
+            w = store.Writer(self.folder)
+            sh = capture.Shared(w)
+            streams = {k: store.Stream() for k in ("a", "c")}
+            for s in [1, 2, 3]:
+                message = store.dumps({"params": {"result": {"context": {"slot": s},
+                    "value": {"signature": f"tx{s}", "err": "fail", "logs": []}}}})
+                for k in streams:
+                    sh.handle(message, now, k, k, streams[k])
+            w.close()
+        meta = store.read(next((self.folder / "index").glob("*.json")))
+        self.assertEqual(meta["counts"], {"fail": 3})
+        self.assertEqual(meta["a"], [2])
+        self.assertEqual(meta["c"], [2])
+        self.assertEqual(len(list(validator.rows(next(self.folder.glob("*.gz"))))), 3)
+
+    def test_partial_member_is_preserved_and_next_minute_readable(self):
+        w = store.Writer(self.folder)
+        w.close()
+        f = self.folder / "rec3_20261217_0000.jsonl.gz.part"
+        f.write_bytes(b"incomplete")
+        self.write([100], T+60)
+        self.assertEqual(next((self.folder/"interrupted").iterdir()).read_bytes(), b"incomplete")
+        self.assertEqual(list(validator.rows(next(self.folder.glob("*.gz"))))[0]["s"], 100)
+
+    def test_does_not_move_legacy_recording(self):
+        f = self.folder / "rec3_20261217_0000.jsonl.gz"
+        f.write_bytes(b"legacy")
+        with self.assertRaises(RuntimeError):
+            store.Writer(self.folder)
+        self.assertEqual(f.read_bytes(), b"legacy")
+
+    def test_multiset_difference_preserves_repeated_trades(self):
+        item = row(3, "a")
+        have = Counter([canonical.identity(item)])
+        recovered = list(canonical.missing([item, item], have))
+        self.assertEqual(recovered, [dict(item, src="B", live=False)])
+
+    def test_coverage_alone_does_not_detect_an_extra_copy_or_a_changed_fee(self):
+        trade = dict(row(3, "c"), fee=10)
+        live = Counter([canonical.identity(trade)] * 2)
+        details = Counter([inverse.exact(dict(trade, fee=11))] * 2)
+        stats = inverse.measure([trade], live, Counter(), details, False)
+        self.assertEqual(stats["matched"], {"c":1})
+        self.assertEqual(stats["still_missing"], {})
+        self.assertEqual(stats["extra"], {"c":1})
+        self.assertEqual(stats["payload_disagreements"], {"c":1})
+
+    def test_partial_slot_receives_exactly_one_recovery_credit(self):
+        trade = row(3,"a")
+        failed = row(3)
+        live = Counter([canonical.identity(trade)])
+        recovered = Counter([canonical.identity(failed)])
+        details = Counter([inverse.exact(dict(trade, r=1, n=0)), inverse.exact(
+            dict(failed, src="B", pos=41, live=False))])
+        stats = inverse.measure([trade, failed], live, recovered, details, False)
+        self.assertEqual(stats["missing_live_without_empty_or_truncation"], {"fail":1})
+        self.assertEqual(stats["added_matches"], {"fail":1})
+        self.assertEqual(stats["extra"], {})
+        self.assertEqual(stats["payload_disagreements"], {})
+
+    def test_window_diagnostic_refuses_daily_data_and_fresh_draws(self):
+        rep = dict(label=DAY, window=[T,T+86400], per_block={}, tool=validator.VERSION)
+        with self.assertRaisesRegex(ValueError, "test window"):
+            inverse.audit(self.folder,rep,FakeRPC())
+        with self.assertRaisesRegex(ValueError, "test window"):
+            inverse.audit(self.folder,dict(rep,label=f"window_{T}_{T+86400}"),FakeRPC())
+
+    def test_nontrade_identity_ignores_transport_fields(self):
+        event = dict(k="pool", s=2, g="tx", bmint="mint", pool="pool")
+        self.assertEqual(canonical.identity(dict(event, r=50)),
+                         canonical.identity(dict(event, pos=11, src="B")))
+
+    def test_independent_failed_transaction_lookup_table(self):
+        tx = {"transaction": {"message": {"accountKeys": ["payer"]}, "signatures": ["tx"]},
+              "meta": {"loadedAddresses": {"readonly": [events.PUMP]}, "err": "failed"}}
+        block = {"transactions": [tx], "blockhash": "h"}
+        self.assertEqual(list(canonical.block_rows(7, block)),
+                         [dict(s=7, g="tx", k="fail", pos=0, p="c", err="failed")])
+        tx["meta"] = None
+        with self.assertRaises(public_rpc.Unavailable):
+            list(canonical.block_rows(7, block))
+
+    def test_missing_program_and_crash_recovery(self):
+        self.write([10, 11, 12, 13], truncated=11)
+        client = FakeRPC(broken=11)
+        def from_block(s, _):
+            return [row(s), row(s, "a")]
+        with patch.object(repair, "block_rows", from_block):
+            with self.assertRaises(public_rpc.Unavailable):
+                repair.process(self.folder, client)
+            bf = self.folder / "backfill"
+            self.assertFalse(list(bf.glob("bf3_*.gz")))
+            self.assertFalse((bf / "progress.json").exists())
+            client.broken = None
+            result = repair.process(self.folder, client)
+            self.assertEqual(result["added"], {"a": 3})  # first, truncated and last
+            self.assertEqual(result["checked"], 3)
+            (bf / "progress.json").unlink()  # crash after batch checkpoint
+            previous = len(client.fetched)
+            again = repair.process(self.folder, client)
+            self.assertEqual(len(client.fetched), previous)
+            self.assertEqual(again["added"], {"a": 3})
+            self.assertEqual(len(list(bf.glob("bf3_*.gz"))), 1)
+            files = validator.files_for(str(self.folder), T, T+60)
+            have = validator.recorded(str(self.folder), files, {10, 11, 12, 13})
+            self.assertEqual(sum(have.values()), 7)
+
+    def test_late_arrivals_not_written_twice(self):
+        self.write([1, 2, 3], truncated=2)
+        self.write([2], T+60, ("a",))
+        with patch.object(repair, "block_rows", lambda s, _: [row(s), row(s, "a")]):
+            result = repair.process(self.folder, FakeRPC(), now=T+1300)
+        self.assertEqual(result["added"], {"a": 2})
+
+    def test_gap_between_minutes_and_settle_delay(self):
+        self.write([1, 2, 3])
+        self.write([7, 8, 9], T+180)
+        client = FakeRPC()
+        with patch.object(repair, "block_rows", lambda s, _: [row(s)]):
+            first = repair.process(self.folder, client, now=T+1260)
+            self.assertEqual(first["high"], 3)
+            second = repair.process(self.folder, client, now=T+1800)
+            self.assertEqual(second["high"], 9)
+            self.assertEqual(second["added"], {"fail": 3})
+            self.assertTrue({4, 5, 6} <= set(client.fetched))
+
+    def test_recovery_rejects_changed_minute(self):
+        self.write([1, 2, 3])
+        next(self.folder.glob("*.gz")).write_bytes(b"tampered")
+        with self.assertRaises(OSError):
+            repair.process(self.folder, FakeRPC())
+
+    def test_no_write_rpc(self):
+        with self.assertRaises(ValueError):
+            public_rpc.Client().call("sendTransaction", [])
+
+    def test_partial_day_reproduces_original_false_pass_but_is_not_admitted(self):
+        store.atomic(self.folder / "layout.json", {"layout": "q000-minute-v1", "started": T-60})
+        with gzip.open(self.folder / "rec3_20261217_1200.jsonl.gz", "wb") as f:
+            for i in range(300):
+                for kind in validator.KINDS:
+                    f.write(store.dumps(dict(row(i+1, kind), r=(T+43200)*1000+200*i)) + b"\n")
+        with patch.object(validator.B, "produced", lambda a,b: list(range(a,b+1))), \
+             patch.object(validator.B, "block_rows",
+                          lambda s: ("ok", 0, [row(s,k) for k in validator.KINDS])):
+            result = validator.run(str(self.folder), T, T+86400, DAY, 300, 60, 0.99, 300)
+        self.assertTrue(result["passed"])
+        self.assertEqual(summary.summary(str(self.folder))["consecutive_passing_days"], 1)
+        self.assertFalse(daily.intake(self.folder, DAY, T+90000)["eligible"])
+        with self.assertRaisesRegex(ValueError, "without its intake"):
+            daily.daily(self.folder, DAY, T+90000)
+
+    def test_a_partial_start_is_a_gap_and_idempotent(self):
+        store.atomic(self.folder / "layout.json", {"layout": "q000-minute-v1", "started": T+1})
+        for _ in range(2):
+            daily.daily(self.folder, DAY, T+90000)
+        self.assertFalse((self.folder / "validation" / f"{DAY}.json").exists())
+        status = store.read(self.folder / "q000_status.json")
+        self.assertEqual(status["current_consecutive_days"], 0)
+
+    def test_second_endpoint_must_agree_on_slots_and_edges(self):
+        client = FakeRPC()
+        slots = list(range(1, 410))
+        selected = sorted(random.Random(DAY+"-random").sample(slots, 300))
+        rep = dict(slot_range=[1,409], per_block={str(s): {} for s in selected},
+                   produced_slots=len(slots), label=DAY, window=[T,T+86400])
+        client.call = lambda m,p: T if p[0] == 1 else T+86398
+        report = daily.corroborate_frame(rep, client)
+        self.assertEqual(report["checked_produced_slots"], len(slots))
+        client.call = lambda m,p: T+60
+        with self.assertRaisesRegex(ValueError, "minute"):
+            daily.corroborate_frame(rep, client)
+        rep["per_block"].pop(str(selected[0]))
+        with self.assertRaisesRegex(ValueError, "frame"):
+            daily.corroborate_frame(rep, client)
+
+    def test_recovery_hash_verification(self):
+        bf = self.folder/"backfill"
+        (bf/"batches").mkdir(parents=True)
+        f = bf/"bf3_test.jsonl.gz"
+        f.write_bytes(b"rows")
+        with self.assertRaisesRegex(ValueError, "uncommitted"):
+            daily.recovery_manifest(self.folder)
+        store.atomic(bf/"batches/bf3_test.json", dict(file=f.name, sha256=store.sha(f)))
+        self.assertEqual(len(daily.recovery_manifest(self.folder)), 64)
+        f.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "bad recovered"):
+            daily.recovery_manifest(self.folder)
+
+    def test_full_day_frame_requests_do_not_skip_or_duplicate_boundaries(self):
+        client = FakeRPC()
+        slots = list(range(109, 105700))
+        rng = random.Random(DAY + "-random")
+        rep = dict(slot_range=[slots[0], slots[-1]], label=DAY, window=[T, T+86400],
+                   per_block={str(s): {} for s in rng.sample(slots, 300)}, produced_slots=len(slots))
+        client.call = lambda m,p: T if p[0] == slots[0] else T + 86399
+        with patch.object(client, "produced", wraps=client.produced) as produced:
+            evidence = daily.corroborate_frame(rep, client)
+        self.assertEqual(evidence["checked_produced_slots"], len(slots))
+        self.assertEqual(produced.call_count, 5)
+        self.assertTrue(all(hi-lo < 25000 for (lo,hi), _ in produced.call_args_list))
+
+    def test_clock_boundary_and_safety_reserve(self):
+        self.write([1],T)
+        store.atomic(self.folder/"layout.json",dict(started=T-1,layout="q000-minute-v1"))
+        before = health.snapshot(self.folder, T+65)
+        self.assertIsNone(before["storage"]["estimated_days_left"])
+        self.assertEqual(before["gate"]["consecutive_days"], 0)
+        self.assertTrue(any("heartbeat" in e for e in before["issues"]))
+        late = health.snapshot(self.folder, T+86400+9*3600)
+        self.assertIn("daily audit overdue", late["issues"])
+        self.assertIn("recovery is more than 90 minutes behind", late["issues"])
+
+    def test_admission_distinguishes_midday_gap_from_cropped_edges(self):
+        self.write([1],T,validator.KINDS)
+        store.atomic(self.folder/"layout.json",dict(started=T-1,layout="q000-minute-v1"))
+        self.assertFalse(daily.intake(self.folder,DAY,T+90000)["eligible"])
+        self.write([100],T+86340,validator.KINDS)
+        info = daily.intake(self.folder,DAY,T+90000)
+        self.assertTrue(info["eligible"])  # in the sample frame; passes nothing yet
+        self.assertEqual(info["missing_minutes"], 1438)
+        with self.assertRaisesRegex(ValueError, "settled"):
+            daily.intake(self.folder,DAY,T+86400)
+
+    def test_stale_seven_day_output_cannot_escape_as_a_current_pass(self):
+        f = self.folder/"validation"/f"{DAY}.json"
+        report = dict(recorder_versions=["v3"],passed=True,random=dict(blocks_ok=300,
+                      **{k:dict(ci_low=1.0) for k in validator.KINDS}))
+        for offset in range(7):
+            day = time.strftime("%Y%m%d",time.gmtime(T-86400*offset))
+            f = self.folder/"validation"/f"{day}.json"
+            store.atomic(f,report)
+            store.atomic(self.folder/"audit"/f"{day}.json",dict(day=day,verified=True,
+                         eligible=True,report_sha256=store.sha(f)))
+        daily.summary(self.folder,"20261218")
+        status = store.read(self.folder/"q000_status.json")
+        self.assertEqual(status["current_consecutive_days"],0)
+        report["passed"]=False
+        store.atomic(f,report)
+        with self.assertRaisesRegex(ValueError,"inconsistent"):
+            daily.summary(self.folder,"20261218")
+        self.assertEqual(store.sha(self.folder/"q000_results.json"),status["summary_sha256"])
+
+    def test_frozen_input_view_is_stable_during_recovery(self):
+        self.write([1],T,validator.KINDS)
+        self.write([100],T+86340,validator.KINDS)
+        store.atomic(self.folder/"layout.json",dict(started=T-1,layout="q000-minute-v1"))
+        snap = daily.freeze_inputs(self.folder,DAY,T+90000)
+        self.assertEqual(len(list(snap.glob("rec3*gz"))), 2)
+        digest = store.sha(snap/"recorder_log.txt")
+        (self.folder/"recorder_log.txt").write_text("new log entry")
+        self.write([23],T+600,validator.KINDS)
+        again = daily.freeze_inputs(self.folder,DAY,T+90001)
+        self.assertEqual(again, snap)
+        self.assertEqual(len(list(again.glob("rec3*gz"))), 2)
+        self.assertEqual(store.sha(again/"recorder_log.txt"), digest)
+        next(again.glob("rec3*gz")).write_bytes(b"mutated")
+        with self.assertRaisesRegex(ValueError, "member changed"):
+            daily.freeze_inputs(self.folder,DAY,T+90002)
+
+    def test_missing_original_intake_cannot_be_replaced(self):
+        store.atomic(self.folder/"audit"/f"{DAY}.json", dict(day=DAY,eligible=True))
+        with self.assertRaisesRegex(ValueError,"original intake"):
+            daily.daily(self.folder,DAY,T+90000)
+
+    def test_retry_only_an_unavailable_peer(self):
+        with patch.object(daily.time, "sleep") as wait, patch.object(
+                daily, "corroborate_frame", side_effect=[public_rpc.Unavailable("offline"), "ok"]):
+            self.assertEqual(daily.corroborate({}), "ok")
+            wait.assert_called_once_with(90)
+        with patch.object(daily.time, "sleep") as wait, patch.object(
+                daily, "corroborate_frame", side_effect=ValueError("disagree")):
+            with self.assertRaisesRegex(ValueError, "disagree"):
+                daily.corroborate({})
+            wait.assert_not_called()
+
+    def test_complete_frozen_day_is_published_once_after_verification(self):
+        self.write([1],T,validator.KINDS)
+        self.write([1000],T+86340,validator.KINDS)
+        store.atomic(self.folder/"layout.json",dict(started=T-1,layout="q000-minute-v1"))
+        slots = sorted(random.Random(DAY+"-random").sample(range(1,1001),300))
+        per = {str(s):{k:[1,1] for k in validator.KINDS} for s in slots}
+        rep = dict(label=DAY, tool=validator.VERSION, slot_range=[1,1000], produced_slots=1000,
+                   window=list(daily.bounds(DAY)), threshold=0.99, min_blocks=300,
+                   drops=0, reconnect=validator.summarise({},DAY+"-boot2"),
+                   recorder_versions=["v3.1"], per_block=per, passed=True,
+                   random=validator.summarise(per, f"{DAY}-boot"))
+        snap = daily.freeze_inputs(self.folder,DAY,T+90000)
+        # Simulate a crash just after the validator wrote its file.
+        store.atomic(snap/"validation"/f"{DAY}.json",rep)
+        client = FakeRPC()
+        client.call = lambda m,p: T if p[0]==1 else T+86399
+        with patch.object(daily,"Client",return_value=client):
+            daily.daily(self.folder,DAY,T+90000)
+            daily.daily(self.folder,DAY,T+90020)
+        self.assertFalse(snap.exists())
+        self.assertTrue((self.folder/"rec3_20261217_0000.jsonl.gz").exists())
+        self.assertEqual(store.read(self.folder/"q000_status.json")["current_consecutive_days"],1)
+        with (self.folder/"recorder_log.txt").open("a") as log:
+            log.write("subsequent day\n")
+        daily.verify_archive(self.folder, DAY)
+        (self.folder/"rec3_20261217_0000.jsonl.gz").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "member changed"):
+            daily.verify_archive(self.folder, DAY)
+
+    def test_daily_fails_closed_on_tampering(self):
+        per = {s:{k:[1,1] for k in validator.KINDS} for s in range(300)}
+        rep = dict(label=DAY, tool=validator.VERSION, slot_range=[0,299], produced_slots=300,
+                   window=list(daily.bounds(DAY)), threshold=0.99, min_blocks=300,
+                   drops=0, reconnect=validator.summarise({},DAY+"-boot2"),
+                   recorder_versions=["v3.1"], per_block=per, passed=True,
+                   random=validator.summarise(per, f"{DAY}-boot"))
+        daily.verify_report(rep, DAY)
+        with self.assertRaises(ValueError):
+            daily.verify_report(dict(rep, passed=False), DAY)
+        with self.assertRaises(ValueError):
+            daily.verify_report(dict(rep, threshold=0.98), DAY)
+        with self.assertRaisesRegex(ValueError,"reconnect"):
+            daily.verify_report(dict(rep, reconnect=dict(rep["reconnect"], blocks_ok=61)), DAY)
+        per[20]["c"]=[2,1]
+        with self.assertRaises(ValueError):
+            daily.verify_report(rep, DAY)
+
+
+if __name__ == "__main__":
+    unittest.main()
