@@ -395,6 +395,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["blocks"]["reference_unavailable"], 1)
         self.assertEqual(result["blocks"]["second_read_unavailable"], 2)
         self.assertEqual(result["blocks"]["reference_disagreement"], 1)
+        self.assertEqual(result["differences"], {"fail":{"fewer_same_slot_matches":1}})
         self.assertEqual(result["counts"]["matched"], {"fail":1})
         self.assertEqual(result["counts"]["absent_live_signature"], {"fail":1})
         self.assertEqual(result["availability"], {"fail":{"no_block_time":1, "missing":1}})
@@ -402,6 +403,42 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["failure_delivery"],
                          {k:dict(failures=1, logs_unspecified=1) for k in ("live","missing")})
         self.assertNotIn("sig1fail", json.dumps(result))
+
+    def test_original_pool_can_credit_another_slot_but_the_post_score_check_cannot(self):
+        self.write([2], T)
+        paths = list(self.folder.glob("*.gz"))
+        # A signature was first seen in a reconnect slot but finalized
+        # in the random slot. Reproduce the unmodified reader's pooling.
+        pooled = validator.recorded(str(self.folder), paths, {2, 3})
+        finalized = dict(row(2), s=3)
+        with patch.object(validator.B, "block_rows", return_value=("ok", T, [finalized])):
+            original = validator.compare([3], pooled)
+        self.assertEqual(original[3]["fail"], (1, 1))
+        report = dict(per_block={"3": original[3]})
+        client = FakeRPC()
+        client.calls, client.wire_bytes = 0, 0
+        tx = dict(transaction=dict(signatures=[finalized["g"]],
+                                   message=dict(accountKeys=[events.PUMP])), meta=dict(err="failed"))
+        client.block = lambda s: dict(blockhash="x", transactions=[tx])
+        checked = inverse.compare(report, client, {}, paths, [])
+        self.assertEqual(checked["blocks"]["reference_disagreement"], 1)
+        self.assertEqual(checked["differences"], {"fail":{"fewer_same_slot_matches":1}})
+        self.assertEqual(checked["availability"]["fail"], {"missing":1})
+        self.assertEqual(report["per_block"]["3"]["fail"], (1, 1))
+
+    def test_changed_totals_are_separate_from_changed_credit_in_same_block(self):
+        self.write([2], T)
+        client = FakeRPC()
+        client.calls, client.wire_bytes = 0, 0
+        tx = dict(transaction=dict(signatures=["sig2fail"],
+                                   message=dict(accountKeys=[events.PUMP])), meta=dict(err="failed"))
+        client.block = lambda s: dict(blockhash="x", transactions=[tx])
+        report = dict(per_block={"2":{"fail":[0, 1], "a":[1, 1], "c":[1, 3]}})
+        checked = inverse.compare(report, client, {}, list(self.folder.glob("*.gz")), [])
+        self.assertEqual(checked["blocks"]["reference_disagreement"], 1)
+        self.assertEqual(checked["differences"], {"fail":{"more_same_slot_matches":1},
+                                                  "a":{"changed_total_blocks":1},
+                                                  "c":{"changed_total_blocks":1}})
 
     def test_post_score_audit_refuses_unverified_or_same_provider_reports(self):
         with self.assertRaises(FileNotFoundError):

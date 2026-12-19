@@ -316,6 +316,25 @@ it never finalized elsewhere. Fee and outcome attribution need separate
 transaction evidence. The check shares the registered event schemas
 and cannot detect every decoder error.
 
+One reason to check within each slot is that the frozen
+[reader](../validation/validate_blocks.py) pools identities from the
+random and reconnect slots before matching each block. Those
+[identities](../recorder/blocks.py) omit the slot. If a notification
+was seen only in a selected reconnect slot but the transaction finalized
+in a different selected random slot, the registered reader can still
+credit the transaction. A synthetic regression test reproduces this
+case. The independent diagnostic requires agreement within the same
+slot. Neither check changes the original report.
+
+In `differences`, inspect `changed_total_blocks` first. It counts
+blocks where the reference event total for that kind changed. When
+the totals agree, `fewer_same_slot_matches` and
+`more_same_slot_matches` count **events** by the direction of the
+difference from registered matches. A discrepancy can also come from
+different block data or decoding. Never attribute one to a slot change
+without checking the original signatures and positions. A block with
+several discrepancies contributes once to `blocks.reference_disagreement`.
+
 The `availability` counts partition the checked reference rows of each
 gated kind. Compare the local receipt in milliseconds with the
 [estimated block time](https://solana.com/developers/docs/rpc/http/getblocktime)

@@ -395,6 +395,40 @@ and operating conditions. Preserve actual receipt times and the
 recovery flag in any replay. Block times are estimates to whole seconds.
 They cannot determine execution times.
 
+### Checking for credit from a different slot
+
+A post-score reconstruction used the archived log prefix, 112,992
+clock observations sampled at the original frequency and the preserved
+population of 397,290 produced slots. The 4,523 reconnections yielded
+93,447 distinct eligible slots for the separate diagnostic. Reapplying
+the original seeds reproduced the 300 random slots and selected 60
+reconnect slots with no overlap. The resulting reconnect summary
+agreed exactly with the original.
+
+The full-block provider in this check was Solana mainnet, also used
+in the original delayed run. All 360 blocks were readable on the
+first attempt. Matching strictly in each slot, with multiplicity,
+gave the same counts for each kind in both samples. No match depended
+on credit from another selected slot on this day. This comparison
+tests the counting method. The transport comparison above used
+separate providers.
+
+The 52 excess live rows represented 51 signatures. For each, pick one
+unused live match from the same slot and event kind, ordering eligible
+matches by the SHA-256 of the excess signature followed by the candidate
+signature. Query the status history at both providers and read direct
+finalized mainnet receipts. Check any newly identified slot against
+its full block.
+
+All 51 comparisons had direct receipts in the recorded slot with the
+expected status. One excess curve signature succeeded in an earlier
+slot. Its finalized events did not reproduce all the observed event
+identities. Four excess failure signatures also appeared in other
+live slots. No direct receipt was available for them or the other
+46 unresolved signatures. An unavailable receipt cannot establish
+that a transaction never landed. The comparison group was selected
+from known matches and does not estimate the rate of such problems.
+
 ### Discovering the missing charges
 
 Starting with later live trade signatures, 14 pages of program history
@@ -407,3 +441,56 @@ fee debit for all 20. The [read-only check](Q000-operations.md#check-discovery-o
 uses the same mainnet endpoint for histories, blocks and direct receipts.
 It tests whether these charges can be located once a gap is known.
 The test does not establish discovery of every failure on an unseen day.
+
+## Separate observations on 19 December
+
+These bounded diagnostics used a different machine, both public
+providers and both program subscriptions at confirmed commitment.
+The production recorder continued unchanged. Neither observation
+enters the daily check.
+
+### Failure discovery without selecting known gaps
+
+The preselected observation ran from 13:00 to 13:02 UTC. Admit
+notifications from 13:00:30 inclusive to 13:01:30 exclusive. Use the
+intersection of the two programs' slot spans, bounded at each end
+by the first observed slot at or after the corresponding time.
+The four sockets stayed connected. All 280 slots produced a block.
+Use later observed signatures as cursors and page backwards until
+the histories cross the lower edge. Compare by slot, first signature
+and outer error category.
+
+The 29 mainnet history pages matched all 5,241 failures in the
+PublicNode finalized blocks, with no extra failures. Each payer
+debit equaled a positive fee. All 5,241 were instruction errors.
+There were **zero account-loading failures of the type missed on
+18 December**. Its discovery in a fresh interval remains untested.
+
+The combined live view matched 5,232, missed nine and had 31 other
+failed signatures absent from the corresponding finalized set.
+There were three contradictory notifications for previously seen
+slot and signature pairs. Preserve the first observation and mark
+the live comparison **partial**. A clock cutoff can also exclude
+notifications for an included block.
+
+### First notification and final slot
+
+A second observation ran from 13:30 to 13:34 UTC. Select every
+signature seen in the inner three minutes. Use the first and last
+30 seconds to check for repeats. The four sockets stayed connected.
+There were 78,284 eligible signatures. Eight appeared in multiple
+slots. Seven kept the same status and one switched between success
+and failure. The latter also had a same-slot disagreement.
+
+For each flag, try to select an unused stable signature with the same
+first slot, program and initial success or failure. Compare direct
+finalized mainnet receipts to PublicNode blocks. All seven stable-status
+flags finalized successfully in another observed slot. All seven
+comparisons finalized in their first slot. The status switch had no
+eligible comparison, no available direct receipt and no signature in
+its first finalized block. Its final status is unresolved.
+
+These observations show why a replay should preserve local arrival
+time and check the final position separately. The first receipt on
+this observer can differ from the VM's. The observations cannot show
+whether a particular trade could have been executed.

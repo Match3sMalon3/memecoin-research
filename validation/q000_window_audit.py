@@ -336,6 +336,7 @@ def compare(report, client, frame, included, batches):
     order = defaultdict(Counter)
     failures = Counter()
     delivery = defaultdict(Counter)
+    differences = defaultdict(Counter)
     blocks = Counter()
     anomalies = Counter()
     for s in sorted(wanted):
@@ -367,13 +368,23 @@ def compare(report, client, frame, included, batches):
             if by_kind:
                 blocks[key] += 1
         blocks["checked"] += 1
+        disagrees = False
         for k in V.KINDS:
-            result = [metrics["matched"][k], metrics["canonical"][k]]
-            if result != list(reference.get(k, (0,0))):
-                blocks["reference_disagreement"] += 1
-                break
+            original, total = reference.get(k, (0, 0))
+            matched = metrics["matched"][k]
+            if metrics["canonical"][k] != total:
+                differences[k]["changed_total_blocks"] += 1
+            elif matched < original:
+                differences[k]["fewer_same_slot_matches"] += original - matched
+            elif matched > original:
+                differences[k]["more_same_slot_matches"] += matched - original
+            else:
+                continue
+            disagrees = True
+        if disagrees:
+            blocks["reference_disagreement"] += 1
     return dict(frame=frame, peer=client.peer, blocks=dict(blocks), counts=dict(totals),
-                failure_delivery=dict(delivery),
+                failure_delivery=dict(delivery), differences=dict(differences),
                 availability=dict(timing), receipt_order=dict(order), failed=dict(failures), unknown=dict(anomalies),
                 rpc_requests=client.calls, wire_bytes=client.wire_bytes)
 
