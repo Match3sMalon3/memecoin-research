@@ -551,6 +551,59 @@ class Tests(unittest.TestCase):
         self.assertIn("daily audit overdue", late["issues"])
         self.assertIn("recovery is more than 90 minutes behind", late["issues"])
 
+    def archive_fixture(self):
+        self.write([1, 2, 3], T, validator.KINDS)
+        self.write([101], T+86340, validator.KINDS)
+        store.atomic(self.folder/"layout.json", dict(started=T-1, layout="q000-minute-v1"))
+        members = {}
+        info = daily.intake(self.folder, DAY, T+90000, members)
+        inventory = self.folder/"audit"/"inputs"/f"{DAY}.json"
+        report = self.folder/"validation"/f"{DAY}.json"
+        store.atomic(inventory, members)
+        store.atomic(report, dict(day=DAY))
+        info.update(verified=True, report_sha256=store.sha(report), inventory_sha256=store.sha(inventory))
+        store.atomic(self.folder/"audit"/f"{DAY}.json", info)
+        name = f"rec3_{DAY}_0000.jsonl.gz"
+        move = dict(day=DAY, version=1, report_sha256=store.sha(report),
+                    inventory_sha256=store.sha(inventory), members={name:members[name]})
+        return self.folder/name, self.folder/"audit"/"moves"/f"{DAY}-01.json", move
+
+    def test_move_cannot_reduce_estimated_daily_rate_or_hide_lost_data(self):
+        f, receipt, move = self.archive_fixture()
+        now = T + 90000
+        def storage():
+            return health.snapshot(self.folder, now)["storage"]
+        original = storage()
+        size = f.stat().st_size
+        store.atomic(receipt, move)
+        self.assertEqual(storage(), original)  # a local file must not count twice
+        f.rename(self.folder/"external")
+        after = storage()
+        self.assertEqual(after["bytes_per_day"], original["bytes_per_day"])
+        self.assertEqual(after["live_bytes"] + after["moved_bytes"], original["live_bytes"])
+        self.assertEqual((after["moved_minutes"],after["moved_bytes"],after["missing_minutes"]),(1,size,0))
+        receipt.unlink()
+        self.assertEqual(storage()["missing_minutes"], 1)
+        self.assertEqual(storage()["bytes_per_day"], original["bytes_per_day"])
+        self.assertTrue(any("missing without" in m for m in health.snapshot(self.folder, now)["issues"]))
+
+    def test_receipts_must_match_an_issued_day_and_cannot_replace_recordings(self):
+        f, receipt, move = self.archive_fixture()
+        info = store.read(self.folder/"audit"/f"{DAY}.json")
+        inventory = self.folder/"audit"/"inputs"/f"{DAY}.json"
+        f.rename(self.folder/"external")
+        for updates in ({"inventory_sha256":"wrong"}, {"report_sha256":"wrong"}, {"members":{}},
+                        {"members":{f.name:"wrong"}}, {"members":{"../other":"bad"}}, {"day":"20261218"}):
+            store.atomic(receipt, dict(move, **updates))
+            snap = health.snapshot(self.folder, T+90000)
+            self.assertEqual(snap["storage"]["missing_minutes"], 1)
+            self.assertTrue(any("unverified archive" in m for m in snap["issues"]))
+        store.atomic(receipt, move)
+        with self.assertRaisesRegex(ValueError, "complete archive"):
+            daily.check_view(self.folder, info, inventory)
+        store.atomic(self.folder/"audit"/f"{DAY}.json", dict(info, verified=False))
+        self.assertEqual(health.snapshot(self.folder, T+90000)["storage"]["moved_minutes"], 0)
+
     def test_admission_distinguishes_midday_gap_from_cropped_edges(self):
         self.write([1],T,validator.KINDS)
         store.atomic(self.folder/"layout.json",dict(started=T-1,layout="q000-minute-v1"))
@@ -667,6 +720,12 @@ class Tests(unittest.TestCase):
         with (self.folder/"recorder_log.txt").open("a") as log:
             log.write("subsequent day\n")
         daily.verify_archive(self.folder, DAY)
+        idx = self.folder/"index"/f"{DAY}_0000.json"
+        saved = idx.read_bytes()
+        store.atomic(idx, dict(store.read(idx), hi=4))
+        with self.assertRaisesRegex(ValueError, "indexes changed"):
+            daily.verify_archive(self.folder, DAY)
+        idx.write_bytes(saved)
         (self.folder/"rec3_20261217_0000.jsonl.gz").write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "member changed"):
             daily.verify_archive(self.folder, DAY)

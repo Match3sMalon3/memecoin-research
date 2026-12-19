@@ -22,6 +22,37 @@ def minute(s):
     return calendar.timegm(time.strptime(s, "%Y%m%d_%H%M"))
 
 
+def moved_members(root, indexed, issues):
+    """Account for an explicit local archive. A receipt never substitutes for a file in validation."""
+    moved = set()
+    for path in sorted((root / "audit" / "moves").glob("*.json")):
+        try:
+            day = path.name[:8]
+            if not day.isdigit() or len(day) != 8:
+                raise ValueError("invalid day")
+            receipt = read(path)
+            info = read(root / "audit" / f"{day}.json")
+            inventory = root / "audit" / "inputs" / f"{day}.json"
+            report = root / "validation" / f"{day}.json"
+            if (receipt["version"] != 1 or receipt["day"] != day or info["day"] != day or
+                    not info["eligible"] or not info["verified"] or
+                    receipt["inventory_sha256"] != info["inventory_sha256"] or
+                    receipt["report_sha256"] != info["report_sha256"] or
+                    sha(inventory) != info["inventory_sha256"] or sha(report) != info["report_sha256"]):
+                raise ValueError("unverified day")
+            members = read(inventory)
+            files = receipt["members"]
+            if not isinstance(files, dict) or not files or any(
+                    not name.startswith(f"rec3_{day}_") or name in moved or
+                    members[name] != digest or indexed[name]["sha256"] != digest
+                    for name, digest in files.items()):
+                raise ValueError("invalid move list")
+            moved.update(files)
+        except (KeyError, TypeError, OSError, ValueError):
+            issues.append(f"unverified archive receipt: {path.name}")
+    return moved
+
+
 def snapshot(root, now):
     """Pass streaks are as-of verified reports only. Never roll a stale pass forward."""
     root = Path(root)
@@ -40,11 +71,26 @@ def snapshot(root, now):
     paths = sorted((root / "index").glob("????????_????.json"))
     # Average over elapsed time, including gaps. Count all completed recovery
     # files in the rate so a backlog cannot look like extra storage headroom.
+    indexed = {}
     for f in paths:
         info = read(f)
+        indexed[f"rec3_{f.stem}.jsonl.gz"] = {"bytes": info["bytes"], "sha256": info["sha256"]}
         counts.update(info["counts"])
         anomalies.update(info["anomalies"])
-    live = sum(f.stat().st_size for f in root.glob("rec3_*.jsonl.gz*") if f.is_file())
+    local = {}
+    for path in root.glob("rec3_*.jsonl.gz*"):
+        try:
+            local[path.name] = path.stat().st_size
+        except FileNotFoundError:
+            pass  # an active .part may be sealed during inspection
+    live = sum(local.values())
+    absent = indexed.keys() - local.keys()
+    moved = absent & moved_members(root, indexed, issues)
+    if absent - moved:
+        issues.append(f"{len(absent - moved)} indexed minutes missing without an archive receipt")
+    # Use bytes recorded over the entire period. A move changes free space,
+    # not the historical rate. Never count a local copy twice.
+    historical = live + sum(indexed[name]["bytes"] for name in absent)
     bf = root / "backfill"
     recovered = sum(f.stat().st_size for f in bf.glob("bf3_*.jsonl.gz*") if f.is_file())
     progress = read(bf / "progress.json") if (bf / "progress.json").exists() else {}
@@ -57,7 +103,7 @@ def snapshot(root, now):
         issues.append("no recently sealed minute")
     free = shutil.disk_usage(root).free
     elapsed = now - started
-    rate = (live + recovered) * 86400 / elapsed if elapsed >= 600 and live > 0 else None
+    rate = (historical + recovered) * 86400 / elapsed if elapsed >= 600 and historical > 0 else None
     remaining = max(0, free - RESERVE) / rate if rate else None
     if free <= RESERVE:
         issues.append("storage reserve reached")
@@ -79,6 +125,8 @@ def snapshot(root, now):
                 recovery=dict(through=through, age_minutes=lag, produced=progress.get("produced"),
                               fetched=progress.get("checked"), added=progress.get("added", {})),
                 storage=dict(free_bytes=free, reserve_bytes=RESERVE, live_bytes=live,
+                             moved_minutes=len(moved), missing_minutes=len(absent - moved),
+                             moved_bytes=sum(indexed[name]["bytes"] for name in moved),
                              recovered_bytes=recovered, bytes_per_day=round(rate) if rate else None,
                              estimated_days_left=round(remaining, 2) if remaining is not None else None),
                 gate=dict(audited_through=verdict.get("as_of"), latest_report=verdict.get("last_report"),

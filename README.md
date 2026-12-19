@@ -2,7 +2,7 @@
 
 Research programme testing whether a repeatable, observable decision advantage exists in pump.fun's bonding-curve phase after fees, price impact, failed transactions and achievable delay. Governed by `docs/BRIEF.md` (v1.1); every result and defect is in `docs/LEDGER.md`.
 
-This repository holds code, protocols and small results. Historical data lives in the private Hugging Face dataset `Subtl3/memecoin-research-data`, pinned by `data_manifest/MANIFEST.json` (sha256 per file). New Q000 recordings and daily reports stay on the recorder host. See [Q000 operations](docs/Q000-operations.md) for installation, health checks and recovery.
+This repository holds code, protocols and small results. Historical data lives in the private Hugging Face dataset `Subtl3/memecoin-research-data`, pinned by `data_manifest/MANIFEST.json` (sha256 per file). Q000 keeps recordings on the host or in an owner-approved private archive after verification. See [Q000 operations](docs/Q000-operations.md) for installation, health checks and recovery.
 
 ## Layout
 | Path | What |

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "recorder"))
 import canonical
 from public_rpc import Client, DEFAULT, Unavailable
-from q000_daily import MAINNET, corroborate_frame, verify_archive, verify_code
+from q000_daily import MAINNET, checked_indexes, corroborate_frame, verify_archive, verify_code
 from q000_store import gzip, loads, read, sha
 import validate_blocks as V
 
@@ -118,23 +118,19 @@ def archived_files(folder, info, members, slots):
     Adjacent minutes have no archived index digest, so always read them.
     """
     live, batches = [], []
-    digest = hashlib.sha256()
+    indexes = checked_indexes(folder, info, members)
     wanted = sorted(slots)
     for name in sorted(members):
         path = folder / name
         if name.startswith("backfill/"):
             batches.append(path)
-        elif name.startswith("rec3_" + info["day"] + "_"):
-            raw = (folder / "index" / (name[5:18] + ".json")).read_bytes()
-            digest.update(raw)
-            idx = loads(raw)
-            i = bisect_left(wanted, idx["lo"])
-            if i < len(wanted) and wanted[i] <= idx["hi"]:
+        elif name in indexes:
+            lo, hi = indexes[name]
+            i = bisect_left(wanted, lo)
+            if i < len(wanted) and wanted[i] <= hi:
                 live.append(path)
         else:
             live.append(path)
-    if digest.hexdigest() != info["indexes_sha256"]:
-        raise ValueError("daily minute indexes changed")
     return live, batches
 
 

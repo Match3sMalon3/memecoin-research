@@ -3,7 +3,8 @@
 Q000 asks whether free infrastructure can capture the events needed for
 a later study. A successful pilot or a running process does not establish
 daily completeness, accurate wallet costs, or trading profitability.
-See the [registration](Q000-C1-spec.md), [operational amendment](../cycles/Q000-C1/amendment-1.md)
+See the [registration](Q000-C1-spec.md), [operational amendment](../cycles/Q000-C1/amendment-1.md),
+[storage amendment](../cycles/Q000-C1/amendment-2.md)
 and [deployment evidence](Q000-live-check.md).
 
 ## Review and install
@@ -64,7 +65,12 @@ Health reads indexes and summaries. A nonzero exit flags an operational
 problem. Check the most recent sealed minute, the age of both feeds, recovery
 progress, unknown event counts, the last audited date, and **days of space
 remaining**. Storage projections use elapsed wall time and compressed live
-and recovered files. They exclude most indexes, interrupted writes, logs
+and recovered files, including the indexed sizes of moved minutes.
+`live_bytes` counts local recording files. `moved_bytes` and
+`moved_minutes` count absent files listed in a receipt tied to the
+verified inventory. `missing_minutes` counts indexed files missing
+without a valid receipt. This check cannot inspect storage off the host.
+Projections exclude most indexes, interrupted writes, logs
 and future load. An outage or a recovery backlog can make the estimate
 optimistic. Monitor actual free bytes too.
 
@@ -161,6 +167,36 @@ To resume an interrupted check on its original file view, use the same
 command without `--verify-only`. Never delete a report or snapshot to
 change an outcome. If a timer was missed, record the gap. Do not
 retroactively choose a better sample.
+
+### Verify a private archive
+
+For an owner-approved move, preserve a self-contained copy of every
+member named in `audit/inputs/YYYYMMDD.json`, using its relative path.
+Include adjacent-day minutes and the recovery files listed there.
+Also copy the inventory itself, `audit/YYYYMMDD.json`, the original
+validation report, the matching day's minute indexes, the recorded
+prefix of `recorder_log.txt`, and any referenced `audit/frames/` file.
+Keep permissions private. Match the audit digest against the original
+at the source. Run the verification command above with `data` set to
+this archive's root. Check gzip integrity and the source and destination
+hashes before releasing any source file. Keep the agreed free space at
+both ends. The destination may become the only copy.
+
+Keep at least the final two hours of the day on the host until the
+next day's audit has finished and its overlapping inputs are secured.
+Leave all recovery files in place. The daily reader inspects earlier
+batches too. Never move pending inputs. The operator retains a receipt
+under `audit/moves/YYYYMMDD-ID.json` at both ends. It contains
+`version` (1), `day`, the original `inventory_sha256` and
+`report_sha256`, and a `members` map of the moved minute basenames to
+their exact inventory hashes. Each minute belongs to one receipt.
+No raw data, paths to private storage or credentials belong in Git.
+
+After a move, run `--verify-only` and any block-content checks against
+the complete archive. They still require every original file and the
+original index digest. A host-side receipt explains the location change
+to health reporting only. It cannot satisfy a verification or a new
+day's intake.
 
 ### When the block retention window is too short
 

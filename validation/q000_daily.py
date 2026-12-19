@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "recorder"))
 sys.path.insert(0, str(ROOT / "validation"))
 import validate_blocks as V
-from q000_store import atomic, check_space, read, sha, utc
+from q000_store import atomic, check_space, loads, read, sha, utc
 from public_rpc import Client, DEFAULT, Unavailable
 from q000_transport import MAINNET, check_frame, reader_url, saved_frame, subset
 
@@ -246,7 +246,13 @@ def check_view(folder, info, inventory, *, frozen=False):
         key = Path(name)
         if not (key.parent in (Path("."), Path("backfill")) and key.name.endswith(".jsonl.gz")):
             raise ValueError("unexpected input path")
-        if sha(folder / key) != digest:
+        try:
+            current = sha(folder / key)
+        except FileNotFoundError as e:
+            if not frozen and (folder / "audit" / "moves").is_dir():
+                raise ValueError(f"missing member {name}; verify the complete archive at its destination") from e
+            raise
+        if current != digest:
             raise ValueError("recorded member changed")
     log = folder / "recorder_log.txt"
     with log.open("rb") as src:
@@ -255,6 +261,26 @@ def check_view(folder, info, inventory, *, frozen=False):
         if frozen and src.read(1):
             raise ValueError("frozen log grew")
     return members
+
+
+def checked_indexes(folder, info, members):
+    """Verify the original minute indexes and sizes. Later indexes are outside this receipt."""
+    digest = hashlib.sha256()
+    result = {}
+    for name in sorted(members):
+        if not name.startswith(f"rec3_{info['day']}_"):
+            continue
+        stamp = name[5:18]
+        raw = (folder / "index" / (stamp + ".json")).read_bytes()
+        digest.update(raw)
+        idx = loads(raw)
+        if (utc(idx["start"]) != stamp or idx["sha256"] != members[name] or
+                (folder / name).stat().st_size != idx["bytes"]):
+            raise ValueError("minute index differs from its recorded member")
+        result[name] = (idx["lo"], idx["hi"])
+    if len(result) != info["recorded_minutes"] or digest.hexdigest() != info["indexes_sha256"]:
+        raise ValueError("daily minute indexes changed")
+    return result
 
 
 def verify_archive(folder, day):
@@ -279,6 +305,7 @@ def verify_archive(folder, day):
         if len(slots) != rep["produced_slots"] or sorted(expected) != sorted(map(int, rep["per_block"])):
             raise ValueError("sample disagrees with archived frame")
     members = check_view(folder, info, folder / "audit" / "inputs" / f"{day}.json")
+    checked_indexes(folder, info, members)
     return info, rep, members
 
 
@@ -408,6 +435,6 @@ if __name__ == "__main__":
         ap.error("verification never attaches a frame")
     if args.verify_only:
         verify_archive(args.folder, args.day)
-        print(args.day, "source members, log prefix and report agree with the audit")
+        print(args.day, "source members, minute indexes, log prefix and report agree with the audit")
     else:
         daily(args.folder, args.day, time.time(), args.saved_frame)
