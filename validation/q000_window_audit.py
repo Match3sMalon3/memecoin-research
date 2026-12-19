@@ -31,7 +31,7 @@ def exact(row):
     return (row["k"], hashlib.sha256(json.dumps(data, sort_keys=True).encode()).digest())
 
 
-def events(paths, wanted):
+def events(paths, wanted, receipts=None):
     records = defaultdict(Counter)
     details = defaultdict(Counter)
     truncated = set()
@@ -49,9 +49,51 @@ def events(paths, wanted):
                 if r["k"] == "trunc":
                     truncated.add(s)
                     continue
-                records[s][canonical.identity(r)] += 1
+                key = canonical.identity(r)
+                records[s][key] += 1
+                if receipts is not None and key[0] in V.KINDS:
+                    receipts.setdefault(s, {}).setdefault(key, []).append(r.get("r"))
                 details[s][exact(r)] += 1
     return records, details, truncated
+
+
+def availability(rows, receipts, recovered, block_time):
+    """Partition gated reference events by first available, same-slot evidence.
+
+    A block timestamp is a whole-second estimate. Its difference from a local
+    receipt includes both clock error and processing time.
+    Repairs never inherit a receipt time. An excess copy earns no credit.
+    """
+    need = Counter(canonical.identity(r) for r in rows if r["k"] in V.KINDS)
+    result = defaultdict(Counter)
+    for key, n in need.items():
+        counts = result[key[0]]
+        sightings = receipts.get(key, ())
+        times = sorted(t for t in sightings if type(t) is int and t > 0)[:n]
+        for t in times:
+            if type(block_time) is not int or block_time <= 0:
+                counts["no_block_time"] += 1
+                continue
+            delta = t - 1000 * block_time
+            if delta < 0:
+                counts["before_block_clock"] += 1
+            elif delta <= 5000:
+                counts["zero_to_5s"] += 1
+            elif delta <= 15000:
+                counts["over_5_to_15s"] += 1
+            elif delta <= 60000:
+                counts["over_15_to_60s"] += 1
+            else:
+                counts["over_60s"] += 1
+        observed = min(n, len(sightings))
+        if observed > len(times):
+            counts["no_receipt_time"] += observed - len(times)
+        added = min(n - observed, recovered.get(key, 0))
+        if added:
+            counts["recovery_only"] += added
+        if observed + added < n:
+            counts["missing"] += n - observed - added
+    return result
 
 
 def count(counter):
@@ -153,9 +195,11 @@ def audit_day(folder, day):
 
 def compare(report, client, frame, included, batches):
     wanted = {int(s) for s in report["per_block"]}
-    live, live_fields, trunc = events(included, wanted)
+    receipts = {}
+    live, live_fields, trunc = events(included, wanted, receipts)
     recovered, rec_fields, _ = events(batches, wanted)
     totals = defaultdict(Counter)
+    timing = defaultdict(Counter)
     blocks = Counter()
     anomalies = Counter()
     for s in sorted(wanted):
@@ -174,6 +218,9 @@ def compare(report, client, frame, included, batches):
             continue
         metrics = measure(rows, live[s], recovered[s], live_fields[s]+rec_fields[s], s in trunc,
                           signatures)
+        observed = availability(rows, receipts.get(s, {}), recovered[s], block.get("blockTime"))
+        for kind, buckets in observed.items():
+            timing[kind].update(buckets)
         for key, by_kind in metrics.items():
             totals[key].update(by_kind)
             if by_kind:
@@ -184,7 +231,8 @@ def compare(report, client, frame, included, batches):
             if result != list(reference.get(k, (0,0))):
                 blocks["reference_disagreement"] += 1
                 break
-    return dict(frame=frame, peer=client.peer, blocks=dict(blocks), counts=dict(totals), unknown=dict(anomalies),
+    return dict(frame=frame, peer=client.peer, blocks=dict(blocks), counts=dict(totals),
+                availability=dict(timing), unknown=dict(anomalies),
                 rpc_requests=client.calls, wire_bytes=client.wire_bytes)
 
 

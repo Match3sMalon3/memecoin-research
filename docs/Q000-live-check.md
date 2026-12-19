@@ -59,6 +59,20 @@ to resample here. Its endpoint of 1.0 does not bound future outage risk.
 The 30-minute result is insufficient for a decision about days, weeks,
 wallet returns or a trade.
 
+### Same pilot, different archive
+
+After the score, a private transport diagnostic streamed the same 300
+random blocks from [Old Faithful](https://docs.old-faithful.net/).
+It checked the embedded object digests and decoded the native transaction
+envelopes and status metadata. The 373,283,633 bytes of block data
+contained 159,468 transactions. The per-block reference counts and
+matches agreed on all three kinds for all 300 blocks. The archive also
+reproduced 16 excess curve rows and 20 excess failed rows. No extra draw
+was made. This comparison used the same event definitions and compared
+failures by signature, without interpreting the binary error codes.
+The source and serialization differ, but a shared decoder error could
+still survive this check. The private inputs are necessary to repeat it.
+
 ### Where the extra rows came from
 
 In a subsequent diagnostic, both endpoints lacked the reported signatures
@@ -129,6 +143,38 @@ The repeated sample has SHA-256
 under the current `q000-cost-v1` selection and fingerprint procedure. The
 first run predates the fingerprint field and used the same selection
 function and files. No wallet ranking or net return was calculated.
+
+### Pagination and priority fees
+
+Another run used that exact sample, allowing up to five pages of 1,000
+signatures per address. Counts for page one and the cumulative figures
+below are from this same run. Three direct curve lookups were unavailable
+and never entered the history check. Of the other 57, one had no later
+signature to use as a starting point.
+
+| Kind | Direct receipts | Payer page one | Payer within five | Still at page limit |
+|---|---:|---:|---:|---:|
+| Curve | 57 / 60 | 35 | 39 | 17 |
+| PumpSwap | 60 / 60 | 58 | 60 | 0 |
+| Failed | 60 / 60 | 19 | 49 | 11 |
+
+The run used 382 requests, including history checks for 140 addresses.
+The priority fee agreed with the conditional fee residual on every
+verified receipt in this run. The updated check reads the fee in the v1
+transaction configuration. The respective strata included 20, 14 and 35
+v1 receipts. Thirty failures first appeared on later pages. Stopping
+after the first page would undercount failed attempts even in this short
+recording. The page limit still leaves known transactions unresolved.
+
+Reading the same sample by slot and signature from Old Faithful gave
+60 usable receipts for each kind across 177 blocks. The 226,647,577
+bytes of archive data included all 11 failures beyond the five-page
+limit. For all 60 failed transactions the payer's debit equaled the
+network fee. All 60 priority fee cross-checks in each stratum agreed,
+including 21 curve, 14 PumpSwap and 35 failed v1 transactions. The
+reader used the presence of an error in the archived status. It did
+not compare error codes. Finding costs for known signatures leaves
+open how to identify all attempts by a particular trader.
 
 ## First full-day transport interruption
 

@@ -213,6 +213,40 @@ class Tests(unittest.TestCase):
         self.assertEqual(stats["extra"], {})
         self.assertEqual(stats["payload_disagreements"], {})
 
+    def test_signed_clock_buckets_cover_every_reference_event_once(self):
+        trade = row(3, "c")
+        key = canonical.identity(trade)
+        times = [1000*T + d for d in (-1, 0, 5000, 5001, 15000, 15001, 60000, 60001)]
+        result = inverse.availability([trade]*10, {key: times}, {key: 1}, T)
+        self.assertEqual(result, {"c": {"before_block_clock":1, "zero_to_5s":2, "over_5_to_15s":2,
+                                       "over_15_to_60s":2, "over_60s":1, "recovery_only":1, "missing":1}})
+        self.assertEqual(sum(result["c"].values()), 10)
+
+    def test_timing_uses_first_matching_observations_and_excludes_excess(self):
+        trade = row(3, "a")
+        key = canonical.identity(trade)
+        failed = row(3)
+        fk = canonical.identity(failed)
+        receipts = {key: [T*1000 + 60_001, T*1000, None], fk: [False, None]}
+        result = inverse.availability([trade, failed, failed, failed], receipts, {key:5, fk:2}, T)
+        self.assertEqual(result, {"a":{"zero_to_5s":1}, "fail":{"no_receipt_time":2,"recovery_only":1}})
+        self.assertEqual(inverse.availability([trade], receipts, {}, None), {"a":{"no_block_time":1}})
+        self.assertEqual(inverse.availability([trade], {}, {key:8}, T), {"a":{"recovery_only":1}})
+        self.assertEqual(inverse.availability([dict(k="new")], {}, {}, T), {})
+
+    def test_timing_keeps_same_signature_in_different_slots_separate(self):
+        path = self.folder / "minutes.gz"
+        trade = row(3, "c")
+        key = canonical.identity(trade)
+        with gzip.open(path, "wt") as f:
+            for item in (dict(trade, r=T*1000), dict(trade, s=4, r=T*1000+8000),
+                         dict(trade, s=5, r=T*1000+9000), dict(k="trunc", s=4)):
+                f.write(json.dumps(item)+"\n")
+        times = {}
+        _, _, truncated = inverse.events([path], {3,4}, times)
+        self.assertEqual(truncated, {4})
+        self.assertEqual(times, {3:{key:[T*1000]}, 4:{key:[T*1000+8000]}})
+
     def test_window_diagnostic_refuses_daily_data_and_fresh_draws(self):
         rep = dict(label=DAY, window=[T,T+86400], per_block={}, tool=validator.VERSION)
         with self.assertRaisesRegex(ValueError, "test window"):
@@ -275,6 +309,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["blocks"]["reference_disagreement"], 1)
         self.assertEqual(result["counts"]["matched"], {"fail":1})
         self.assertEqual(result["counts"]["absent_live_signature"], {"fail":1})
+        self.assertEqual(result["availability"], {"fail":{"no_block_time":1, "missing":1}})
         self.assertNotIn("sig1fail", json.dumps(result))
 
     def test_post_score_audit_refuses_unverified_or_same_provider_reports(self):

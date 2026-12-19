@@ -301,6 +301,19 @@ it never finalized elsewhere. Fee and outcome attribution need separate
 transaction evidence. The check shares the registered event schemas
 and cannot detect every decoder error.
 
+The `availability` counts partition the checked reference rows of each
+gated kind. Compare the local receipt in milliseconds with the
+[estimated block time](https://solana.com/developers/docs/rpc/http/getblocktime)
+in whole seconds. Keep negative differences separate. The other ranges
+end at 5, 15 and 60 seconds inclusive, with a final group above 60.
+For repeated identities in a slot, use the earliest valid receipts up
+to the number of reference occurrences. Untimed live matches have a
+separate count. Extra copies do not earn credit. Omitted buckets have
+zero observations. `recovery_only` and `missing` carry no live timestamp.
+These counts exclude unreadable blocks. They measure what was logged,
+with uncertainty from both clocks and the observer's own processing.
+They cannot establish network latency, display time or an executable price.
+
 ## Separate development checks
 
 Use a development directory. These commands are optional, read public
