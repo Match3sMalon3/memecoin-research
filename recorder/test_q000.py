@@ -614,6 +614,34 @@ class Tests(unittest.TestCase):
                 daily.corroborate({})
             wait.assert_not_called()
 
+    def test_retry_reuses_finalized_pages_only_within_one_check(self):
+        client = FakeRPC()
+        slots = list(range(1, 10201))
+        selected = random.Random(DAY+"-random").sample(slots, 300)
+        rep = dict(slot_range=[1, 10200], per_block={str(s): {} for s in selected},
+                   produced_slots=len(slots), label=DAY, window=[T, T+86400])
+        frame = dict(start=1, end=10200, slots=slots)
+        client.call = lambda m,p: T if p[0] == 1 else T+86398
+        ranges = []
+        def produced(lo, hi):
+            ranges.append((lo, hi))
+            if len(ranges) == 3:
+                raise public_rpc.Unavailable("last page timed out")
+            return list(range(lo, hi+1))
+        client.produced = produced
+        pages = [(1, 5000), (5001, 10000), (10001, 10200)]
+        with patch.object(daily, "Client", return_value=client), patch.object(daily.time, "sleep") as wait:
+            self.assertEqual(daily.corroborate(rep, preserved=frame)["checked_produced_slots"], len(slots))
+            wait.assert_called_once_with(90)
+            self.assertEqual(ranges, pages + pages[-1:])
+            daily.corroborate(rep, preserved=frame)
+            self.assertEqual(ranges, pages + pages[-1:] + pages)
+            ranges.clear()
+            with self.assertRaisesRegex(ValueError, "preserved"):
+                daily.corroborate(rep, preserved=dict(frame, slots=slots[1:]))
+            self.assertEqual(ranges, pages[:1])
+            wait.assert_called_once_with(90)
+
     def test_complete_frozen_day_is_published_once_after_verification(self):
         self.write([1],T,validator.KINDS)
         self.write([1000],T+86340,validator.KINDS)

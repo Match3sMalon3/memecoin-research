@@ -126,7 +126,10 @@ setting. The daily wrapper pins the public reader in `reader.json` before
 starting and records its hostname in the final audit. PublicNode serves
 the complete finalized range and full blocks. The Solana mainnet endpoint
 corroborates the reported slot count, seeded draw and edge times with
-inclusive, disjoint pages of up to 5,000 slots. These endpoints have
+inclusive, disjoint pages of up to 5,000 slots. If the peer becomes
+unavailable late in this check, the wrapper retains the pages already
+returned by that peer in memory for the bounded retries. A new process
+reads every page again. A disagreement stops verification. These endpoints have
 different operators. PublicNode also supplies recovery blocks, so the
 second frame check alone cannot rule out a shared error in their contents.
 Previously scored snapshots without a route retain the earlier mainnet

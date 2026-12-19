@@ -7,6 +7,7 @@ looking score for just the time the websocket happened to be connected.
 import argparse
 import calendar
 import fcntl
+from functools import cache
 import hashlib
 import os
 import random
@@ -164,7 +165,7 @@ def validation_endpoint(snapshot, scored):
     return endpoint
 
 
-def corroborate_frame(rep, client, preserved=None):
+def corroborate_frame(rep, client, preserved=None, *, fetch_page=None):
     """Check the sample against the other endpoint's finalized slots and block times.
 
     The official sampler uses receipt time. Record chain time separately so a
@@ -174,12 +175,15 @@ def corroborate_frame(rep, client, preserved=None):
     slots = []
     # Keep requests small enough for a public endpoint even on a full day.
     # The reference reader independently asks for the complete range.
+    fetch = client.produced if fetch_page is None else fetch_page
     for start in range(lo, hi + 1, FRAME_PAGE):
-        slots.extend(client.produced(start, min(start + FRAME_PAGE - 1, hi)))
+        end = min(start + FRAME_PAGE - 1, hi)
+        page = fetch(start, end)
+        if preserved is not None and page != subset(preserved, start, end):
+            raise ValueError("peer disagrees with the full preserved slot list")
+        slots.extend(page)
     if not slots:
         raise ValueError("empty finalized frame")
-    if preserved is not None and slots != subset(preserved, lo, hi):
-        raise ValueError("peer disagrees with the full preserved slot list")
     expected = sorted(random.Random(rep["label"] + "-random").sample(slots, min(300, len(slots))))
     if len(slots) != rep["produced_slots"] or expected != sorted(map(int, rep["per_block"])):
         raise ValueError("second endpoint does not corroborate the sample frame")
@@ -196,11 +200,15 @@ def corroborate(rep, reader=MAINNET, preserved=None):
     client = Client(MAINNET if reader == DEFAULT else DEFAULT)
     if client.peer == urlsplit(reader).hostname:
         raise ValueError("reader cannot corroborate its own frame")
+    # Keep successful finalized pages for this call only. A timeout on the
+    # last page must not force a new request for every earlier range.
+    # Exceptions are never cached. A disagreement still fails immediately.
+    fetch_page = cache(client.produced)
     for delay in (0, 90, 300):
         if delay:
             time.sleep(delay)
         try:
-            return corroborate_frame(rep, client, preserved)
+            return corroborate_frame(rep, client, preserved, fetch_page=fetch_page)
         except Unavailable:
             if delay == 300:
                 raise
