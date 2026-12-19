@@ -247,6 +247,111 @@ class Tests(unittest.TestCase):
         self.assertEqual(truncated, {4})
         self.assertEqual(times, {3:{key:[T*1000]}, 4:{key:[T*1000+8000]}})
 
+    def test_visibility_compares_identities_even_when_the_total_is_right(self):
+        first = row(8, "c")
+        other = dict(first, g="other")
+        stamps = {canonical.identity(first): [1000*T, 1000*T],
+                  canonical.identity(dict(other, g="substitute")): [1000*T + 50]}
+        result = inverse.visibility([first, first, other], stamps, T)
+        early = result["receipt_5s"]
+        self.assertEqual(result["summary"]["timed_multiple_groups"], 1)
+        self.assertEqual((early["matched_trades"], early["missing_trades"], early["extra_trades"]), (2,1,1))
+        self.assertEqual((early["both"], early["equal_count_different_events"], early["exact"]), (1,1,0))
+        self.assertEqual(result["minute_5s"]["missing_trades"], 3)
+        self.assertEqual(result["minute_60s"], early)
+        self.assertNotIn("substitute", json.dumps(result))
+
+    def test_visibility_distinguishes_minute_boundaries_and_preserves_late_excess(self):
+        trade = row(1, "a")
+        k = canonical.identity(trade)
+        # The last millisecond of a minute is visible at the boundary.
+        # A receipt exactly on it must wait for the following minute.
+        result = inverse.visibility([trade], {k:[T*1000+59_999, T*1000+60_000]}, T+55)
+        self.assertEqual(result["minute_5s"]["exact"], 1)
+        self.assertEqual(result["receipt_5s"]["extra_only"], 1)
+        self.assertEqual(result["minute_60s"]["extra_trades"], 0)
+        result = inverse.visibility([trade], {k:[T*1000+5000, T*1000+5001]}, T)
+        self.assertEqual(result["receipt_5s"]["exact"], 1)
+        self.assertEqual(result["receipt_15s"]["extra_only"], 1)
+        self.assertEqual(result["minute_60s"]["extra_only"], 1)
+
+    def test_visibility_separates_live_only_markets_venues_and_untimed_repairs(self):
+        curve = row(1, "c")
+        swap = dict(row(1, "a"), pool=curve["mint"])
+        # The second curve event came only from repair. A different
+        # pool was observed live without a corresponding finalized trade.
+        receipts = {canonical.identity(r):[1000*T] for r in (curve, swap, dict(swap, pool="orphan"))}
+        result = inverse.visibility([curve, curve, swap, row(1)], receipts, T)
+        summary = result["summary"]
+        self.assertEqual((summary["reference_groups"], summary["live_only_groups"]), (2,1))
+        self.assertEqual((summary["reference_trades"], summary["timed_multiple_groups"]), (3,1))
+        first = result["receipt_60s"]
+        self.assertEqual((first["exact"], first["missing_only"], first["exact_multiple_groups"]), (1,1,0))
+        self.assertEqual((first["visible_live_only_groups"], first["extra_trades"]), (1,1))
+        self.assertEqual(result["minute_5s"]["visible_live_only_groups"], 0)
+        self.assertEqual(inverse.visibility([curve], {}, T)["receipt_60s"]["missing_only"], 1)
+
+    def test_visibility_excludes_entire_market_for_inconsistent_clocks(self):
+        trade = row(1, "a")
+        k = canonical.identity(trade)
+        for stamp, block, reason in [(None,T,"invalid_receipt"), (True,T,"invalid_receipt"),
+                                     (1000*T-1,T,"before_block_clock"), (1000*T,None,"no_block_time")]:
+            result = inverse.visibility([trade], {k:[1000*T, stamp]}, block)
+            self.assertEqual(set(result), {"summary"})
+            summary = result["summary"]
+            self.assertEqual(summary[reason], 1)
+            self.assertEqual((summary["excluded_reference_groups"], summary["excluded_reference_trades"]), (1,1))
+        result = inverse.visibility([], {k:[0]}, T)
+        self.assertEqual(result["summary"]["excluded_live_only_groups"], 1)
+
+    def test_visibility_reconciles_per_trade_timing_buckets_with_multiplicity(self):
+        rng = random.Random(109)
+        for _ in range(20):
+            block = T + rng.randrange(60)
+            rows, receipts = [], {}
+            for j in range(15):
+                trade = dict(row(7, rng.choice(("c", "a"))), g=str(j))
+                rows.extend([trade] * rng.randrange(4))
+                stamps = [block * 1000 + rng.randrange(70000) for _ in range(rng.randrange(4))]
+                if stamps:
+                    receipts[canonical.identity(trade)] = stamps
+            totals = inverse.availability(rows, receipts, {}, block)
+            views = inverse.visibility(rows, receipts, block)
+            count = 0
+            for sec, bucket in [(5,"zero_to_5s"), (15,"over_5_to_15s"), (60,"over_15_to_60s")]:
+                count += sum(x[bucket] for x in totals.values())
+                self.assertEqual(views[f"receipt_{sec}s"]["matched_trades"], count)
+                for policy in ("receipt", "minute"):
+                    result = views[f"{policy}_{sec}s"]
+                    visible = sum((t if policy == "receipt" else (t//60000+1)*60000) <= (block+sec)*1000
+                                  for stamps in receipts.values() for t in stamps)
+                    self.assertEqual(result["matched_trades"] + result["extra_trades"], visible)
+                    self.assertEqual(result["matched_trades"] + result["missing_trades"], len(rows))
+                    self.assertEqual(sum(result[k] for k in ("both", "missing_only", "extra_only", "exact")),
+                                     views["summary"]["reference_groups"])
+
+    def test_post_score_visibility_uses_live_time_only_and_counts_each_block(self):
+        self.write([1, 2], T, kinds=("a",))
+        live = list(self.folder.glob("*.gz"))
+        recovery = self.folder / "repair.gz"
+        with gzip.open(recovery, "wt") as out:
+            out.write(json.dumps(dict(row(2, "a"), src="B", live=False, pos=0)) + "\n")
+        client = FakeRPC()
+        client.calls, client.wire_bytes = 0, 0
+        client.block = lambda s: dict(blockTime=T, transactions=[dict(transaction=dict(signatures=[f"sig{s}a"]))])
+        def decoded(s, *args):
+            return [dict(row(s, "a"), pos=0)] * s
+        report = dict(per_block={"1":{"a":[1,1]}, "2":{"a":[2,2]}})
+        with patch.object(canonical, "block_rows", side_effect=decoded):
+            check = inverse.compare(report, client, {}, live, [recovery])
+        views = check["visibility"]
+        self.assertEqual(check["counts"]["matched"], {"a":3})
+        self.assertEqual(views["summary"]["reference_groups"], 2)
+        self.assertEqual(views["receipt_5s"]["matched_trades"], 2)
+        self.assertEqual(views["minute_5s"]["missing_trades"], 3)
+        self.assertEqual(views["minute_60s"]["exact"], 1)
+        self.assertEqual(views["minute_60s"]["missing_only"], 1)
+
     def test_in_block_order_separates_ties_from_inversions_and_untimed_pairs(self):
         rows = [dict(row(8, "a"), pos=i, g=f"s{i}") for i in (7,3,4,8)]
         # Ledger positions 3,4,7,8 have receipt times 102,101,102,unknown.

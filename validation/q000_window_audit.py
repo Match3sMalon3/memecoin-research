@@ -106,6 +106,70 @@ def count(counter):
     return by_kind
 
 
+def visibility(rows, receipts, block_time):
+    """Compare two hypothetical views of one slot with the final trades.
+
+    Each curve mint and PumpSwap pool is a separate group. Account for
+    live-only groups and substitutions even when the row counts agree.
+    File readers here wait for the next UTC minute and assume zero
+    additional delay. Actual file publication times are unknown.
+    """
+    need = defaultdict(Counter)
+    live = defaultdict(list)
+    for row in rows:
+        if row["k"] in ("c", "a"):
+            key = canonical.identity(row)
+            need[key[0], key[2]][key] += 1  # venue and mint or pool
+    for key, stamps in receipts.items():
+        if key[0] in ("c", "a"):
+            live[key[0], key[2]].extend((key, t) for t in stamps)
+    result = defaultdict(Counter)
+    summary = result["summary"]
+    for market in need.keys() | live.keys():
+        expected, seen = need[market], live[market]
+        n = sum(expected.values())
+        summary["reference_groups" if n else "live_only_groups"] += 1
+        summary["reference_trades"] += n
+        if type(block_time) is not int or block_time <= 0:
+            reason = "no_block_time"
+        elif any(type(t) is not int or t <= 0 for _, t in seen):
+            reason = "invalid_receipt"
+        elif any(t < block_time * 1000 for _, t in seen):
+            reason = "before_block_clock"
+        else:
+            reason = None
+        if reason:
+            summary[reason] += 1
+            summary["excluded_reference_groups" if n else "excluded_live_only_groups"] += 1
+            summary["excluded_reference_trades"] += n
+            continue
+        if n > 1:
+            summary["timed_multiple_groups"] += 1
+        for seconds in (5, 15, 60):
+            cutoff = (block_time + seconds) * 1000
+            # t <= cutoff for direct receipt. For minute files, the
+            # largest admissible t is just before the last boundary.
+            for policy, last in (("receipt", cutoff), ("minute", cutoff // 60_000 * 60_000 - 1)):
+                counts = result[f"{policy}_{seconds}s"]
+                available = Counter(key for key, t in seen if t <= last)
+                missing = sum((expected - available).values())
+                extra = sum((available - expected).values())
+                counts["matched_trades"] += n - missing
+                counts["missing_trades"] += missing
+                counts["extra_trades"] += extra
+                if not n:
+                    counts["visible_live_only_groups"] += bool(available)
+                elif missing and extra:
+                    counts["both"] += 1
+                    counts["equal_count_different_events"] += missing == extra
+                elif missing or extra:
+                    counts["missing_only" if missing else "extra_only"] += 1
+                else:
+                    counts["exact"] += 1
+                    counts["exact_multiple_groups"] += n > 1
+    return result
+
+
 def receipt_order(rows, receipts):
     """Within one slot and asset, compare distinct transaction positions to live milliseconds.
 
@@ -333,6 +397,7 @@ def compare(report, client, frame, included, batches):
     recovered, rec_fields, _ = events(batches, wanted)
     totals = defaultdict(Counter)
     timing = defaultdict(Counter)
+    views = defaultdict(Counter)
     order = defaultdict(Counter)
     failures = Counter()
     delivery = defaultdict(Counter)
@@ -358,6 +423,8 @@ def compare(report, client, frame, included, batches):
         observed = availability(rows, receipts.get(s, {}), recovered[s], block.get("blockTime"))
         for kind, buckets in observed.items():
             timing[kind].update(buckets)
+        for key, counts in visibility(rows, receipts.get(s, {}), block.get("blockTime")).items():
+            views[key].update(counts)
         for kind, counts in receipt_order(rows, receipts.get(s, {})).items():
             order[kind].update(counts)
         failures.update(failed_transactions(rows, block["transactions"]))
@@ -385,7 +452,8 @@ def compare(report, client, frame, included, batches):
             blocks["reference_disagreement"] += 1
     return dict(frame=frame, peer=client.peer, blocks=dict(blocks), counts=dict(totals),
                 failure_delivery=dict(delivery), differences=dict(differences),
-                availability=dict(timing), receipt_order=dict(order), failed=dict(failures), unknown=dict(anomalies),
+                availability=dict(timing), visibility=dict(views), receipt_order=dict(order),
+                failed=dict(failures), unknown=dict(anomalies),
                 rpc_requests=client.calls, wire_bytes=client.wire_bytes)
 
 

@@ -348,6 +348,34 @@ These counts exclude unreadable blocks. They measure what was logged,
 with uncertainty from both clocks and the observer's own processing.
 They cannot establish network latency, display time or an executable price.
 
+`visibility` checks what a replay would show for one market in one slot.
+Compare the successful trade identities, with multiplicity, for a single
+curve mint or PumpSwap pool. Never count a later repair as a live event.
+At 5, 15 and 60 seconds after estimated block time, the `receipt` view
+can show each trade immediately on receipt. The `minute` view waits for
+the next UTC minute boundary. Both assume zero additional work or delay.
+Actual file publication and user display times are unknown.
+
+Start with `summary.reference_groups` less `excluded_reference_groups`.
+One missing block clock, invalid receipt or receipt before the block
+clock excludes that entire group from the timing comparison. A group
+with no live copy still counts as missing. For each view the groups
+with finalized trades split into `exact`, `missing_only`, `extra_only`
+and `both`. Within `both`, `equal_count_different_events` flags cases
+where the right number of rows hides the wrong events. A late extra
+can make a previously exact view incorrect. `exact_multiple_groups`
+uses only `timed_multiple_groups` with two or more reference trades,
+including repeated trades in a single transaction.
+
+Use `visible_live_only_groups` for additional markets with no reference
+trade in that slot. Their observations count toward `extra_trades`.
+For either view, `matched_trades` plus `missing_trades` must account for
+all reference trades except those in excluded groups. With no exclusions,
+the receipt matches must reproduce the cumulative `availability` bins
+for both trade kinds together. The same market can occur in several
+slots. These figures cannot establish completeness over an entire
+decision window.
+
 Read `receipt_order` to check ordering within a block. Group transactions
 by curve mint or PumpSwap pool within each slot. Count each distinct
 transaction position once per group and compare all pairs. For a
