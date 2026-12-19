@@ -1,8 +1,10 @@
 # Q000 deployment check
 
 Engineering diagnostics only. Q000-C1 remains open. Its six registered hashes,
-decision rule and sampling thresholds are unchanged. No research holdout data
-or financial outcomes are involved.
+decision rule and sampling thresholds are unchanged. The dates overlap the
+research holdout. The checks concern capture, transaction identity, order
+and fee evidence. They do not examine subsequent prices, wallet rankings
+or trading returns.
 
 ## Plan recorded before the new test window
 
@@ -257,3 +259,51 @@ lower edge in a transport check. At 08:12 UTC validation resumed with
 the original inventory, this PublicNode list, and archival mainnet
 block reads. The wrapper requires agreement on the entire slot list
 before admission. See [the delayed-run procedure](Q000-operations.md#when-the-block-retention-window-is-too-short).
+
+There are two ranges. The minute indexes include feed observations before
+deduplication and decoding. Their range starts at slot 482797714. The
+registered `slot_clock` instead starts at the first slot represented by a
+stored row with a receipt time inside the UTC day, slot 482797727. Both
+end at 483195111. The first 13 produced slots are outside the registered
+draw. The sample population is therefore **397,290** produced slots.
+For each list, pack the ascending slots as unsigned 64-bit little-endian
+integers before hashing. These digests identify the lists independently
+of the saved JSON format.
+
+| Range | Produced slots | SHA-256 |
+|---|---:|---|
+| Feed witnesses | 397,303 | `0482c3c1c04e61271bb0c5390c8e5a97aa54d5da4d42067636c512fc7f97e893` |
+| Recorded rows | 397,290 | `6743555f9ea9f7b6ba49e3dac99899984d3fe95afbde9dd29336c7ea818f256a` |
+
+## Verified daily checks
+
+### 18 December 2026 UTC
+
+**Day 1 of 7 passed.** At 10:36:12 UTC on 19 December the registered
+validator wrote its one score. At 11:26:43 UTC the wrapper verified
+that report against the independent list of all 397,290 produced slots
+in the sampled range. Both sources agreed on this range. Its first
+and last block times were four seconds before the start and one second
+before the end of the UTC day. All 1,440 minutes were sealed. The
+snapshot included recovery through 02:09 UTC on the following day.
+
+| Kind | Random block matches / reference | Lower 95% endpoint | Reconnect matches / reference |
+|---|---:|---:|---:|
+| Curve | 3,965 / 3,965 | 100.0000% | 932 / 932 |
+| PumpSwap | 12,343 / 12,343 | 100.0000% | 2,645 / 2,645 |
+| Failed transactions | 28,228 / 28,248 | 99.8694% | 7,469 / 7,469 |
+
+The 300 original random blocks were readable. Seven contained 1, 2,
+3, 3, 3, 3 and 5 missing failures respectively, sorted by count.
+All 20 misses remain in the report. The 60 reconnect blocks are a
+separate diagnostic. The 4,523 reconnect messages cover individual
+sockets and do not imply 4,523 simultaneous outages. A lower endpoint
+of 100% reflects zero observed misses in that stratum. It does not
+guarantee all trades were recorded across the full day.
+
+The report SHA-256 is
+`aa74deafb0f60604943785a925db3f138a8973331ab1be12c8e906b7b9356ef9`.
+The verified audit SHA-256 is
+`ad8388fa8ad9b6ac22173b82bc11056a1a4ec7905a4f75fb3d9894508678bc57`.
+The startup fragment on 17 December remains excluded. A seven-day
+pass is possible no earlier than the check of 24 December on 25 December.
