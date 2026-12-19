@@ -101,23 +101,73 @@ class CostTests(unittest.TestCase):
         tx["meta"]["innerInstructions"] = None
         self.assertIsNone(probe.tip_transfers(tx, keys))
 
-    def test_history_uses_one_page_reports_censoring_and_checks_the_slot(self):
+    @staticmethod
+    def page(slot, prefix="sig"):
+        return [dict(signature=f"{prefix}-{i}", slot=slot) for i in range(1000)]
+
+    def test_history_checks_slot_and_requires_a_later_anchor(self):
         rpc = Mock()
-        def query():
-            return probe.history(rpc, "payer", "sig", 9, (12, "later"))
+        def query(target=("sig", 9)):
+            return probe.history(rpc, "payer", [target], (12, "later"), 1)[target]
+        self.assertEqual(query(("sig", 12)), ("no_later_anchor", 0))
+        rpc.call.assert_not_called()
         rpc.call.return_value = [dict(signature="sig", slot=9)]
-        self.assertEqual(query(), "found")
+        self.assertEqual(query(), ("found", 1))
         rpc.call.assert_called_once_with("getSignaturesForAddress", ["payer", dict(
             commitment="finalized", before="later", limit=1000)])
         rpc.call.return_value = [dict(signature="sig", slot=8)]
-        self.assertEqual(query(), "slot_mismatch")
-        rpc.call.return_value = [dict(signature="another", slot=9)] * 1000
-        self.assertEqual(query(), "page_exhausted")
+        self.assertEqual(query(), ("slot_mismatch", 1))
+        rpc.call.return_value = self.page(9)
+        self.assertEqual(query(), ("page_exhausted", 1))
         rpc.call.return_value = []
-        self.assertEqual(query(), "missing")
+        self.assertEqual(query(), ("missing", 1))
         rpc.call.side_effect = probe.Unavailable()
-        self.assertEqual(query(), "unavailable")
-        self.assertEqual(probe.history(rpc, "payer", "sig", 12, (12, "later")), "no_later_anchor")
+        self.assertEqual(query(), ("unavailable", 1))
+
+    def test_page_turn_at_equal_slot_and_shared_targets(self):
+        rpc = Mock()
+        rpc.call.side_effect = [self.page(9), [dict(signature="target", slot=9)]]
+        targets = [("sig-798", 9), ("target", 9), ("older", 8), ("other", 10)]
+        results = probe.history(rpc, "payer", targets, (12, "later"), 3)
+        self.assertEqual([results[t] for t in targets], [
+            ("found", 1), ("found", 2), ("missing", 2), ("missing", 1)])
+        self.assertEqual(rpc.call.call_count, 2)
+        rpc.call.assert_called_with("getSignaturesForAddress", ["payer", dict(
+            commitment="finalized", before="sig-999", limit=1000)])
+
+    def test_history_limits_and_failures_never_erase_an_earlier_match(self):
+        for failure, expected in [(self.page(9), "malformed"), (probe.Unavailable(), "unavailable"),
+                                  (self.page(9, "second"), "page_exhausted")]:
+            rpc = Mock()
+            rpc.call.side_effect = [self.page(10), failure]
+            results = probe.history(rpc, "p", [("sig-9", 10), ("tail", 8)], (12, "top"), 2)
+            self.assertEqual(results["sig-9", 10], ("found", 1))
+            self.assertEqual(results["tail", 8], (expected, 2))
+        for pages in (0, 11):
+            with self.assertRaises(ValueError):
+                probe.history(rpc, "p", [], (12, "top"), pages)
+
+    def test_history_rejects_invalid_pages_and_regressing_cursor(self):
+        good = dict(signature="sig", slot=9)
+        for malformed in (None, {}, [good] * 1001, [good, good], [{}], [dict(signature="", slot=9)],
+                          [good, dict(signature="b", slot=10)], [dict(signature="top", slot=11)],
+                          [dict(signature="b", slot=True)], [dict(signature="b", slot=13)]):
+            rpc = Mock()
+            rpc.call.return_value = malformed
+            self.assertEqual(probe.history(rpc, "p", [("sig", 9)], (12, "top"), 1)["sig", 9],
+                             ("malformed", 1))
+
+    def test_history_shares_address_requests_across_roles_and_kinds(self):
+        from collections import Counter
+        rpc = Mock()
+        rpc.call.side_effect = [self.page(11), [dict(signature="target", slot=9)]]
+        groups = {"p": {("target", 9): [("c", "payer"), ("c", "user"), ("a", "payer")]}}
+        report = {"c": Counter(), "a": Counter()}
+        probe.check_histories(rpc, groups, (12, "later"), 5, report)
+        self.assertEqual(rpc.call.call_count, 2)
+        self.assertEqual(report["c"]["user_history_found_on_page_2"], 1)
+        self.assertEqual(report["a"]["payer_history_found"], 1)
+        self.assertEqual(report["c"]["payer_history_needed_pagination"], 1)
 
     def test_payer_and_event_user_lookups_do_not_collapse_distinct_keys(self):
         rpc = Mock(peer="test", calls=0)
@@ -136,7 +186,7 @@ class CostTests(unittest.TestCase):
             with gzip.open(f, "wt") as out:
                 for s, g in [(9,"sig"),(20,"later")]:
                     print(json.dumps(dict(k="c", user="trader", s=s, g=g)), file=out)
-            counts = probe.probe([f], 2, rpc, True)["strata"]["c"]
+            counts = probe.probe([f], 2, rpc, history_pages=1)["strata"]["c"]
         self.assertEqual(counts["payer_history_missing"], 1)
         self.assertEqual(counts["user_history_found"], 1)
         self.assertEqual(counts["unavailable"], 1)

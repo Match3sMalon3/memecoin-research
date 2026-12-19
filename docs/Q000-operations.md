@@ -274,6 +274,7 @@ dev=/path/to/development-recording
 venv/bin/python validation/q000_pools.py "$dev"/rec3_*.jsonl.gz \
   --evidence "$dev"/pairs.q000-pairs.jsonl
 venv/bin/python validation/q000_cost_probe.py --per-kind 60 --history "$dev"/rec3_*.jsonl.gz
+venv/bin/python validation/q000_cost_probe.py --per-kind 60 --history-pages 5 "$dev"/rec3_*.jsonl.gz
 venv/bin/python validation/q000_cost_probe.py --per-kind 60 --compare-blocks "$dev"/rec3_*.jsonl.gz
 # Only for a completed indexed 300-block window, using its existing random draw
 venv/bin/python validation/q000_window_audit.py "$dev"/validation/window_START_END.json
@@ -300,9 +301,19 @@ venv/bin/python validation/q000_window_audit.py "$dev"/validation/window_START_E
   the signatures and header agree and no known signature precompile
   is present. There can be separate
   tips, other payers, token balance changes and non-trade transfers.
-  Address history uses just one page of up to 1,000 entries before the
-  latest sampled signature. Page exhaustion and a missing anchor are
-  reported separately. The paired check matches the exact signature
+  The `--history` check reads one page of up to 1,000 entries before the
+  latest sampled signature. For a bounded follow-up use `--history-pages`
+  with a cap of 1–10 pages per address. The next cursor is the last
+  signature on a full page, even if it shares a slot with the target.
+  A repeated signature or a jump forward in slot order invalidates
+  that page. Previously verified pages retain their matches.
+  Payers and named event users share requests for the same address and
+  keep separate counts. A later page can rediscover a known transaction
+  without proving that the entire wallet history is available.
+  `found_on_page_N` is part of `found`. Page exhaustion, RPC errors and
+  the absence of a later anchor are separate from a missing match.
+  Only direct receipts that passed the structural checks enter the
+  history check. The paired check matches the exact signature
   in a finalized block at another endpoint and compares receipt fields.
   Neither method proves complete wallet history or economic attribution.
 * The window diagnostic compares the original random stratum with

@@ -193,29 +193,71 @@ def sample(paths, n):
     return selected
 
 
-def history(client, address, sig, slot, anchor):
-    """Try to rediscover a known transaction by address on one bounded page.
+def history(client, address, targets, anchor, pages):
+    """Look up known (signature, slot) pairs, sharing pages for the same address.
 
-    Start before the latest sampled signature, not at the current tip. A busy
-    address may exhaust the page. Missing cannot be interpreted as zero cost.
+    A full page ending in the target slot can omit more transactions from
+    that slot. A short reply only establishes that the target was not found
+    in the returned history. Never infer an absence of fees.
     """
-    if slot >= anchor[0]:
-        return "no_later_anchor"
-    try:
-        replies = client.call("getSignaturesForAddress", [address, {
-            "commitment": "finalized", "before": anchor[1], "limit": 1000}])
-        if not isinstance(replies, list) or len(replies) > 1000:
-            return "malformed"
-        for entry in replies:
-            if entry["signature"] == sig:
-                return "found" if entry["slot"] == slot else "slot_mismatch"
-        if len(replies) == 1000 and replies[-1]["slot"] >= slot:
-            return "page_exhausted"
-        return "missing"
-    except Unavailable:
-        return "unavailable"
-    except (KeyError, TypeError, ValueError):
-        return "malformed"
+    if type(pages) is not int or not 1 <= pages <= 10:
+        raise ValueError("expected 1–10 pages per address")
+    ceiling, before = anchor
+    results = {t: ("no_later_anchor", 0) for t in targets if t[1] >= ceiling}
+    pending = set(targets) - results.keys()
+    seen = {before}
+    for page in range(1, pages + 1):
+        if not pending:
+            break
+        try:
+            replies = client.call("getSignaturesForAddress", [address, {
+                "commitment": "finalized", "before": before, "limit": 1000}])
+            if not isinstance(replies, list) or len(replies) > 1000:
+                raise ValueError("invalid page")
+            positions = {}
+            for entry in replies:
+                sig, slot = entry["signature"], entry["slot"]
+                if (not isinstance(sig, str) or not sig or sig in seen or
+                        type(slot) is not int or not 0 <= slot <= ceiling):
+                    raise ValueError("duplicate signature or unordered history")
+                positions[sig] = slot
+                seen.add(sig)
+                before, ceiling = sig, slot
+        except Unavailable:
+            problem = "unavailable"
+        except (KeyError, TypeError, ValueError):
+            problem = "malformed"
+        else:
+            for sig, slot in sorted(pending):
+                if sig in positions:
+                    status = "found" if positions[sig] == slot else "slot_mismatch"
+                elif len(replies) < 1000 or ceiling < slot:
+                    status = "missing"
+                elif page == pages:
+                    status = "page_exhausted"
+                else:
+                    continue
+                results[sig, slot] = (status, page)
+                pending.remove((sig, slot))
+            continue
+        results.update({t: (problem, page) for t in pending})
+        break
+    return results
+
+
+def check_histories(client, groups, anchor, pages, report):
+    """Keep payer and named-user strata separate even when the key is the same."""
+    for address, targets in groups.items():
+        results = history(client, address, targets, anchor, pages)
+        for key, (status, page) in results.items():
+            for kind, role in targets[key]:
+                prefix = role + "_history_"
+                counts = report[kind]
+                counts[prefix + status] += 1
+                if page > 1:
+                    counts[prefix + "needed_pagination"] += 1
+                if status == "found":
+                    counts[prefix + "found_on_page_" + str(page)] += 1
 
 
 def receipt_digest(tx):
@@ -270,12 +312,15 @@ def compare_blocks(selected, direct, peer):
     return dict(source=peer.peer, strata=results, requested_slots=len(groups), rpc_requests=peer.calls)
 
 
-def probe(paths, n, client, check_history=False, block_client=None):
+def probe(paths, n, client, history_pages=0, block_client=None):
+    if type(history_pages) is not int or not 0 <= history_pages <= 10:
+        raise ValueError("expected 0–10 pages per address")
     selected = sample(paths, n)
     anchor = max(((slot, sig) for group in selected.values()
                   for sig,(slot,_) in group.items()), default=None)
     report = {}
     direct = {}
+    groups = defaultdict(lambda: defaultdict(list))
     for k, records in selected.items():
         counts = Counter(dict(sampled=len(records)))
         for sig, (slot, users) in sorted(records.items()):
@@ -285,28 +330,26 @@ def probe(paths, n, client, check_history=False, block_client=None):
                 counts.update(evidence(tx, slot, sig, k, users))
                 if block_client:
                     direct[k,sig] = receipt_digest(tx)
-                if check_history:
-                    payer = accounts(tx)[0]
-                    result = history(client, payer, sig, slot, anchor)
-                    counts["payer_history_" + result] += 1
+                if history_pages:
+                    groups[accounts(tx)[0]][sig, slot].append((k, "payer"))
                     if len(users) == 1:
-                        user = next(iter(users))
-                        if user != payer:
-                            result = history(client, user, sig, slot, anchor)
-                        counts["user_history_" + result] += 1
+                        groups[next(iter(users))][sig, slot].append((k, "user"))
             except Unavailable:
                 counts["unavailable"] += 1
             except (IndexError, KeyError, TypeError, ValueError):
                 counts["inconsistent_or_unparsed"] += 1
-        report[k] = dict(counts)
+        report[k] = counts
         print(f"{k}: {len(records)} attempted", file=sys.stderr, flush=True)
+    if history_pages:
+        check_histories(client, groups, anchor, history_pages, report)
     fingerprint = hashlib.sha256()
     for k in KINDS:
         for sig in sorted(selected[k]):
             fingerprint.update((k + "|" + sig + "\n").encode())
     return dict(source=client.peer, strata=report, method="q000-cost-v1",
                 block_comparison=compare_blocks(selected, direct, block_client) if block_client else None,
-                history_limit=1000 if check_history else None,
+                history_limit=1000 if history_pages else None, history_pages=history_pages,
+                history_addresses=len(groups),
                 sample_sha256=fingerprint.hexdigest(), base_fee_assumption=LAMPORTS_PER_SIGNATURE,
                 tip_accounts_sha256=hashlib.sha256("\n".join(sorted(JITO)).encode()).hexdigest(),
                 rpc_requests=client.calls)
@@ -316,8 +359,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--per-kind", type=int, default=60)
-    ap.add_argument("--history", action="store_true",
-                    help="test one page of address history for each payer and single event user")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--history", action="store_const", dest="history_pages", const=1,
+                      help="test one page per payer and single event user")
+    mode.add_argument("--history-pages", type=int, choices=range(1, 11), dest="history_pages",
+                      help="test up to this many 1,000-signature pages per address")
+    ap.set_defaults(history_pages=0)
     ap.add_argument("--compare-blocks", action="store_true",
                     help="also verify each signature in a finalized block at the other endpoint")
     args = ap.parse_args()
@@ -325,7 +372,7 @@ if __name__ == "__main__":
         ap.error("choose 1–500 signatures per kind")
     start = time.monotonic()
     result = probe(args.files, args.per_kind,
-                   Client("https://api.mainnet-beta.solana.com", interval=1.0), args.history,
+                   Client("https://api.mainnet-beta.solana.com", interval=1.0), args.history_pages,
                    Client(interval=2.5) if args.compare_blocks else None)
     result["seconds"] = round(time.monotonic() - start, 2)
     print(json.dumps(result, indent=2, sort_keys=True))
