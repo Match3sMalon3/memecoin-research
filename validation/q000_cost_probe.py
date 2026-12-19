@@ -48,7 +48,18 @@ PRECOMPILES = frozenset((
 
 def priority(tx, keys):
     """Known part of meta.fee, never an additional debit. No implicit CU-limit estimate."""
-    if tx.get("version") not in ("legacy", 0):
+    version = tx.get("version")
+    if type(version) is int and version == 1:
+        # SIMD-0385 expresses the entire requested fee in lamports. The RPC
+        # encodes unset fields as null. An absent field is incomplete evidence.
+        config = tx["transaction"]["message"].get("transactionConfig")
+        if not isinstance(config, dict) or "priorityFee" not in config:
+            return None
+        amount = config["priorityFee"]
+        if amount is None:
+            return 0
+        return amount if type(amount) is int and 0 <= amount <= tx["meta"]["fee"] else None
+    if version != "legacy" and not (type(version) is int and version == 0):
         return None
     limit = price = None
     for ix in tx["transaction"]["message"]["instructions"]:
@@ -74,7 +85,9 @@ def priority(tx, keys):
 def fee_residual(tx, keys):
     """Independent conditional check. Precompiles can add chargeable signatures."""
     msg = tx["transaction"]["message"]
-    if tx.get("version") not in ("legacy", 0) or PRECOMPILES.intersection(keys):
+    version = tx.get("version")
+    known = version == "legacy" or (type(version) is int and version in (0, 1))
+    if not known or PRECOMPILES.intersection(keys):
         return None
     n = len(tx["transaction"]["signatures"])
     if not n or msg.get("header", {}).get("numRequiredSignatures") != n:
@@ -128,6 +141,9 @@ def evidence(tx, slot, sig, kind, users):
     out = Counter(dict(verified=1, nonzero_fee=int(fee > 0),
                        known_priority_component=int(priority_part is not None),
                        nonzero_priority_component=int(bool(priority_part))))
+    if type(tx.get("version")) is int and tx["version"] == 1:
+        out["v1_transactions"] = 1
+        out["v1_priority_available"] = int(priority_part is not None)
     residual = fee_residual(tx, keys)
     out["conditional_fee_residual_available"] = int(residual is not None)
     if residual is not None and priority_part is not None:

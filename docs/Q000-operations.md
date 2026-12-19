@@ -290,7 +290,15 @@ venv/bin/python validation/q000_window_audit.py "$dev"/validation/window_START_E
   transactions can appear in two kinds. It checks fee payer, balances,
   observed in-transaction transfers to a dated list of Jito tip accounts,
   and conditional priority-fee arithmetic. The priority fee is already
-  inside the network fee. Unknowns stay unknown. There can be separate
+  inside the network fee. Legacy and v0 use compute-budget instructions.
+  For v1 the total lamports come directly from
+  [`transactionConfig.priorityFee`](https://solana.com/developers/docs/rpc/json-structures).
+  An explicit null denotes an unset field and therefore a zero priority
+  fee under [SIMD-0385](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md).
+  Missing fields and malformed amounts stay unknown. The separate
+  cross-check subtracts an assumed per-signature base fee only when
+  the signatures and header agree and no known signature precompile
+  is present. There can be separate
   tips, other payers, token balance changes and non-trade transfers.
   Address history uses just one page of up to 1,000 entries before the
   latest sampled signature. Page exhaustion and a missing anchor are

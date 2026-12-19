@@ -47,6 +47,26 @@ class CostTests(unittest.TestCase):
         tx["meta"]["fee"] = 1
         self.assertIsNone(probe.priority(tx, keys))
 
+    def test_v1_direct_lamports_distinguish_unset_and_missing(self):
+        tx, keys, _ = fixture()
+        tx["version"] = 1
+        msg = tx["transaction"]["message"]
+        msg["header"] = {"numRequiredSignatures": 1}
+        for config in (None, {}, {"priorityFee": -1}, {"priorityFee": "2"},
+                       {"priorityFee": True}, {"priorityFee": 5003}):
+            msg["transactionConfig"] = config
+            self.assertIsNone(probe.priority(tx, keys))
+        msg["transactionConfig"] = {"priorityFee": None}
+        self.assertEqual(probe.priority(tx, keys), 0)
+        msg["transactionConfig"] = {"priorityFee": 2, "computeUnitLimit": 900000}
+        self.assertEqual(probe.priority(tx, keys), 2)
+        result = probe.evidence(tx, 9, "sig", "c", {"trader"})
+        self.assertEqual(result["v1_priority_available"], 1)
+        self.assertEqual(result["priority_cross_checks"], 1)
+        self.assertEqual(result["priority_disagreements"], 0)
+        tx["meta"]["fee"] += 1
+        self.assertEqual(probe.evidence(tx, 9, "sig", "c", {"trader"})["priority_disagreements"], 1)
+
     def test_conditional_fee_residual_excludes_precompiles_and_unknown_versions(self):
         tx, keys, _ = fixture()
         self.assertIsNone(probe.fee_residual(tx, keys))
@@ -54,6 +74,9 @@ class CostTests(unittest.TestCase):
         self.assertEqual(probe.fee_residual(tx, keys), 2)
         self.assertIsNone(probe.fee_residual(tx, keys + [next(iter(probe.PRECOMPILES))]))
         tx["version"] = 1
+        self.assertEqual(probe.fee_residual(tx, keys), 2)
+        tx["version"] = 2
+        self.assertIsNone(probe.priority(tx, keys))
         self.assertIsNone(probe.fee_residual(tx, keys))
 
     def test_tip_is_not_charged_on_failure(self):
