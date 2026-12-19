@@ -9,6 +9,7 @@ import argparse
 from bisect import bisect_left
 from collections import Counter, defaultdict
 import hashlib
+from itertools import combinations
 import json
 from pathlib import Path
 import sys
@@ -101,6 +102,45 @@ def count(counter):
     for key, n in counter.items():
         by_kind[key[0]] += n
     return by_kind
+
+
+def receipt_order(rows, receipts):
+    """Within one slot and asset, compare distinct transaction positions to live milliseconds.
+
+    One transaction can emit several events for a pool. Count its position
+    once. A pair with an untimed leg stays in the denominator. Never infer
+    a receipt order from the ledger or a repair.
+    """
+    groups = defaultdict(dict)
+    for row in rows:
+        kind = row["k"]
+        if kind not in ("c", "a"):
+            continue
+        asset = row["mint"] if kind == "c" else row["pool"]
+        group = groups[kind, row["s"], asset]
+        position = row["pos"]
+        first = group.setdefault(position, None)
+        for t in receipts.get(canonical.identity(row), ()):
+            if type(t) is int and t > 0 and (first is None or t < first):
+                first = group[position] = t
+    result = defaultdict(Counter)
+    for (kind, _, _), group in groups.items():
+        if len(group) < 2:
+            continue
+        counts = result[kind]
+        counts["groups"] += 1
+        for left, right in combinations(sorted(group), 2):
+            a, b = group[left], group[right]
+            counts["pairs"] += 1
+            if a is None or b is None:
+                counts["untimed"] += 1
+            elif a == b:
+                counts["tied"] += 1
+            elif a < b:
+                counts["ordered"] += 1
+            else:
+                counts["inverted"] += 1
+    return result
 
 
 def measure(rows, live, recovered, details, truncated, signatures=None):
@@ -200,6 +240,7 @@ def compare(report, client, frame, included, batches):
     recovered, rec_fields, _ = events(batches, wanted)
     totals = defaultdict(Counter)
     timing = defaultdict(Counter)
+    order = defaultdict(Counter)
     blocks = Counter()
     anomalies = Counter()
     for s in sorted(wanted):
@@ -221,6 +262,8 @@ def compare(report, client, frame, included, batches):
         observed = availability(rows, receipts.get(s, {}), recovered[s], block.get("blockTime"))
         for kind, buckets in observed.items():
             timing[kind].update(buckets)
+        for kind, counts in receipt_order(rows, receipts.get(s, {})).items():
+            order[kind].update(counts)
         for key, by_kind in metrics.items():
             totals[key].update(by_kind)
             if by_kind:
@@ -232,7 +275,7 @@ def compare(report, client, frame, included, batches):
                 blocks["reference_disagreement"] += 1
                 break
     return dict(frame=frame, peer=client.peer, blocks=dict(blocks), counts=dict(totals),
-                availability=dict(timing), unknown=dict(anomalies),
+                availability=dict(timing), receipt_order=dict(order), unknown=dict(anomalies),
                 rpc_requests=client.calls, wire_bytes=client.wire_bytes)
 
 

@@ -247,6 +247,26 @@ class Tests(unittest.TestCase):
         self.assertEqual(truncated, {4})
         self.assertEqual(times, {3:{key:[T*1000]}, 4:{key:[T*1000+8000]}})
 
+    def test_in_block_order_separates_ties_from_inversions_and_untimed_pairs(self):
+        rows = [dict(row(8, "a"), pos=i, g=f"s{i}") for i in (7,3,4,8)]
+        # Ledger positions 3,4,7,8 have receipt times 102,101,102,unknown.
+        receipts = {canonical.identity(r): [t] for r,t in zip(rows,[102,102,101,None])}
+        result = inverse.receipt_order(rows, receipts)
+        self.assertEqual(result, {"a":{"pairs":6,"groups":1,"untimed":3,"ordered":1,"inverted":1,"tied":1}})
+        self.assertEqual(inverse.receipt_order(rows[::-1], receipts), result)
+
+    def test_order_collapses_repeated_events_and_scopes_each_market_to_its_slot(self):
+        first = dict(row(1, "c"), pos=3)
+        second = dict(first, pos=5, g="later")
+        same_tx = dict(first, tok=200)
+        # Different mint, slot or venue must never add a pair to this curve.
+        rows = [first, first, same_tx, second, dict(first, mint="other", pos=4),
+                dict(second, s=2, pos=9), dict(row(1, "a"),pos=6), row(1)]
+        receipts = {canonical.identity(first): [23, 25], canonical.identity(same_tx): [15],
+                    canonical.identity(second): [20]}
+        self.assertEqual(inverse.receipt_order(rows,receipts), {"c":{"pairs":1,"groups":1,"ordered":1}})
+        self.assertEqual(inverse.receipt_order(rows,{}), {"c":{"pairs":1,"groups":1,"untimed":1}})
+
     def test_window_diagnostic_refuses_daily_data_and_fresh_draws(self):
         rep = dict(label=DAY, window=[T,T+86400], per_block={}, tool=validator.VERSION)
         with self.assertRaisesRegex(ValueError, "test window"):

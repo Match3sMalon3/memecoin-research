@@ -314,6 +314,17 @@ These counts exclude unreadable blocks. They measure what was logged,
 with uncertainty from both clocks and the observer's own processing.
 They cannot establish network latency, display time or an executable price.
 
+Read `receipt_order` to check ordering within a block. Group transactions
+by curve mint or PumpSwap pool within each slot. Count each distinct
+transaction position once per group and compare all pairs. For a
+transaction with several matching events, take the earliest valid live
+receipt in that group. `ordered` and `inverted` are strict comparisons
+with the finalized transaction positions. `tied` means the millisecond
+timestamps agree. `untimed` means at least one side has no live clock.
+These four counts sum to `pairs`. Only groups with two or more positions
+contribute. A busy market in one block can contribute many pairs. Pairs
+are dependent and should not be treated as independent observations.
+
 ## Separate development checks
 
 Use a development directory. These commands are optional, read public

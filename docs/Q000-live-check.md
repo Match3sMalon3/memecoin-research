@@ -73,6 +73,24 @@ failures by signature, without interpreting the binary error codes.
 The source and serialization differ, but a shared decoder error could
 still survive this check. The private inputs are necessary to repeat it.
 
+### Units and field availability
+
+A separate field check read all 30 indexed **live** minutes in the
+pilot window. The counts below cover that window, while the block
+comparison above covers its random stratum.
+
+* In 18,830 of 119,600 curve rows the quote mint was neither the default
+  public key nor wrapped SOL. Each of those rows had a zero SOL amount
+  and a positive quote amount. The recorded quote mint and quote amount
+  were present on every curve row. Keep amounts in their original units.
+* Of 325,088 PumpSwap rows, 109,259 had a negative virtual quote reserve
+  adjustment. Keep the sign. Pump's [reserve accounting note](https://github.com/pump-fun/pump-public-docs/blob/main/docs/VIRTUAL_QUOTE_RESERVES_FEE_ADJUSTMENT.md)
+  explains how fees retained in the vault affect effective reserves.
+* The log-derived program hint was unknown in 800,682 of 927,338 failed
+  rows. A subscription can match a [program mention](https://solana.com/developers/docs/rpc/websocket/logssubscribe)
+  even if no venue instruction name is visible. Keep the transaction
+  identity and reconcile the fee separately.
+
 ### Where the extra rows came from
 
 In a subsequent diagnostic, both endpoints lacked the reported signatures
