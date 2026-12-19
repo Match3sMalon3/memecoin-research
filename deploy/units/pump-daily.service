@@ -1,0 +1,20 @@
+[Unit]
+Description=Q000 audit yesterday's UTC coverage and run the registered validation
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/pump/current
+ExecStart=/opt/pump/current/venv/bin/python validation/q000_daily.py /var/lib/pump/rec3
+TimeoutStartSec=6h
+MemoryMax=390M
+Nice=10
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/pump/rec3
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

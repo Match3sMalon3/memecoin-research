@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Q000 recovery every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/15:00 UTC
+Persistent=true
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

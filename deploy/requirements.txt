@@ -1,0 +1,4 @@
+websockets==15.0.1
+orjson==3.11.7
+isal==1.8.0
+based58==0.1.1

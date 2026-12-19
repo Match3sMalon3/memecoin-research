@@ -1,17 +1,18 @@
-# memecoin-research (private)
+# memecoin-research
 
 Research programme testing whether a repeatable, observable decision advantage exists in pump.fun's bonding-curve phase after fees, price impact, failed transactions and achievable delay. Governed by `docs/BRIEF.md` (v1.1); every result and defect is in `docs/LEDGER.md`.
 
-This repository holds code, protocols and small results. Data lives in the private Hugging Face dataset `Subtl3/memecoin-research-data`, pinned by `data_manifest/MANIFEST.json` (sha256 per file). This is **not** the older Go application `memecoin_scorer`.
+This repository holds code, protocols and small results. Historical data lives in the private Hugging Face dataset `Subtl3/memecoin-research-data`, pinned by `data_manifest/MANIFEST.json` (sha256 per file). Q000 keeps recordings on the host or in an owner-approved private archive after verification. See [Q000 operations](docs/Q000-operations.md) for installation, health checks and recovery.
 
 ## Layout
 | Path | What |
 |---|---|
 | `docs/BRIEF.md` | Research protocol (v1.1). Changes only by Don's decision. |
 | `docs/LEDGER.md` | Hypotheses, verdicts, defects, data findings, assumptions, open questions |
-| `docs/RC01-frozen-spec.md` | Current cycle: frozen parameters and prospective-test plan |
+| `docs/RC01-frozen-spec.md` | RC01 frozen parameters and prospective-test plan |
 | `docs/historical/` | Earlier study write-ups, verbatim |
-| `recorder/pump_recorder.py` | Free logsSubscribe recorder (runs on Don's Mac) |
+| `recorder/pump_recorder.py`, `recorder/recover_minutes.py` | Q000 live receipt and finalized-block recovery |
+| `validation/q000_daily.py` | Check UTC eligibility and run the registered validator and summary |
 | `recorder/check_coverage.py` | v2 token-side reserve-chain monitor (continuity only, see D06) |
 | `recorder/repair_gaps.py` | Gap backfill via getSignaturesForAddress. **Not re-validated since the token-side switch; do not use for research data yet.** |
 | `validation/validate_blocks.py` | Event completeness vs canonical blocks (the data gate) |
