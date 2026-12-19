@@ -184,6 +184,13 @@ Include adjacent-day minutes and the recovery files listed there.
 Also copy the inventory itself, `audit/YYYYMMDD.json`, the original
 validation report, the matching day's minute indexes, the recorded
 prefix of `recorder_log.txt`, and any referenced `audit/frames/` file.
+Retain the sorted prefix of
+`backfill/batches/*.json` that hashes to `recovery_manifest_sha256`
+in the original daily audit. Include receipts for empty batches.
+The offline check requires the original receipts and verifies that
+they reference exactly the recovery files in the inventory. On the
+live host, it stops at the original digest so later receipts cannot
+change an earlier check. Keep later batches outside a private copy.
 Keep permissions private. Match the audit digest against the original
 at the source. Run the verification command above with `data` set to
 this archive's root. Check gzip integrity and the source and destination

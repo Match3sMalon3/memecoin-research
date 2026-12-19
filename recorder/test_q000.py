@@ -502,6 +502,42 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bad recovered"):
             daily.recovery_manifest(self.folder)
 
+    def test_archived_recovery_needs_every_original_receipt_and_only_its_own_files(self):
+        bf = self.folder/"backfill"
+        receipts = bf/"batches"
+        receipts.mkdir(parents=True)
+        empty = receipts/"bf3_01.json"
+        store.atomic(empty, dict(file=None, slots=[10]))
+        f = bf/"bf3_02.jsonl.gz"
+        f.write_bytes(b"recorded")
+        store.atomic(receipts/"bf3_02.json", dict(file=f.name, sha256=store.sha(f)))
+        members = {"rec3_day.jsonl.gz": "live"}
+        info = dict(recovery_manifest_sha256=daily.recovery_manifest(self.folder, members))
+        store.atomic(receipts/"bf3_03.json", dict(file=None, slots=[25]))
+        daily.check_recovery_history(self.folder, info, members)
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            daily.check_recovery_history(self.folder, info, {})
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            daily.check_recovery_history(self.folder, info, {**members, "backfill/unrelated": "extra"})
+        original = empty.read_bytes()
+        store.atomic(empty, dict(file=None, slots=[11]))
+        with self.assertRaisesRegex(ValueError, "receipts"):
+            daily.check_recovery_history(self.folder, info, members)
+        empty.unlink()
+        with self.assertRaisesRegex(ValueError, "receipts"):
+            daily.check_recovery_history(self.folder, info, members)
+        empty.write_bytes(original)
+        f.write_bytes(b"edited")
+        with self.assertRaisesRegex(ValueError, "bad recovered"):
+            daily.check_recovery_history(self.folder, info, members)
+
+    def test_no_recovery_at_intake_stays_empty_after_later_batches(self):
+        info = dict(recovery_manifest_sha256=daily.recovery_manifest(self.folder))
+        store.atomic(self.folder/"backfill/batches/bf3_01.json", dict(file=None, slots=[2]))
+        daily.check_recovery_history(self.folder, info, {})
+        with self.assertRaisesRegex(ValueError, "digest"):
+            daily.check_recovery_history(self.folder, dict(recovery_manifest_sha256=None), {})
+
     def test_full_day_frame_requests_do_not_skip_or_duplicate_boundaries(self):
         client = FakeRPC()
         slots = list(range(109, 105700))
@@ -837,6 +873,9 @@ class Tests(unittest.TestCase):
         with (self.folder/"recorder_log.txt").open("a") as log:
             log.write("subsequent day\n")
         daily.verify_archive(self.folder, DAY)
+        with patch.object(daily, "check_recovery_history", side_effect=ValueError("receipts absent")):
+            with self.assertRaisesRegex(ValueError, "receipts absent"):
+                daily.verify_archive(self.folder, DAY)
         idx = self.folder/"index"/f"{DAY}_0000.json"
         saved = idx.read_bytes()
         store.atomic(idx, dict(store.read(idx), hi=4))

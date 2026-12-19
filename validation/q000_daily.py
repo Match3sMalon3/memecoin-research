@@ -51,14 +51,17 @@ def bounds(day):
     return begin, begin + 86400
 
 
-def recovery_manifest(folder, members=None):
-    """Verify every batch the reference reader will scan, including previous days."""
+def recovery_manifest(folder, members=None, *, through=None):
+    """Check the full live ledger at intake, or its exact committed prefix later."""
     bf = folder / "backfill"
     digest = hashlib.sha256()
     named = set()
     for path in sorted((bf / "batches").glob("*.json")):
-        meta = read(path)
-        digest.update(path.read_bytes())
+        if through is not None and digest.hexdigest() == through:
+            break  # Later immutable batches were outside this day's input view.
+        raw = path.read_bytes()
+        meta = loads(raw)
+        digest.update(raw)  # Empty batches attest to a check even without a recovery file.
         name = meta["file"]
         if name:
             if name != path.stem + ".jsonl.gz" or name in named or sha(bf / name) != meta["sha256"]:
@@ -66,9 +69,22 @@ def recovery_manifest(folder, members=None):
             named.add(name)
             if members is not None:
                 members["backfill/" + name] = meta["sha256"]
-    if named != {p.name for p in bf.glob("bf3_*.jsonl.gz")}:
+    if through is not None:
+        if digest.hexdigest() != through:
+            raise ValueError("original recovery receipts missing or changed")
+    elif named != {p.name for p in bf.glob("bf3_*.jsonl.gz")}:
         raise ValueError("uncommitted recovery output")
     return digest.hexdigest()
+
+
+def check_recovery_history(folder, info, members):
+    expected = info["recovery_manifest_sha256"]
+    if not isinstance(expected, str) or len(expected) != 64:
+        raise ValueError("invalid recovery manifest digest")
+    recovered = {}
+    recovery_manifest(folder, recovered, through=expected)
+    if recovered != {k: v for k, v in members.items() if k.startswith("backfill/")}:
+        raise ValueError("original recovery receipts disagree with the inventory")
 
 
 def intake(folder, day, now, members=None):
@@ -306,6 +322,7 @@ def verify_archive(folder, day):
             raise ValueError("sample disagrees with archived frame")
     members = check_view(folder, info, folder / "audit" / "inputs" / f"{day}.json")
     checked_indexes(folder, info, members)
+    check_recovery_history(folder, info, members)
     return info, rep, members
 
 
@@ -435,6 +452,6 @@ if __name__ == "__main__":
         ap.error("verification never attaches a frame")
     if args.verify_only:
         verify_archive(args.folder, args.day)
-        print(args.day, "source members, minute indexes, log prefix and report agree with the audit")
+        print(args.day, "members, indexes, recovery receipts, log prefix and report agree with the audit")
     else:
         daily(args.folder, args.day, time.time(), args.saved_frame)
