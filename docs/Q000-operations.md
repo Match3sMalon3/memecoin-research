@@ -74,6 +74,14 @@ Projections exclude most indexes, interrupted writes, logs
 and future load. An outage or a recovery backlog can make the estimate
 optimistic. Monitor actual free bytes too.
 
+Check `index_continuity` even when both feeds are current. It examines
+the latest 1,440 full minutes since startup, with two minutes of grace
+after each minute ends. It flags minutes with no index, including gaps
+that ended before the latest heartbeat. This differs from a missing
+file with a known index. Archived minutes retain their indexes. A live
+gap may be recoverable. The health check neither reads nor changes the
+registered sample, and an index alone cannot prove event completeness.
+
 * **Live.** Two independent public endpoints each subscribe to both programs
   at confirmed commitment. These subscriptions can overlap. A connection drop
   on one socket does not imply a gap in all four. Deduplication is by

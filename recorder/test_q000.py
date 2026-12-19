@@ -606,6 +606,29 @@ class Tests(unittest.TestCase):
         self.assertIn("daily audit overdue", late["issues"])
         self.assertIn("recovery is more than 90 minutes behind", late["issues"])
 
+    def test_health_catches_internal_gaps_after_live_traffic_resumes(self):
+        self.write([1], T)
+        self.write([2], T+180)
+        self.write([3], T+360)
+        store.atomic(self.folder/"layout.json",dict(started=T,layout="q000-minute-v1"))
+        now = T + 420
+        store.atomic(self.folder/"status.json",dict(last_message={"x/c":now,"x/a":now}))
+        report = health.snapshot(self.folder, now)
+        self.assertEqual(report["index_continuity"],
+                         dict(expected_minutes=5, unindexed_minutes=3, longest_gap_minutes=2,
+                              latest_gap=DAY+"_0004",through=DAY+"_0004"))
+        self.assertEqual(report["storage"]["missing_minutes"],0)
+        self.assertTrue(any("without an index" in m for m in report["issues"]))
+        self.assertNotIn("no recently sealed minute", report["issues"])
+
+    def test_index_grace_period_partial_start_and_rolling_cutoff(self):
+        self.assertEqual(health.index_continuity(set(),T,T+179.9)["expected_minutes"],0)
+        self.assertEqual(health.index_continuity(set(),T,T+180)["unindexed_minutes"],1)
+        self.assertEqual(health.index_continuity(set(),T+0.1,T+180)["expected_minutes"],0)
+        recent = {store.utc(T+i*60) for i in range(1,1441)}
+        self.assertEqual(health.index_continuity(recent,T,T+86400+180)["unindexed_minutes"],0)
+        self.assertEqual(health.index_continuity(recent,T,T+86400+120)["unindexed_minutes"],1)
+
     def archive_fixture(self):
         self.write([1, 2, 3], T, validator.KINDS)
         self.write([101], T+86340, validator.KINDS)
@@ -634,6 +657,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(storage(), original)  # a local file must not count twice
         f.rename(self.folder/"external")
         after = storage()
+        self.assertEqual(health.snapshot(self.folder,T+180)["index_continuity"]["unindexed_minutes"],0)
         self.assertEqual(after["bytes_per_day"], original["bytes_per_day"])
         self.assertEqual(after["live_bytes"] + after["moved_bytes"], original["live_bytes"])
         self.assertEqual((after["moved_minutes"],after["moved_bytes"],after["missing_minutes"]),(1,size,0))

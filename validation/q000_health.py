@@ -5,13 +5,14 @@ from collections import Counter
 import calendar
 from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
 import shutil
 import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "recorder"))
-from q000_store import RESERVE, read, sha
+from q000_store import RESERVE, read, sha, utc
 
 
 def timestamp(value):
@@ -20,6 +21,25 @@ def timestamp(value):
 
 def minute(s):
     return calendar.timegm(time.strptime(s, "%Y%m%d_%H%M"))
+
+
+def index_continuity(stamps, started, now):
+    """Look for time gaps even if a later minute sealed and both feeds resumed."""
+    end = int(now - 120) // 60  # exclusive, two minutes of grace after sealing
+    first = min(end, max(end - 1440, math.ceil(started / 60)))
+    missing = streak = longest = 0
+    latest_gap = None
+    for i in range(first, end):
+        stamp = utc(i * 60)
+        if stamp in stamps:
+            streak = 0
+        else:
+            missing += 1
+            streak += 1
+            longest = max(longest, streak)
+            latest_gap = stamp
+    return dict(expected_minutes=end-first, unindexed_minutes=missing, longest_gap_minutes=longest,
+                latest_gap=latest_gap, through=utc((end-1)*60) if end > first else None)
 
 
 def moved_members(root, indexed, issues):
@@ -77,6 +97,9 @@ def snapshot(root, now):
         indexed[f"rec3_{f.stem}.jsonl.gz"] = {"bytes": info["bytes"], "sha256": info["sha256"]}
         counts.update(info["counts"])
         anomalies.update(info["anomalies"])
+    continuity = index_continuity({p.stem for p in paths}, started, now)
+    if continuity["unindexed_minutes"]:
+        issues.append(f"{continuity['unindexed_minutes']} settled minutes without an index in the last day")
     local = {}
     for path in root.glob("rec3_*.jsonl.gz*"):
         try:
@@ -121,7 +144,7 @@ def snapshot(root, now):
         verdict = {}
     return dict(as_of_utc=timestamp(now), started_utc=timestamp(started),
                 recorder=status.get("version"), stream_age_seconds=feed, latest_sealed=last,
-                sealed_minutes=len(paths), live_rows=dict(counts), anomalies=dict(anomalies),
+                sealed_minutes=len(paths), index_continuity=continuity, live_rows=dict(counts), anomalies=dict(anomalies),
                 recovery=dict(through=through, age_minutes=lag, produced=progress.get("produced"),
                               fetched=progress.get("checked"), added=progress.get("added", {})),
                 storage=dict(free_bytes=free, reserve_bytes=RESERVE, live_bytes=live,
