@@ -18,7 +18,7 @@ fi
 python3 -c 'import sys; assert sys.version_info >= (3, 12), "requires Python 3.12+"'
 files=(recorder/{blocks,events,pump_recorder,tests_v3,test_q000,test_cost_probe,test_q000_pools,canonical,public_rpc,q000_store,recover_minutes,venue}.py
        recorder/idl/{pump,pump_amm}.json recorder/fixtures/log_samples.json
-       validation/{validate_blocks,q000_summary,q000_daily,q000_health,q000_cost_probe,q000_pools,q000_window_audit}.py
+       validation/{validate_blocks,q000_summary,q000_daily,q000_health,q000_cost_probe,q000_pools,q000_window_audit,q000_transport}.py
        cycles/Q000-C1/cycle.json docs/Q000-C1-spec.md deploy/requirements.txt deploy/units/pump-*)
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT

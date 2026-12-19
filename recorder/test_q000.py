@@ -26,6 +26,7 @@ import recover_minutes as repair
 import q000_daily as daily
 import q000_health as health
 import q000_summary as summary
+import q000_transport as transport
 import q000_window_audit as inverse
 import validate_blocks as validator
 
@@ -151,7 +152,7 @@ class Tests(unittest.TestCase):
 
     def test_duplicate_notices_and_replay_after_restart(self):
         now = time.time()
-        for i in range(2):
+        for _ in range(2):
             w = store.Writer(self.folder)
             sh = capture.Shared(w)
             streams = {k: store.Stream() for k in ("a", "c")}
@@ -218,6 +219,73 @@ class Tests(unittest.TestCase):
             inverse.audit(self.folder,rep,FakeRPC())
         with self.assertRaisesRegex(ValueError, "test window"):
             inverse.audit(self.folder,dict(rep,label=f"window_{T}_{T+86400}"),FakeRPC())
+
+    def test_excess_rows_are_distinguished_by_signature_and_source(self):
+        good = canonical.identity(row(3, "a"))
+        altered = canonical.identity(dict(row(3, "a"), quote=4))
+        missing = canonical.identity(row(3))
+        live = Counter({good: 2, altered: 1, missing: 1})
+        stats = inverse.measure([row(3, "a")], live, Counter({missing: 2}), Counter(),
+                                False, {good[1]})
+        self.assertEqual(stats["extra"], {"a": 2, "fail": 3})
+        self.assertEqual(stats["duplicate_identity"], {"a": 1})
+        self.assertEqual(stats["different_event"], {"a": 1})
+        self.assertEqual(stats["absent_live_signature"], {"fail": 1})
+        self.assertEqual(stats["absent_recovered_signature"], {"fail": 2})
+
+    def test_draw_uses_only_archived_members_and_authenticated_bounds(self):
+        self.write([1, 2, 3], T, validator.KINDS)
+        self.write([5, 6], T+3600)
+        self.write([10, 11], T+86340, validator.KINDS)
+        self.write([12], T+86400)
+        store.atomic(self.folder/"layout.json",dict(started=T-1,layout="q000-minute-v1"))
+        snap = daily.freeze_inputs(self.folder,DAY,T+90000)
+        info, members = store.read(snap/"intake.json"), store.read(snap/"members.json")
+        self.write([8], T+7200)
+        (self.folder/"backfill").mkdir(exist_ok=True)
+        (self.folder/"backfill/bf3_late.jsonl.gz").write_bytes(b"late batch")
+        live, recovered = inverse.archived_files(self.folder, info, members, [3, 10])
+        self.assertEqual([p.name[5:18] for p in live],
+                         [DAY+"_0000", DAY+"_2359", "20261218_0000"])
+        self.assertEqual(recovered, [])
+        path = self.folder/"index"/(DAY+"_0100.json")
+        store.atomic(path, dict(store.read(path), hi=10))
+        with self.assertRaisesRegex(ValueError, "indexes changed"):
+            inverse.archived_files(self.folder, info, members, [3, 10])
+
+    def test_post_score_audit_checks_exact_slots_and_rejects_unusable_peer_data(self):
+        self.write([1, 2, 3, 4], T)
+        client = FakeRPC()
+        client.calls, client.wire_bytes = 0, 0
+        def block(s):
+            client.fetched.append(s)
+            if s == 2:
+                raise public_rpc.Unavailable("offline")
+            tx = dict(transaction=dict(signatures=["sig1fail"],
+                                       message=dict(accountKeys=[events.PUMP])),
+                      meta=dict(err="failed"))
+            return dict(blockhash="x", transactions=[tx, tx] if s == 4 else [tx])
+        client.block = block
+        per = {"1": {"fail":[1,1]}, "2": {}, "3": {"fail":[1,1]}, "4": {}, "5": "error"}
+        result = inverse.compare(dict(per_block=per), client, {}, list(self.folder.glob("*.gz")), [])
+        self.assertEqual(client.fetched, [1, 2, 3, 4])
+        self.assertEqual(result["blocks"]["checked"], 2)
+        self.assertEqual(result["blocks"]["reference_unavailable"], 1)
+        self.assertEqual(result["blocks"]["second_read_unavailable"], 2)
+        self.assertEqual(result["blocks"]["reference_disagreement"], 1)
+        self.assertEqual(result["counts"]["matched"], {"fail":1})
+        self.assertEqual(result["counts"]["absent_live_signature"], {"fail":1})
+        self.assertNotIn("sig1fail", json.dumps(result))
+
+    def test_post_score_audit_refuses_unverified_or_same_provider_reports(self):
+        with self.assertRaises(FileNotFoundError):
+            inverse.audit_day(self.folder, DAY)
+        peer = "solana-rpc.publicnode.com"
+        for reader in [peer, None, "unknown.invalid"]:
+            info = dict(reader=reader, frame=dict(peer=peer))
+            with patch.object(inverse, "verify_archive", return_value=(info, {}, {})):
+                with self.assertRaisesRegex(ValueError, "independent"):
+                    inverse.audit_day(self.folder, DAY)
 
     def test_nontrade_identity_ignores_transport_fields(self):
         event = dict(k="pool", s=2, g="tx", bmint="mint", pool="pool")
@@ -371,6 +439,94 @@ class Tests(unittest.TestCase):
         store.atomic(snapshot/"reader.json", {"endpoint":"https://other.invalid"})
         with self.assertRaisesRegex(ValueError, "unexpected validation endpoint"):
             daily.daily(self.folder,DAY,T+90010)
+
+    def test_preserved_range_is_complete_ordered_bound_to_day_and_inventory(self):
+        info = dict(day=DAY, window=[T, T+86400], inventory_sha256="digest")
+        frame = dict(day=DAY, start=2, end=8, slots=[2, 3, 7, 8],
+                     peer="solana-rpc.publicnode.com", observed_utc=T+86401, inventory="digest")
+        with patch.object(transport.time, "time", return_value=T+90000):
+            transport.check_frame(frame, info)
+            for change in ({"slots":[2, 3, 2]}, {"slots":[2, 7, 6]}, {"slots":[2, 9]},
+                           {"peer":"other"}, {"observed_utc":T}, {"inventory":"wrong"}):
+                with self.assertRaises(ValueError):
+                    transport.check_frame(dict(frame, **change), info)
+            src = self.folder / "saved.json"
+            store.atomic(src, frame)
+            with self.assertRaisesRegex(ValueError, "scored"):
+                transport.saved_frame(self.folder, self.folder, info, src, scored=True)
+            frozen, meta = transport.saved_frame(self.folder, self.folder, info, src, scored=False)
+            self.assertEqual(meta["frame_sha256"], store.sha(src))
+            self.assertEqual(transport.subset(frozen, 3, 7), [3, 7])
+            with self.assertRaisesRegex(ValueError, "outside"):
+                transport.subset(frozen, 1, 3)
+            self.assertEqual(transport.saved_frame(self.folder, self.folder, info, None, True),
+                             (frozen, meta))
+            store.atomic(src, dict(frame, slots=[2, 3, 8]))
+            with self.assertRaisesRegex(ValueError, "conflicting"):
+                transport.saved_frame(self.folder, self.folder, info, src, scored=False)
+
+    def test_relay_refuses_writes_nonfinal_and_out_of_frame(self):
+        relay = transport.Relay(dict(start=3, end=6, slots=[3, 5, 6]))
+        def request(method, params):
+            return relay.request(store.dumps(dict(id=1, jsonrpc="2.0", method=method, params=params)))
+        with patch.object(relay,"fetch") as fetch:
+            for method, params in [("sendTransaction", ["test"]), ("getBlock", [4, transport.OPTIONS]),
+                                   ("getBlock", [5, dict(transport.OPTIONS, commitment="confirmed")]),
+                                   ("getBlocks", [1, 6, {"commitment":"finalized"}])]:
+                with self.assertRaises(ValueError):
+                    request(method,params)
+            fetch.assert_not_called()
+            code, body = request("getBlocks", [3, 5, {"commitment":"finalized"}])
+            self.assertEqual((code, json.loads(body)["result"]), (200, [3,5]))
+            error = b'{"jsonrpc":"2.0","id":1,"error":{"code":-32009}}'
+            fetch.return_value = (200,error)
+            self.assertEqual(request("getBlock", [5, transport.OPTIONS]), (200,error))
+
+    def test_preserved_frame_compares_every_slot_even_outside_draw(self):
+        client = FakeRPC()
+        slots = list(range(1, 1001))
+        draw = random.Random(DAY+"-random").sample(slots, 300)
+        rep = dict(slot_range=[1,1000], per_block={str(s): {} for s in draw},
+                   produced_slots=len(slots), label=DAY, window=[T,T+86400])
+        preserved = dict(start=1, end=1000, slots=[s for s in slots if s != next(
+            i for i in range(1,1001) if i not in draw)])
+        with self.assertRaisesRegex(ValueError, "full preserved slot list"):
+            daily.corroborate_frame(rep, client, preserved)
+
+    def test_late_unmodified_validator_keeps_small_failed_draw_and_rpc_error(self):
+        self.write([1],T,validator.KINDS)
+        self.write([4],T+86340,validator.KINDS)
+        store.atomic(self.folder/"layout.json",dict(started=T-1,layout="q000-minute-v1"))
+        (self.folder/"recorder_log.txt").write_text(
+            "2026-12-17T00:00:00+00:00 start pump_recorder v3.1 2026-12-17\n")
+        snap = daily.freeze_inputs(self.folder, DAY, T+90000)
+        frame = self.folder / "captured.json"
+        store.atomic(frame, dict(peer="solana-rpc.publicnode.com", day=DAY,
+            inventory=store.sha(snap/"members.json"), observed_utc=T+86490,
+            start=1, end=4, slots=[1,2,3,4]))
+        peer = FakeRPC()
+        peer.peer = "api.mainnet-beta.solana.com"
+        peer.call = lambda m,p: T if p[0] == 1 else T+86399
+        fetched = []
+        def block(relay, body):
+            slot = json.loads(body)["params"][0]
+            fetched.append(slot)
+            if slot == 3:
+                return 200, b'{"jsonrpc":"2.0","id":1,"error":{"code":-32009}}'
+            tx = dict(meta=dict(err="failed"), transaction=dict(
+                signatures=[f"sig{slot}fail"], message=dict(accountKeys=[events.PUMP])))
+            return 200, store.dumps(dict(jsonrpc="2.0", id=1, result=dict(transactions=[tx])))
+        with patch.object(transport.Relay, "fetch", block), patch.object(
+                daily, "Client", return_value=peer), patch.object(transport.time, "time", return_value=T+90000):
+            daily.daily(self.folder, DAY, T+90000, frame)
+            daily.daily(self.folder, DAY, T+90001)
+            info, report, _ = daily.verify_archive(self.folder, DAY)
+        self.assertEqual(fetched, [1,2,3,4])
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["per_block"]["3"], "unavailable")
+        self.assertEqual(info["block_reader"], peer.peer)
+        self.assertNotEqual(info["reader"], peer.peer)
+        self.assertEqual(info["frame_sha256"], store.sha(frame))
 
     def test_independent_reader_for_frame_and_legacy_report(self):
         self.assertEqual(daily.validation_endpoint(self.folder, scored=True), daily.MAINNET)

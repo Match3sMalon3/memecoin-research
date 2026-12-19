@@ -159,6 +159,68 @@ command without `--verify-only`. Never delete a report or snapshot to
 change an outcome. If a timer was missed, record the gap. Do not
 retroactively choose a better sample.
 
+### When the block retention window is too short
+
+The two local file scans can take hours. Check the oldest available
+slot before resuming a delayed job. A provider can return a complete
+`getBlocks` list and prune the oldest blocks before the reader needs
+them. Preserve the full finalized list **before any draw** if that risk
+is present. Use only the original frozen snapshot. Never interrupt a
+sampled run to change providers or attach a frame to an issued score.
+
+For a pending unscored day, while the public reader still has the range,
+run this from the installed release with `day` and `data` set as above.
+It reads index bounds and slot metadata only.
+
+```sh
+PYTHONPATH=recorder:validation venv/bin/python - "$data" "$day" <<'PY'
+import sys, time
+from pathlib import Path
+from public_rpc import Client, DEFAULT
+from q000_store import atomic, read, sha
+from q000_transport import check_frame
+root, day = Path(sys.argv[1]), sys.argv[2]
+snap = root / "daily_inputs" / day
+info = read(snap / "intake.json")
+target = root / ("frame-" + day + ".json")
+if target.exists() or any((p / "validation" / (day + ".json")).exists() for p in (root, snap)):
+    raise SystemExit("existing frame or report")
+if sha(snap / "members.json") != info["inventory_sha256"]:
+    raise SystemExit("changed inventory")
+indexes = [read(root / "index" / (p.name[5:18] + ".json"))
+           for p in snap.glob("rec3_" + day + "_????.jsonl.gz")]
+lo, hi = min(d["lo"] for d in indexes), max(d["hi"] for d in indexes)
+client = Client(DEFAULT, interval=2.5)
+now = int(time.time())
+slots = client.produced(lo, hi)
+times = [client.call("getBlockTime", [s]) for s in (slots[0], slots[-1])]
+frame = dict(peer=client.peer, start=lo, end=hi, observed_utc=now, day=day,
+             inventory=info["inventory_sha256"], times=times, slots=slots)
+check_frame(frame, info)
+atomic(target, frame)
+print(sha(target), len(slots), times)
+PY
+venv/bin/python validation/q000_daily.py "$data" --day "$day" \
+  --saved-frame "$data/frame-$day.json"
+```
+
+The wrapper binds the list to the day's inventory, keeps a copy under
+`audit/frames/` and records its digest before launching the original
+validator. A temporary loopback service answers just two requests from
+the reference reader. It returns the preserved slots for the requested
+inclusive range and forwards full finalized block requests to Solana
+mainnet. No transaction or RPC error is synthesized or edited. The
+service ends with the reader. The original retry policy, sample seeds
+and block counts still apply. On interruption, resume on the same
+snapshot. Its saved route is retained.
+
+Each slot of a preserved range used for scoring must agree with the
+other provider's paged response before publication. Check `reader`
+for the slot list provider and `block_reader` for any separate provider
+of full blocks. Archive verification also replays the draw from that
+list. On a delayed run the second content check below may report blocks
+already pruned from the shorter history. Keep those omissions visible.
+
 `q000_results.json` is the original summary as of its latest report.
 `q000_status.json` also records the latest audit date. A later day without
 a report sets the current streak to zero. At least 300 random produced
@@ -168,6 +230,37 @@ on seven consecutive UTC days. Reconnect blocks are diagnostic. The
 unchanged cycle has a 21-day, three-fix budget. The log supplies recorder
 versions. Keep evidence for every failure. Cycle close and subsequent work
 still follow the queue and harness.
+
+## Check finalized block contents after the score
+
+For a verified day, an optional read-only audit reuses its exact 300
+random slots, intake inventory and log prefix. Run it separately from
+the scheduled jobs. A window report cannot substitute for a verified day.
+
+```sh
+cd /opt/pump/current
+data=/var/lib/pump/rec3
+day=YYYYMMDD  # replace with a verified UTC date
+nice -n 15 venv/bin/python validation/q000_window_audit.py \
+  --verified-day "$data/validation/$day.json"
+```
+
+The command verifies the archived files and indexes locally before
+reading blocks from the other full-block provider. It
+ignores subsequent recovery files. It matches within each slot, checks
+normalized payloads and reports excess events by source when the
+signature is absent from the finalized slot. Other extra rows can be
+duplicate copies or different events under a known signature. Counts
+refer to **rows**, which may share a signature. The diagnostic never
+writes the recording, a new draw or a replacement score.
+
+Read `blocks.checked`, unavailable counts and `reference_disagreement`
+before interpreting the totals. An incomplete or disagreeing comparison
+exits nonzero. Even when the two sources agree, the count of extra rows
+can be positive. An absent signature in a block does not establish that
+it never finalized elsewhere. Fee and outcome attribution need separate
+transaction evidence. The check shares the registered event schemas
+and cannot detect every decoder error.
 
 ## Separate development checks
 

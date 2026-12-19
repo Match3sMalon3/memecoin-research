@@ -26,10 +26,10 @@ sys.path.insert(0, str(ROOT / "validation"))
 import validate_blocks as V
 from q000_store import atomic, check_space, read, sha, utc
 from public_rpc import Client, DEFAULT, Unavailable
+from q000_transport import MAINNET, check_frame, reader_url, saved_frame, subset
 
 CYCLE_SHA = "75994e3e71168e196052921970b7b23de64413101408f986c49bb452948bd0b9"
 SPEC_SHA = "f051a53333bb6c83c9d241f9b030ec575c560226fe16691eb0bdabba03bf07df"
-MAINNET = "https://api.mainnet-beta.solana.com"
 FRAME_PAGE = 5_000
 
 
@@ -164,7 +164,7 @@ def validation_endpoint(snapshot, scored):
     return endpoint
 
 
-def corroborate_frame(rep, client):
+def corroborate_frame(rep, client, preserved=None):
     """Check the sample against the other endpoint's finalized slots and block times.
 
     The official sampler uses receipt time. Record chain time separately so a
@@ -178,6 +178,8 @@ def corroborate_frame(rep, client):
         slots.extend(client.produced(start, min(start + FRAME_PAGE - 1, hi)))
     if not slots:
         raise ValueError("empty finalized frame")
+    if preserved is not None and slots != subset(preserved, lo, hi):
+        raise ValueError("peer disagrees with the full preserved slot list")
     expected = sorted(random.Random(rep["label"] + "-random").sample(slots, min(300, len(slots))))
     if len(slots) != rep["produced_slots"] or expected != sorted(map(int, rep["per_block"])):
         raise ValueError("second endpoint does not corroborate the sample frame")
@@ -189,7 +191,7 @@ def corroborate_frame(rep, client):
                 checked_produced_slots=len(slots), page_slots=FRAME_PAGE)
 
 
-def corroborate(rep, reader=MAINNET):
+def corroborate(rep, reader=MAINNET, preserved=None):
     """Retry an unavailable peer, never the validator or a differing frame."""
     client = Client(MAINNET if reader == DEFAULT else DEFAULT)
     if client.peer == urlsplit(reader).hostname:
@@ -198,7 +200,7 @@ def corroborate(rep, reader=MAINNET):
         if delay:
             time.sleep(delay)
         try:
-            return corroborate_frame(rep, client)
+            return corroborate_frame(rep, client, preserved)
         except Unavailable:
             if delay == 300:
                 raise
@@ -244,6 +246,7 @@ def check_view(folder, info, inventory, *, frozen=False):
             raise ValueError("recorder log prefix changed")
         if frozen and src.read(1):
             raise ValueError("frozen log grew")
+    return members
 
 
 def verify_archive(folder, day):
@@ -255,9 +258,20 @@ def verify_archive(folder, day):
     if (info["day"] != day or not info.get("verified") or not info["eligible"] or
             sha(report) != info["report_sha256"]):
         raise ValueError("no verified report with this digest")
-    verify_report(read(report), day)
-    check_view(folder, info, folder / "audit" / "inputs" / f"{day}.json")
-    print(day, "source members, log prefix and report agree with the audit")
+    rep = read(report)
+    verify_report(rep, day)
+    if "frame_sha256" in info:
+        path = folder / "audit" / "frames" / f"{day}.json"
+        if sha(path) != info["frame_sha256"]:
+            raise ValueError("archived frame changed")
+        frame = read(path)
+        check_frame(frame, info)
+        slots = subset(frame, *rep["slot_range"])
+        expected = random.Random(day + "-random").sample(slots, min(300, len(slots)))
+        if len(slots) != rep["produced_slots"] or sorted(expected) != sorted(map(int, rep["per_block"])):
+            raise ValueError("sample disagrees with archived frame")
+    members = check_view(folder, info, folder / "audit" / "inputs" / f"{day}.json")
+    return info, rep, members
 
 
 def freeze_inputs(folder, day, now):
@@ -301,7 +315,7 @@ def freeze_inputs(folder, day, now):
     return snapshot
 
 
-def daily(folder, day, now):
+def daily(folder, day, now, frame_path=None):
     verify_code()
     start, end = bounds(day)
     if now < end + 1200:
@@ -341,16 +355,22 @@ def daily(folder, day, now):
             pending = snapshot / "validation" / f"{day}.json"
             scored = pending.exists() or report.exists()
             reader = validation_endpoint(snapshot, scored)
+            preserved, transport = saved_frame(folder, snapshot, info, frame_path, scored)
             if not scored:
-                print(f"{day} running registered validator via {urlsplit(reader).hostname}", flush=True)
-                subprocess.run([sys.executable, str(ROOT / "validation/validate_blocks.py"),
-                                str(snapshot), "--day", day], check=True,
-                               env=dict(os.environ, SOLANA_RPC_HTTP=reader))
+                source = urlsplit(reader).hostname
+                print(f"{day} registered validator: slots {source}, blocks "
+                      f"{transport.get('block_reader', source)}", flush=True)
+                with reader_url(reader, preserved) as url:
+                    env = dict(os.environ, SOLANA_RPC_HTTP=url)
+                    if preserved is not None:
+                        env["no_proxy"] = "127.0.0.1"
+                    subprocess.run([sys.executable, str(ROOT / "validation/validate_blocks.py"),
+                                    str(snapshot), "--day", day], check=True, env=env)
             result = report if report.exists() else pending
             rep = read(result)
             verify_report(rep, day)
-            frame = corroborate(rep, reader)
-            info.update(verified=True, reader=urlsplit(reader).hostname, frame=frame,
+            frame = corroborate(rep, reader, preserved)
+            info.update(transport, verified=True, reader=urlsplit(reader).hostname, frame=frame,
                         report_sha256=sha(result), verified_at=int(time.time()))
             archived = folder / "audit" / "inputs" / f"{day}.json"
             archived.parent.mkdir(exist_ok=True)
@@ -373,8 +393,13 @@ if __name__ == "__main__":
     yesterday = datetime.now(timezone.utc) - timedelta(days=1)
     ap.add_argument("--day", default=yesterday.strftime("%Y%m%d"))
     ap.add_argument("--verify-only", action="store_true", help="recheck a published day locally")
+    ap.add_argument("--saved-frame", type=Path,
+                    help="delayed run only: original full finalized range, captured before pruning")
     args = ap.parse_args()
+    if args.verify_only and args.saved_frame:
+        ap.error("verification never attaches a frame")
     if args.verify_only:
         verify_archive(args.folder, args.day)
+        print(args.day, "source members, log prefix and report agree with the audit")
     else:
-        daily(args.folder, args.day, time.time())
+        daily(args.folder, args.day, time.time(), args.saved_frame)

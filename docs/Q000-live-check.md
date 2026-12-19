@@ -148,3 +148,20 @@ requests. Both recovery and the registered reader now use PublicNode.
 Verify actual block contents at the other endpoint separately. This
 transport change does not alter the collector version or a registered
 file. The interrupted attempt contributes no score.
+
+The 07:49 UTC retry revealed a separate retention constraint. At 08:03
+the reader's first available slot was only about 19,000 slots before
+the first indexed slot. Both file scans could not be completed within
+that margin. Before any sampling, the operator preserved the entire
+finalized range and stopped just the validation job. At that point it
+was still scanning the 03:48 UTC member. The process had read about
+1.47 GB, less than the 7.37 GB of day files needed for its first pass.
+No report existed. Capture continued on the same process.
+
+The preserved list contains 397,303 produced slots and has SHA-256
+`ace246ef3f43644f7fdab2936e28f00fb037cfbf84b333205fa49eb0c97c9323`.
+The unmodified reader retrieved that list and a full block at the
+lower edge in a transport check. At 08:12 UTC validation resumed with
+the original inventory, this PublicNode list, and archival mainnet
+block reads. The wrapper requires agreement on the entire slot list
+before admission. See [the delayed-run procedure](Q000-operations.md#when-the-block-retention-window-is-too-short).
