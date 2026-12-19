@@ -110,6 +110,16 @@ Only 30,812 of 37,363 pairs had two distinct live timestamps. The
 many pairs, and a busy pool can dominate the counts. A historical
 replay needs to keep both transaction position and observation time.
 
+For those pilot blocks, a separate Solana mainnet read agreed with
+the native archive on all the timing, pair-order and fee category
+totals. Of 17,247 reference trades, 12,308 had a receipt in the first
+five seconds from the reported block time, 2,799 more after five and
+through 15 seconds, and 857 more after 15 and through 60 seconds.
+The remaining 1,283 came from recovery. Revealing the entire ledger
+after a fixed five-second delay would have made 4,939 trades visible
+earlier than the recorder's evidence supports. Block times are
+estimates, and these observations concern only this pilot.
+
 Each of the 39,268 failed transactions had a nonzero fee and an equal
 debit to its fee payer. The status records showed a venue invocation
 in 5,194 cases. Another 7,598 declared a direct venue instruction
@@ -307,3 +317,50 @@ The verified audit SHA-256 is
 `ad8388fa8ad9b6ac22173b82bc11056a1a4ec7905a4f75fb3d9894508678bc57`.
 The startup fragment on 17 December remains excluded. A seven-day
 pass is possible no earlier than the check of 24 December on 25 December.
+
+A separate integer-weight calculation reproduced the registered interval
+endpoints and decision for all three kinds. The archived ledger contained
+2,347 original batch receipts, including 77 with no new rows. For the
+full day, all 59,750 distinct slots marked for truncated logs occurred
+in those receipts. Of those slots, 20,055 received additional rows.
+This says that each flagged slot was checked, without attributing a
+specific repair to a particular log. Some truncation occurred in 1,439
+of 1,440 minutes. That includes all 164 minutes with an unknown event
+identifier. The co-occurrence alone does not explain the 168 unknowns.
+
+### The 20 missing failures
+
+After scoring, a diagnostic used the seven affected blocks and the
+original frozen inventory. None of the 20 missing signatures occurred
+anywhere in the 3,799 input members, including adjacent minutes. Each
+of these blocks had a slot witness on both programs and no truncation
+marker. None had been selected for recovery.
+
+In these blocks all 488 failures delivered live had an instruction error
+and execution logs. All 20 absent failures had the account-loading error
+`MaxLoadedAccountsDataSizeExceeded`, zero compute units, null logs and
+null inner instructions. In all 508 cases, a positive fee equaled the
+fee payer's balance decrease.
+
+[Solana's transaction pipeline](https://solana.com/developers/docs/core/transactions/transaction-pipeline)
+can charge a fee before account loading fails. In Agave, a
+[fee-only result lacks execution details](https://github.com/anza-xyz/agave/blob/master/svm/src/transaction_processing_result.rs#L77-L88)
+and the [log collector requires them](https://github.com/anza-xyz/agave/blob/master/runtime/src/bank.rs#L4061-L4108).
+This is a structural limit of log-based observation. A continuous
+subscription cannot prove a complete fee history. The seven blocks
+were selected for having a deficit. Do not extrapolate their failure
+mix to a full day or assign the costs to a particular strategy.
+
+An additional read of **all 300** original random blocks, using the same
+mainnet source as the registered full-block reads, gave this breakdown.
+The 28,248 payer debits all equaled the respective positive network fees.
+
+| Failure in the finalized block | Live | Recovery only | Absent | Total |
+|---|---:|---:|---:|---:|
+| Instruction error with execution logs | 27,933 | 289 | 0 | 28,222 |
+| Account data limit, zero compute and null execution records | 0 | 6 | 20 | 26 |
+
+Thus the existing checks recovered 6 of 26 in the second row. The overall
+failure match rate was 99.93%. The small subgroup has a different
+observation mechanism. Reconcile charged failures against an additional
+source before using the data for economics. No repair used this sample.

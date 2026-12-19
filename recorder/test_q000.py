@@ -304,6 +304,37 @@ class Tests(unittest.TestCase):
         self.assertEqual(counts,{"failures":1,"invocation_evidence":1})
         self.assertNotIn(events.AMM, json.dumps(counts))
 
+    def test_fee_only_failures_can_be_recovered_or_absent_even_with_other_live_rows(self):
+        meta = dict(err="MaxLoadedAccountsDataSizeExceeded", logMessages=None, innerInstructions=None,
+                    computeUnitsConsumed=0, fee=7, preBalances=[10, 5], postBalances=[3, 5])
+        def transaction(i, **changes):
+            return dict(transaction=dict(signatures=[str(i)], message=dict(accountKeys=["payer",events.PUMP])),
+                        meta=dict(meta, **changes))
+        txs = [transaction(0, err={"InstructionError":[0,"failure"]}, logMessages=["log"]),
+               transaction(1), transaction(2), transaction(3, postBalances=[10,5])]
+        rows = list(canonical.block_rows(2, dict(blockhash="x", transactions=txs)))
+        live = Counter({("fail","0"):1})
+        repaired = Counter({("fail","0"):1, ("fail","1"):1})
+        groups = inverse.failure_delivery(rows,txs,live,repaired)
+        self.assertEqual(groups["live"], {"failures":1})
+        self.assertEqual(groups["recovery_only"], dict(failures=1, logs_null=1, account_data_limit=1,
+                         limit_no_execution_details=1, limit_no_execution_debit_verified=1))
+        self.assertEqual(groups["missing"], dict(failures=2, logs_null=2, account_data_limit=2,
+                         limit_no_execution_details=2, limit_no_execution_debit_verified=1))
+        self.assertNotIn("payer", json.dumps(groups))
+
+    def test_missing_fields_and_false_are_not_evidence_of_zero_compute(self):
+        meta = dict(err="MaxLoadedAccountsDataSizeExceeded",logMessages=None,innerInstructions=None,
+                    computeUnitsConsumed=0)
+        cases = [dict(meta, computeUnitsConsumed=False),dict(meta, logMessages=[]),dict(meta,innerInstructions=[])]
+        cases += [{k:v for k,v in meta.items() if k!=excluded}
+                  for excluded in ("logMessages","innerInstructions","computeUnitsConsumed")]
+        for status in cases:
+            result = inverse.failure_delivery([dict(k="fail",pos=0,g="x")],[dict(meta=status)],{},{})
+            self.assertEqual(result["missing"]["account_data_limit"],1)
+            self.assertNotIn("limit_no_execution_details",result["missing"])
+            self.assertEqual(result["missing"]["logs_unspecified"],int("logMessages" not in status))
+
     def test_window_diagnostic_refuses_daily_data_and_fresh_draws(self):
         rep = dict(label=DAY, window=[T,T+86400], per_block={}, tool=validator.VERSION)
         with self.assertRaisesRegex(ValueError, "test window"):
@@ -368,6 +399,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["counts"]["absent_live_signature"], {"fail":1})
         self.assertEqual(result["availability"], {"fail":{"no_block_time":1, "missing":1}})
         self.assertEqual(result["failed"], {"failures":2, "indeterminate":2})
+        self.assertEqual(result["failure_delivery"],
+                         {k:dict(failures=1, logs_unspecified=1) for k in ("live","missing")})
         self.assertNotIn("sig1fail", json.dumps(result))
 
     def test_post_score_audit_refuses_unverified_or_same_provider_reports(self):

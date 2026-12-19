@@ -358,6 +358,19 @@ For a fee comparison, inspect `fee_known`, `payer_checked` and
 None of these counts can identify a particular trade or customer. Keep
 the network cost and the attribution decision separate.
 
+`failure_delivery` splits those same reference failures by first
+available evidence in the finalized slot. The groups are `live`,
+`recovery_only` and `missing`. `logs_null` requires an explicit null,
+while `logs_unspecified` counts missing fields. `account_data_limit`
+counts `MaxLoadedAccountsDataSizeExceeded` errors. Within that subset,
+`limit_no_execution_details` requires zero compute units and explicit
+nulls for both the logs and inner instructions. Of those transactions,
+`limit_no_execution_debit_verified` counts a strictly positive fee and
+an equal payer debit. Solana can [charge a fee during account loading](https://solana.com/developers/docs/core/transactions/transaction-pipeline)
+before any instruction executes. A continuous log subscription alone
+cannot establish that such charges were absent. This diagnostic never
+adds rows or changes a score.
+
 ## Separate development checks
 
 Use a development directory. These commands are optional, read public

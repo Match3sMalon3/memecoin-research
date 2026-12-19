@@ -203,6 +203,39 @@ def failed_transactions(rows, transactions):
     return result
 
 
+def failure_delivery(rows, transactions, live, recovered):
+    """Partition finalized failures by same-slot delivery, including fee-only errors.
+
+    compare() has already rejected duplicate transaction signatures. A
+    recovered duplicate cannot take precedence over a live observation.
+    """
+    groups = defaultdict(Counter)
+    for row in rows:
+        if row["k"] != "fail":
+            continue
+        key = canonical.identity(row)
+        source = "live" if live.get(key) else "recovery_only" if recovered.get(key) else "missing"
+        counts = groups[source]
+        counts["failures"] += 1
+        tx = transactions[row["pos"]]
+        meta = tx["meta"]
+        if "logMessages" not in meta:
+            counts["logs_unspecified"] += 1
+        elif meta["logMessages"] is None:
+            counts["logs_null"] += 1
+        if meta.get("err") != "MaxLoadedAccountsDataSizeExceeded":
+            continue
+        counts["account_data_limit"] += 1
+        units = meta.get("computeUnitsConsumed")
+        if (type(units) is int and units == 0 and meta.get("logMessages", []) is None
+                and meta.get("innerInstructions", []) is None):
+            counts["limit_no_execution_details"] += 1
+            evidence = failure_evidence(canonical.accounts(tx), tx["transaction"]["message"], meta)
+            if evidence["fee_nonzero"] and evidence["payer_debit_equals_network_fee"]:
+                counts["limit_no_execution_debit_verified"] += 1
+    return groups
+
+
 def measure(rows, live, recovered, details, truncated, signatures=None):
     need = Counter(canonical.identity(r) for r in rows)
     all_rows = live + recovered
@@ -302,6 +335,7 @@ def compare(report, client, frame, included, batches):
     timing = defaultdict(Counter)
     order = defaultdict(Counter)
     failures = Counter()
+    delivery = defaultdict(Counter)
     blocks = Counter()
     anomalies = Counter()
     for s in sorted(wanted):
@@ -326,6 +360,8 @@ def compare(report, client, frame, included, batches):
         for kind, counts in receipt_order(rows, receipts.get(s, {})).items():
             order[kind].update(counts)
         failures.update(failed_transactions(rows, block["transactions"]))
+        for source, counts in failure_delivery(rows, block["transactions"], live[s], recovered[s]).items():
+            delivery[source].update(counts)
         for key, by_kind in metrics.items():
             totals[key].update(by_kind)
             if by_kind:
@@ -337,6 +373,7 @@ def compare(report, client, frame, included, batches):
                 blocks["reference_disagreement"] += 1
                 break
     return dict(frame=frame, peer=client.peer, blocks=dict(blocks), counts=dict(totals),
+                failure_delivery=dict(delivery),
                 availability=dict(timing), receipt_order=dict(order), failed=dict(failures), unknown=dict(anomalies),
                 rpc_requests=client.calls, wire_bytes=client.wire_bytes)
 
