@@ -333,6 +333,24 @@ These four counts sum to `pairs`. Only groups with two or more positions
 contribute. A busy market in one block can contribute many pairs. Pairs
 are dependent and should not be treated as independent observations.
 
+The `failed` section describes **reference transactions** irrespective
+of whether they arrived live. The registered filter includes failures
+that list a program address. Use the following mutually exclusive groups.
+
+* `invocation_evidence` means an inner instruction targeted a venue or
+  the runtime logged a venue invocation. This can include non-trade calls.
+* `indeterminate` means positive evidence was absent and the logs or
+  instructions were unavailable, truncated or malformed.
+* `planned_only` means a direct venue instruction was in the message
+  without a recorded invocation.
+* `account_reference_only` means the address was present with none of
+  the above evidence. A router could have failed before calling a venue.
+
+For a fee comparison, inspect `fee_known`, `payer_checked` and
+`payer_debit_equals_network_fee` separately. A missing balance is unknown.
+None of these counts can identify a particular trade or customer. Keep
+the network cost and the attribution decision separate.
+
 ## Separate development checks
 
 Use a development directory. These commands are optional, read public

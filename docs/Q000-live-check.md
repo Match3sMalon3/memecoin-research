@@ -91,6 +91,34 @@ comparison above covers its random stratum.
   even if no venue instruction name is visible. Keep the transaction
   identity and reconcile the fee separately.
 
+### What the 300 pilot blocks can tell a replay
+
+A follow-up native read used the same pilot sample. Within each slot,
+group distinct transactions by curve mint or PumpSwap pool. Compare
+their finalized positions with the first local receipt of a matching
+event in that group. A recovery record has no live time.
+
+| Market | All pairs | Strict agreement | Reversed | Same millisecond | Untimed |
+|---|---:|---:|---:|---:|---:|
+| Curve | 4,259 | 3,745 | 3 | 162 | 349 |
+| PumpSwap | 33,104 | 27,034 | 30 | 368 | 5,672 |
+
+Only 30,812 of 37,363 pairs had two distinct live timestamps. The
+33 reversals apply to that subset. Transactions can contribute to
+many pairs, and a busy pool can dominate the counts. A historical
+replay needs to keep both transaction position and observation time.
+
+Each of the 39,268 failed transactions had a nonzero fee and an equal
+debit to its fee payer. The status records showed a venue invocation
+in 5,194 cases. Another 7,598 declared a direct venue instruction
+without a recorded invocation. The other 26,476 listed at least one
+venue address without either form of evidence. No log truncation or
+missing inner-instruction or log flag was observed on these failures.
+An early failure in a router could prevent a call. Even a recorded
+invocation can be unrelated to a buy or sell. Preserve the fees without
+assigning all of them to a particular strategy. These are post-score
+diagnostics and have no effect on completeness.
+
 ### Where the extra rows came from
 
 In a subsequent diagnostic, both endpoints lacked the reported signatures

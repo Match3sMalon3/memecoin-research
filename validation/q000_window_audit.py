@@ -25,6 +25,8 @@ import validate_blocks as V
 
 # The methods of obtaining these fields differ between logs and instructions.
 TRANSPORT = {"pos", "r", "src", "live", "n", "ix", "p"}
+VENUES = {canonical.E.PUMP, canonical.E.AMM}
+INVOCATIONS = tuple(f"Program {program} invoke [" for program in VENUES)
 
 
 def exact(row):
@@ -143,6 +145,64 @@ def receipt_order(rows, receipts):
     return result
 
 
+def failure_evidence(keys, message, meta):
+    """Describe one finalized failure already selected by the registered account filter.
+
+    An address can be supplied to a router which fails before calling a
+    venue. No category establishes the trader, side, asset or trade intent.
+    """
+    out = Counter(failures=1)
+    fee = meta.get("fee")
+    pre, post = meta.get("preBalances"), meta.get("postBalances")
+    if type(fee) is int and fee >= 0:
+        out["fee_known"] += 1
+        if fee:
+            out["fee_nonzero"] += 1
+        if (isinstance(pre, list) and isinstance(post, list) and len(pre) == len(post) == len(keys)
+                and pre and type(pre[0]) is int and type(post[0]) is int):
+            out["payer_checked"] += 1
+            if pre[0] - post[0] == fee:
+                out["payer_debit_equals_network_fee"] += 1
+
+    def targets(instructions):
+        if not isinstance(instructions, list):
+            return None
+        seen = False
+        for ix in instructions:
+            index = ix.get("programIdIndex") if isinstance(ix, dict) else None
+            if type(index) is not int or not 0 <= index < len(keys) or not isinstance(keys[index], str):
+                return None
+            seen |= keys[index] in VENUES
+        return seen
+
+    outer = targets(message.get("instructions"))
+    groups = meta.get("innerInstructions")
+    inner = ([targets(g.get("instructions")) if isinstance(g, dict) else None for g in groups]
+             if isinstance(groups, list) else [None])
+    logs = meta.get("logMessages")
+    usable = isinstance(logs, list) and all(isinstance(line, str) for line in logs)
+    invoked = usable and any(line.startswith(INVOCATIONS) for line in logs)
+    truncated = usable and any(line.startswith("Log truncated") for line in logs)
+    if invoked or True in inner:
+        out["invocation_evidence"] += 1
+    elif outer is None or None in inner or not usable or truncated:
+        out["indeterminate"] += 1
+    elif outer:
+        out["planned_only"] += 1
+    else:
+        out["account_reference_only"] += 1
+    return out
+
+
+def failed_transactions(rows, transactions):
+    result = Counter()
+    for row in rows:
+        if row["k"] == "fail":
+            tx = transactions[row["pos"]]
+            result.update(failure_evidence(canonical.accounts(tx), tx["transaction"]["message"], tx["meta"]))
+    return result
+
+
 def measure(rows, live, recovered, details, truncated, signatures=None):
     need = Counter(canonical.identity(r) for r in rows)
     all_rows = live + recovered
@@ -241,6 +301,7 @@ def compare(report, client, frame, included, batches):
     totals = defaultdict(Counter)
     timing = defaultdict(Counter)
     order = defaultdict(Counter)
+    failures = Counter()
     blocks = Counter()
     anomalies = Counter()
     for s in sorted(wanted):
@@ -264,6 +325,7 @@ def compare(report, client, frame, included, batches):
             timing[kind].update(buckets)
         for kind, counts in receipt_order(rows, receipts.get(s, {})).items():
             order[kind].update(counts)
+        failures.update(failed_transactions(rows, block["transactions"]))
         for key, by_kind in metrics.items():
             totals[key].update(by_kind)
             if by_kind:
@@ -275,7 +337,7 @@ def compare(report, client, frame, included, batches):
                 blocks["reference_disagreement"] += 1
                 break
     return dict(frame=frame, peer=client.peer, blocks=dict(blocks), counts=dict(totals),
-                availability=dict(timing), receipt_order=dict(order), unknown=dict(anomalies),
+                availability=dict(timing), receipt_order=dict(order), failed=dict(failures), unknown=dict(anomalies),
                 rpc_requests=client.calls, wire_bytes=client.wire_bytes)
 
 

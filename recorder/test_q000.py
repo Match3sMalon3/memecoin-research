@@ -267,6 +267,43 @@ class Tests(unittest.TestCase):
         self.assertEqual(inverse.receipt_order(rows,receipts), {"c":{"pairs":1,"groups":1,"ordered":1}})
         self.assertEqual(inverse.receipt_order(rows,{}), {"c":{"pairs":1,"groups":1,"untimed":1}})
 
+    def test_fee_and_invocation_evidence_are_separate(self):
+        keys = ["payer", "router", events.PUMP]
+        router = dict(instructions=[dict(programIdIndex=1)])
+        venue = dict(instructions=[dict(programIdIndex=2)])
+        meta = dict(err="failed", fee=5000, preBalances=[8000,1,1], postBalances=[3000,1,1],
+                    innerInstructions=[], logMessages=["Program log: Program "+events.PUMP+" invoke [2]"])
+        tests = [(router, meta, "account_reference_only"), (venue, meta, "planned_only"),
+                 (router, dict(meta,innerInstructions=[venue]), "invocation_evidence"),
+                 (venue, dict(meta,logMessages=[f"Program {events.PUMP} invoke [1]"]), "invocation_evidence")]
+        for msg, status, group in tests:
+            found = inverse.failure_evidence(keys,msg,status)
+            self.assertEqual(found, {"failures":1, "fee_known":1, "fee_nonzero":1, "payer_checked":1,
+                                     "payer_debit_equals_network_fee":1, group:1})
+
+    def test_missing_or_malformed_failure_fields_stay_unknown(self):
+        keys = ["payer", events.AMM]
+        for extra in (dict(logMessages=None),dict(logMessages=["Log truncated"]),
+                      dict(logMessages=[None]),dict(innerInstructions=None),dict(innerInstructions=[{}]),
+                      dict(innerInstructions=[dict(instructions=[dict(programIdIndex=-1)])])):
+            status = dict(dict(logMessages=[],innerInstructions=[]), **extra)
+            found = inverse.failure_evidence(keys,dict(instructions=[]),status)
+            self.assertEqual(found, {"failures":1,"indeterminate":1})
+        bad = inverse.failure_evidence(keys,dict(instructions=[dict(programIdIndex=True)]),
+                                      dict(fee=False,innerInstructions=[],logMessages=[]))
+        self.assertEqual(bad, {"failures":1,"indeterminate":1})
+        mismatch = inverse.failure_evidence(keys,{},dict(fee=5000,preBalances=[6000,1],postBalances=[999,1]))
+        self.assertEqual(mismatch["payer_checked"],1)
+        self.assertNotIn("payer_debit_equals_network_fee", mismatch)
+
+    def test_failed_receipts_use_loaded_program_and_actual_position(self):
+        tx = dict(transaction=dict(message=dict(accountKeys=["payer","router"],instructions=[])),
+                  meta=dict(err="failed",innerInstructions=[dict(instructions=[dict(programIdIndex=2)])],
+                            loadedAddresses=dict(writable=[],readonly=[events.AMM]),logMessages=None))
+        counts = inverse.failed_transactions([dict(k="c",pos=0), dict(k="fail",pos=1)], [{},tx])
+        self.assertEqual(counts,{"failures":1,"invocation_evidence":1})
+        self.assertNotIn(events.AMM, json.dumps(counts))
+
     def test_window_diagnostic_refuses_daily_data_and_fresh_draws(self):
         rep = dict(label=DAY, window=[T,T+86400], per_block={}, tool=validator.VERSION)
         with self.assertRaisesRegex(ValueError, "test window"):
@@ -330,6 +367,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["counts"]["matched"], {"fail":1})
         self.assertEqual(result["counts"]["absent_live_signature"], {"fail":1})
         self.assertEqual(result["availability"], {"fail":{"no_block_time":1, "missing":1}})
+        self.assertEqual(result["failed"], {"failures":2, "indeterminate":2})
         self.assertNotIn("sig1fail", json.dumps(result))
 
     def test_post_score_audit_refuses_unverified_or_same_provider_reports(self):
