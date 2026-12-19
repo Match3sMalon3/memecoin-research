@@ -121,6 +121,17 @@ the sampled range. The first and last finalized block times must also
 cover the day to within one minute. The registered sample is defined by
 receipt time, so some early slots can precede midnight on chain.
 
+The validator uses the reference reader's existing `SOLANA_RPC_HTTP`
+setting. The daily wrapper pins the public reader in `reader.json` before
+starting and records its hostname in the final audit. PublicNode serves
+the complete finalized range and full blocks. The Solana mainnet endpoint
+corroborates the reported slot count, seeded draw and edge times with
+inclusive, disjoint pages of up to 5,000 slots. These endpoints have
+different operators. PublicNode also supplies recovery blocks, so the
+second frame check alone cannot rule out a shared error in their contents.
+Previously scored snapshots without a route retain the earlier mainnet
+reader and PublicNode check. No issued score is replaced on a retry.
+
 Daily validation uses a private view of sealed files under
 `daily_inputs/YYYYMMDD/`. It uses hard links and a copy of the log. The
 lock is released before the slow RPC stage. All recorded members are

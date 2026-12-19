@@ -351,8 +351,38 @@ class Tests(unittest.TestCase):
         with patch.object(client, "produced", wraps=client.produced) as produced:
             evidence = daily.corroborate_frame(rep, client)
         self.assertEqual(evidence["checked_produced_slots"], len(slots))
-        self.assertEqual(produced.call_count, 5)
-        self.assertTrue(all(hi-lo < 25000 for (lo,hi), _ in produced.call_args_list))
+        self.assertEqual(produced.call_count, 22)
+        self.assertTrue(all(hi-lo < 5000 for (lo,hi), _ in produced.call_args_list))
+        self.assertEqual(evidence["page_slots"], 5000)
+
+    def test_reader_is_pinned_before_rpc_and_never_chosen_by_a_score(self):
+        self.write([1],T,validator.KINDS)
+        self.write([1000],T+86340,validator.KINDS)
+        store.atomic(self.folder/"layout.json",dict(started=T-1,layout="q000-minute-v1"))
+        snapshot = self.folder/"daily_inputs"/DAY
+        with patch.object(daily.subprocess, "run", side_effect=RuntimeError("interrupted")) as command:
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                daily.daily(self.folder,DAY,T+90000)
+        self.assertEqual(command.call_args.kwargs["env"]["SOLANA_RPC_HTTP"], public_rpc.DEFAULT)
+        self.assertEqual(command.call_args.args[0][2:], [str(snapshot), "--day", DAY])
+        self.assertEqual(store.read(snapshot/"reader.json"), {"endpoint": public_rpc.DEFAULT})
+        self.assertEqual(daily.validation_endpoint(snapshot, scored=True), public_rpc.DEFAULT)
+        self.assertFalse((self.folder/"validation"/f"{DAY}.json").exists())
+        store.atomic(snapshot/"reader.json", {"endpoint":"https://other.invalid"})
+        with self.assertRaisesRegex(ValueError, "unexpected validation endpoint"):
+            daily.daily(self.folder,DAY,T+90010)
+
+    def test_independent_reader_for_frame_and_legacy_report(self):
+        self.assertEqual(daily.validation_endpoint(self.folder, scored=True), daily.MAINNET)
+        self.assertFalse((self.folder/"reader.json").exists())
+        with patch.object(daily, "corroborate_frame", return_value="ok") as verify:
+            daily.corroborate({}, public_rpc.DEFAULT)
+            self.assertEqual(verify.call_args.args[1].peer, "api.mainnet-beta.solana.com")
+            daily.corroborate({}, daily.MAINNET)
+            self.assertEqual(verify.call_args.args[1].peer, "solana-rpc.publicnode.com")
+        with patch.object(daily, "Client", return_value=public_rpc.Client(daily.MAINNET)):
+            with self.assertRaisesRegex(ValueError, "own frame"):
+                daily.corroborate({}, daily.MAINNET)
 
     def test_clock_boundary_and_safety_reserve(self):
         self.write([1],T)

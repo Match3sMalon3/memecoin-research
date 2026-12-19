@@ -59,6 +59,24 @@ to resample here. Its endpoint of 1.0 does not bound future outage risk.
 The 30-minute result is insufficient for a decision about days, weeks,
 wallet returns or a trade.
 
+### Where the extra rows came from
+
+In a subsequent diagnostic, both endpoints lacked the reported signatures
+in the corresponding finalized blocks. All 36 excess records came from
+live notifications. None came from recovery. A finalized transaction
+lookup located one of the 16 curve signatures at a different slot. The
+remaining 15 curve and 20 failure lookups were unresolved.
+
+For a separate availability check, pair each flagged signature with a
+different known match of the same kind in the same slot. With
+[`searchTransactionHistory`](https://solana.com/docs/rpc/http/getsignaturestatuses)
+enabled, PublicNode placed all 36 controls in the expected slot. It placed
+one flagged curve signature elsewhere and returned null for the other
+35. The mainnet status requests were unavailable for all 72 signatures.
+Null results do not establish a particular cause. Preserve live receipt
+times, but require finalized evidence before assigning a transaction,
+fee or outcome. Counting every live failure as a fee would be unsafe.
+
 For traceability, the SHA-256 of the input checksum list was
 `281b76f786cef43c086c69ddbf9a71604b4f5652f2f396c0a7cf688a74541fd2`.
 The original window JSON had SHA-256
@@ -97,9 +115,36 @@ December. They are independent of daily eligibility. See
   lookups. One curve target had no later anchor. A wallet scan needs
   pagination, explicit missingness and an independently checked stopping
   rule. The recorder retains the slot and signature for direct lookup.
+* In a paired fourth retrieval, direct lookups returned 59 curve, 55
+  PumpSwap and 60 failed receipts. A second endpoint returned all 60
+  per kind in 177 finalized blocks, including the six direct misses.
+  All 174 paired comparisons agreed on signatures, slot, account keys,
+  outcome, fee, balance fields and the checked priority and tip evidence.
+  This demonstrates a fallback on these files. It does not establish
+  complete historical coverage, owner attribution or the economics of
+  a routed transaction.
 
 The repeated sample has SHA-256
 `d85b6c296427de490c7c47c1080182d36246b1665b48f9d4d0dc8c167bd2b033`
 under the current `q000-cost-v1` selection and fingerprint procedure. The
 first run predates the fingerprint field and used the same selection
 function and files. No wallet ranking or net return was calculated.
+
+## First full-day transport interruption
+
+On 19 December the 02:30 UTC run froze all 1,440 receipt minutes for
+18 December. The registered reader exited at `getBlocks` before it drew
+the random slots or produced any score. A direct request for the indexed
+range timed out on the Solana mainnet endpoint. PublicNode returned
+397,303 entries. Smaller, inclusive mainnet requests also succeeded.
+
+The retry uses the original frozen inventory, log and recovery files.
+Its inventory SHA-256 is
+`54995594450a2219e140d5aff3f9cfecea8b2a44b7f79a6f5041a28521959540`.
+The wrapper now uses the reference reader's endpoint option, with the
+two providers' roles reversed for the full-day check. The corroborating
+provider checks the count, seeded sample and boundary times in smaller
+requests. Both recovery and the registered reader now use PublicNode.
+Verify actual block contents at the other endpoint separately. This
+transport change does not alter the collector version or a registered
+file. The interrupted attempt contributes no score.

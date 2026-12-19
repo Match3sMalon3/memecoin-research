@@ -18,16 +18,19 @@ import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "recorder"))
 sys.path.insert(0, str(ROOT / "validation"))
 import validate_blocks as V
 from q000_store import atomic, check_space, read, sha, utc
-from public_rpc import Client, Unavailable
+from public_rpc import Client, DEFAULT, Unavailable
 
 CYCLE_SHA = "75994e3e71168e196052921970b7b23de64413101408f986c49bb452948bd0b9"
 SPEC_SHA = "f051a53333bb6c83c9d241f9b030ec575c560226fe16691eb0bdabba03bf07df"
+MAINNET = "https://api.mainnet-beta.solana.com"
+FRAME_PAGE = 5_000
 
 
 def verify_code(root=ROOT):
@@ -146,6 +149,21 @@ def verify_report(rep, day):
             raise ValueError("invalid reconnect counts")
 
 
+def validation_endpoint(snapshot, scored):
+    """Pin the public reader before starting. Keep the route on interruptions."""
+    path = snapshot / "reader.json"
+    if not path.exists():
+        # Prior releases used blocks.py's mainnet default. A completed report
+        # must never be regenerated merely to change or annotate its route.
+        if scored:
+            return MAINNET
+        atomic(path, {"endpoint": DEFAULT})
+    endpoint = read(path)["endpoint"]
+    if endpoint not in (DEFAULT, MAINNET):
+        raise ValueError("unexpected validation endpoint")
+    return endpoint
+
+
 def corroborate_frame(rep, client):
     """Check the sample against the other endpoint's finalized slots and block times.
 
@@ -156,8 +174,8 @@ def corroborate_frame(rep, client):
     slots = []
     # Keep requests small enough for a public endpoint even on a full day.
     # The reference reader independently asks for the complete range.
-    for start in range(lo, hi + 1, 25_000):
-        slots.extend(client.produced(start, min(start + 24_999, hi)))
+    for start in range(lo, hi + 1, FRAME_PAGE):
+        slots.extend(client.produced(start, min(start + FRAME_PAGE - 1, hi)))
     if not slots:
         raise ValueError("empty finalized frame")
     expected = sorted(random.Random(rep["label"] + "-random").sample(slots, min(300, len(slots))))
@@ -168,12 +186,14 @@ def corroborate_frame(rep, client):
     if left > t0 + 60 or right < t1 - 60:
         raise ValueError("finalized slot frame omits the first or last minute")
     return dict(peer=client.peer, first_block_time=left, last_block_time=right,
-                checked_produced_slots=len(slots))
+                checked_produced_slots=len(slots), page_slots=FRAME_PAGE)
 
 
-def corroborate(rep):
+def corroborate(rep, reader=MAINNET):
     """Retry an unavailable peer, never the validator or a differing frame."""
-    client = Client()
+    client = Client(MAINNET if reader == DEFAULT else DEFAULT)
+    if client.peer == urlsplit(reader).hostname:
+        raise ValueError("reader cannot corroborate its own frame")
     for delay in (0, 90, 300):
         if delay:
             time.sleep(delay)
@@ -319,14 +339,19 @@ def daily(folder, day, now):
             print(info["reason"])
         else:
             pending = snapshot / "validation" / f"{day}.json"
-            if not pending.exists() and not report.exists():
+            scored = pending.exists() or report.exists()
+            reader = validation_endpoint(snapshot, scored)
+            if not scored:
+                print(f"{day} running registered validator via {urlsplit(reader).hostname}", flush=True)
                 subprocess.run([sys.executable, str(ROOT / "validation/validate_blocks.py"),
-                                str(snapshot), "--day", day], check=True)
+                                str(snapshot), "--day", day], check=True,
+                               env=dict(os.environ, SOLANA_RPC_HTTP=reader))
             result = report if report.exists() else pending
             rep = read(result)
             verify_report(rep, day)
-            frame = corroborate(rep)
-            info.update(verified=True, frame=frame, report_sha256=sha(result), verified_at=int(time.time()))
+            frame = corroborate(rep, reader)
+            info.update(verified=True, reader=urlsplit(reader).hostname, frame=frame,
+                        report_sha256=sha(result), verified_at=int(time.time()))
             archived = folder / "audit" / "inputs" / f"{day}.json"
             archived.parent.mkdir(exist_ok=True)
             if not archived.exists():
