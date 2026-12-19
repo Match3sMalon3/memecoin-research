@@ -364,3 +364,46 @@ Thus the existing checks recovered 6 of 26 in the second row. The overall
 failure match rate was 99.93%. The small subgroup has a different
 observation mechanism. Reconcile charged failures against an additional
 source before using the data for economics. No repair used this sample.
+
+### Rechecking the original sample
+
+The first PublicNode reread agreed on 283 of 300 random blocks. The
+other 17 were unavailable. An additional check split the same draw
+at the boundary of archive epochs 1117 and 1118. It used Old Faithful
+for all 145 earlier blocks and PublicNode for all 155 later blocks.
+All 300 agreed on matches and reference counts. The two sources
+share event definitions with the validator. PublicNode also supplied
+recovery. Neither step replaced a slot in the draw.
+
+Across those 300 blocks the recorder had 52 excess live rows, comprising
+22 curve trades, two PumpSwap trades and 28 failures. Each signature
+was absent from its corresponding finalized slot. There were five
+unrecognized inner event markers with zero bytes after the prefix.
+Each occurred in a transaction that also had a recognized trade. This
+does not explain every unknown marker in the live logs.
+
+| Matched trades by first receipt relative to block time | Curve | PumpSwap | Total |
+|---|---:|---:|---:|
+| 0 through 5 seconds | 3,667 | 11,478 | 15,145 |
+| Over 5 through 15 seconds | 223 | 716 | 939 |
+| Over 15 through 60 seconds | 42 | 43 | 85 |
+| Recovery only | 33 | 106 | 139 |
+
+The fraction observed within five seconds was 92.9% in the day sample
+and 71.4% in the short pilot. These samples have different coverage
+and operating conditions. Preserve actual receipt times and the
+recovery flag in any replay. Block times are estimates to whole seconds.
+They cannot determine execution times.
+
+### Discovering the missing charges
+
+Starting with later live trade signatures, 14 pages of program history
+found all 508 finalized failures in the seven deficit blocks, including
+all 20 missing from the recording. There were 311 curve references,
+206 PumpSwap references and nine shared between the two. The history
+union contained no additional failures. Direct transaction lookups
+confirmed the slot, error category, fee payer and matching positive
+fee debit for all 20. The [read-only check](Q000-operations.md#check-discovery-of-missed-fees)
+uses the same mainnet endpoint for histories, blocks and direct receipts.
+It tests whether these charges can be located once a gap is known.
+The test does not establish discovery of every failure on an unseen day.

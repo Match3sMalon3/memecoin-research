@@ -371,6 +371,40 @@ before any instruction executes. A continuous log subscription alone
 cannot establish that such charges were absent. This diagnostic never
 adds rows or changes a score.
 
+### Check discovery of missed fees
+
+Use a verified date and its complete archive. This optional command
+reads only the existing random blocks with a failure deficit. It needs
+no network requests when there are no such blocks.
+
+```sh
+venv/bin/python validation/q000_failure_history.py "$data/validation/$day.json"
+```
+
+For each program, use the earliest later **live** trade within 16 slots
+as the cursor, sorting by signature for ties. Search up to three pages
+of 1,000 [program history entries](https://solana.com/developers/docs/rpc/http/getsignaturesforaddress).
+The last page must cross below the slot in question. Check the order
+and uniqueness of the entries before counting any entry from that page.
+Compare failures by slot, signature and outer error variant against the
+finalized block, including addresses from lookup tables. Check each
+program separately and count a shared signature once in the union.
+The original match and reference counts must agree for that block.
+
+For up to 60 originally absent failures found by this method, in slot
+and signature order, check a [direct receipt](https://solana.com/developers/docs/rpc/http/gettransaction)
+for the same slot, signature, error variant, payer, fee and balance
+change. Require the payer's debit to equal a positive fee. The summary
+contains counts only. An incomplete search, changed reference, missing
+or extra failure, receipt limit or disagreement produces a nonzero exit.
+Check `blocks`, `history`, `all_failures`, `discovery` and `confirmed`
+for the actual scope. `complete` refers only to these checks on those
+blocks. Even an empty set of checks can finish successfully.
+
+All three requests use the same mainnet endpoint. The selected blocks
+already have known misses, so this check cannot measure a general miss
+rate. Never run it as recovery or use it to change an existing score.
+
 ## Separate development checks
 
 Use a development directory. These commands are optional, read public
