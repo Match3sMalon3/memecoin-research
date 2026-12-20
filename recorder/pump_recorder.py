@@ -1,38 +1,32 @@
 #!/usr/bin/env python3
+"""Q000 live collector. See docs/Q000-operations.md for layout, limits and restart instructions.
+
+Keep failures and trade, launch and pool events, including non-SOL quotes. A
+mention does not establish the fee payer or identify the failing instruction.
+Store r (first receipt, ms) and s (slot) separately. The frozen v3 reader
+uses the same rec3_YYYYMMDD_HHMM.jsonl.gz format, now sealed each minute.
 """
-pump_recorder.py v3 (4 Dec 2026): record pump.fun curve trades, PumpSwap trades and failed attempts, for free.
-
-What changed from v2 (kept as pump_recorder_v2.py), for Q000:
-- PumpSwap (pAMM...) trades are recorded, not only the bonding curve: most retail losses after graduation happen there.
-- Failed pump.fun / PumpSwap transactions are recorded (v2 dropped them; measured 4 Dec: 46% of curve and 26% of
-  PumpSwap transactions fail). Logs do not name the signer, so a failed row holds slot, signature, error and the
-  instruction names; the wallet and its fees come from getTransaction when a study needs them.
-- Events are decoded from pump.fun's official IDLs (recorder/events.py), so the quote mint of every curve trade and
-  every field pump.fun adds later are kept. Curves quoted in a token other than SOL are recorded, not skipped.
-- Only "Program data:" lines emitted by the pump.fun or PumpSwap program are decoded (the log invoke stack is
-  followed), so another program cannot inject a look-alike event.
-- Transactions whose logs were truncated by the node are marked (k=trunc) so the block backfill can recover them.
-- Token creations, curve-to-pool migrations and pool creations are recorded, so every PumpSwap pool maps to a mint.
-
-Output: OUT/rec3_YYYYMMDD_HHMM.jsonl.gz (UTC hour of receipt; MM=00), one JSON object per line. Common fields:
-  s slot, g signature, n event ordinal within the transaction, r receive time (ms); then the row from events.py
-  (k = c | a | new | mig | pool), or k=fail {err, p (programs), ix (instruction names)}, or k=trunc.
-OUT/recorder_log.txt: per-minute counts and every connection drop/reconnect with times (read by the validator).
-OUT/status.json: last message time per connection (for monitoring).
-
-Run:  python3 pump_recorder.py --out /data/rec3
-"""
-import argparse, asyncio, base64, gzip, json, os, signal, time
-from collections import OrderedDict
-from datetime import datetime, timezone
+import argparse
+import asyncio
+import base64
+import fcntl
+import json
+import signal
+import sys
+import time
+from collections import Counter, OrderedDict
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import websockets
-import events as E
 
-VERSION = "pump_recorder v3 2026-12-04"
+import events as E
+from q000_store import DISK_EXIT, LowSpace, Stream, Writer, atomic, check_space, gzip, loads, read, sha
+from venue import event
+
+VERSION = "pump_recorder v3.1 2026-12-17"
 PROGRAMS = {"c": E.PUMP, "a": E.AMM}
-SHORT = {E.PUMP: "c", E.AMM: "a"}
-CHUNK_MIN = int(os.environ.get("REC_CHUNK_MINUTES", "60"))   # file length; 60 in production
+SHORT = {v: k for k, v in PROGRAMS.items()}
 
 
 def parse_logs(logs):
@@ -57,15 +51,17 @@ def parse_logs(logs):
     return evs, names, trunc
 
 
-def tx_rows(slot, sig, err, logs, recv_ms):
+def tx_rows(slot, sig, err, logs, recv_ms, anomalies=None):
     """One transaction's log notification -> rows (shared with the tests)."""
+    if err is not None and not any(line.startswith("Program log: Instruction: ") for line in logs):
+        return [dict(s=slot, g=sig, r=recv_ms, k="fail", err=err, p="?", ix=[])]
     evs, names, trunc = parse_logs(logs)
     if err is not None:
         progs = "".join(sorted({n[0] for n in names})) or "?"
         return [dict(s=slot, g=sig, r=recv_ms, k="fail", err=err, p=progs, ix=names)]
     rows = []
     for d in evs:
-        row = E.decode(d)
+        row = event(d, anomalies)
         if row is None: continue
         rows.append(dict(s=slot, g=sig, n=len(rows), r=recv_ms, **row))
     if trunc:
@@ -73,97 +69,161 @@ def tx_rows(slot, sig, err, logs, recv_ms):
     return rows
 
 
-class Writer:
-    def __init__(self, folder):
-        self.folder = folder; os.makedirs(folder, exist_ok=True)
-        self.hour = None; self.f = None
-        self.log = open(os.path.join(folder, "recorder_log.txt"), "a", buffering=1)
-
-    def write(self, row):
-        now = datetime.now(timezone.utc)
-        h = now.strftime("%Y%m%d_%H") + f"{now.minute - now.minute % CHUNK_MIN:02d}"
-        if h != self.hour:
-            if self.f: self.f.close()
-            self.f = gzip.open(os.path.join(self.folder, f"rec3_{h}.jsonl.gz"), "at", compresslevel=5)
-            self.hour = h
-        self.f.write(json.dumps(row, separators=(",", ":")) + "\n")
-
-    def note(self, msg):
-        line = f"{datetime.now(timezone.utc).isoformat(timespec='seconds')} {msg}"
-        print(line, flush=True); self.log.write(line + "\n")
-
-    def close(self):
-        if self.f: self.f.close()
-
-
 class Shared:
     def __init__(self, w):
-        self.w = w; self.seen = OrderedDict(); self.last = {}; self.t_report = time.time()
-        self.c = dict(tx=0, failed=0, rows=0, dups=0, trunc=0)
+        self.w = w
+        self.seen = OrderedDict()
+        self.last = {}
+        self.slots = {}
+        self.c = Counter()
+        self.high = 0
+        self.warm_cache()
+        self.first = time.time()
 
-    def handle(self, raw, now):
-        res = json.loads(raw).get("params", {}).get("result", {})
-        val = res.get("value", {}); sig = val.get("signature")
-        if not sig: return
-        if sig in self.seen: self.c["dups"] += 1; return
+    def warm_cache(self):
+        # A reconnect may replay the tail, including after a process restart.
+        # Rehydrate the same bounded cache from immutable members only.
+        for path in sorted(self.w.index.glob("????????_????.json"))[-6:]:
+            idx = read(path)
+            if idx["start"] < time.time() - 360:
+                continue
+            member = self.w.folder / f"rec3_{path.stem}.jsonl.gz"
+            if sha(member) != idx["sha256"]:
+                raise RuntimeError(f"bad digest: {member.name}")
+            self.high = max(self.high, idx["hi"])
+            with gzip.open(member, "rb") as data:
+                for line in data:
+                    self.remember(loads(line)["g"])
+
+    def remember(self, sig):
         self.seen[sig] = None
-        if len(self.seen) > 400_000: self.seen.popitem(last=False)
-        rows = tx_rows(res["context"]["slot"], sig, val.get("err"), val.get("logs") or [], int(now * 1000))
-        self.c["tx"] += 1; self.c["failed"] += val.get("err") is not None
-        for r in rows:
-            self.w.write(r); self.c["rows"] += 1; self.c["trunc"] += r["k"] == "trunc"
-        if now - self.t_report >= 60:
-            self.w.note("last 60s: " + ", ".join(f"{k}={v}" for k, v in self.c.items()))
-            self.c = dict.fromkeys(self.c, 0); self.t_report = now
-            tmp = os.path.join(self.w.folder, "status.json.tmp")
-            json.dump(dict(version=VERSION, updated=now, last_message=self.last), open(tmp, "w"))
-            os.replace(tmp, os.path.join(self.w.folder, "status.json"))
+        if len(self.seen) > 400_000:
+            self.seen.popitem(last=False)
 
-
-async def worker(name, rpc, program, sh, stop):
-    w = sh.w; last_msg = None; backoff = 1
-    while not stop.is_set():
+    def handle(self, raw, now, name, program, stream):
         try:
-            async with websockets.connect(rpc, open_timeout=20, max_size=2**25, ping_interval=20, ping_timeout=30) as ws:
-                await ws.send(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "logsSubscribe",
-                                          "params": [{"mentions": [program]}, {"commitment": "confirmed"}]}))
-                await ws.recv()
-                if last_msg: w.note(f"[{name}] reconnected after {time.time() - last_msg:.1f}s")
-                backoff = 1
-                while not stop.is_set():
-                    try:
-                        raw = await asyncio.wait_for(ws.recv(), timeout=30)
-                    except asyncio.TimeoutError:
-                        w.note(f"[{name}] no data for 30s, reconnecting"); break
-                    now = time.time(); last_msg = now; sh.last[name] = now
-                    sh.handle(raw, now)
-        except Exception as e:
-            w.note(f"[{name}] connection dropped ({type(e).__name__}); retry in {backoff}s")
-            await asyncio.sleep(backoff); backoff = min(backoff * 2, 30)
+            res = loads(raw)["params"]["result"]
+            slot, val = res["context"]["slot"], res["value"]
+            sig = val["signature"]
+            if (type(slot) is not int or slot < 0 or not isinstance(sig, str) or not sig
+                    or "err" not in val or not isinstance(val.get("logs"), list)):
+                raise FeedError("invalid logs notification")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise FeedError("missing log notification") from exc
+        self.last[name] = now
+        self.slots[name] = slot
+        self.high = max(slot, self.high)
+        # Delayed delivery on one socket mustn't turn an already repaired outage
+        # into duplicate data. Such slots remain unproven on this socket.
+        if self.high - slot > 1024:
+            self.c["stale"] += 1
+            return
+        self.w.observe(slot, stream, program, now)  # BEFORE dedup: each stream matters
+        if sig in self.seen:
+            self.c["dups"] += 1
+            return
+        self.remember(sig)
+        rows = tx_rows(slot, sig, val.get("err"), val.get("logs") or [], int(now * 1000),
+                       self.w.anomalies)
+        self.c["tx"] += 1
+        for row in rows:
+            self.w.write(row)
+            self.c[row["k"]] += 1
+
+    async def heartbeat(self):
+        while True:
+            await asyncio.sleep(30)
+            check_space(self.w.folder)
+            now = time.time()
+            status = dict(version=VERSION, updated=now, last_message=self.last,
+                          last_slot=self.slots, counts=dict(self.c))
+            atomic(self.w.folder / "status.json", status)
+            self.w.note(f"last 30s: {dict(self.c)}")
+            self.c.clear()
+            for k in PROGRAMS:
+                last = max([self.first] + [v for n, v in self.last.items() if n.endswith("/" + k)])
+                if now - last > 120:
+                    raise RuntimeError(f"no messages on {k} for >120s; restarting")
+
+
+class FeedError(Exception):
+    pass
+
+
+async def worker(name, url, k, sh):
+    last_msg = None
+    backoff = 1
+    while True:
+        try:
+            async with websockets.connect(url, open_timeout=15, close_timeout=3,
+                                          max_size=2**25, ping_interval=20, ping_timeout=30) as ws:
+                req = {"jsonrpc": "2.0", "id": 1, "method": "logsSubscribe",
+                       "params": [{"mentions": [PROGRAMS[k]]}, {"commitment": "confirmed"}]}
+                await ws.send(json.dumps(req))
+                try:
+                    ack = loads(await asyncio.wait_for(ws.recv(), 15))
+                except ValueError as exc:
+                    raise FeedError("bad subscription reply") from exc
+                if not isinstance(ack, dict) or ack.get("id") != 1 or type(ack.get("result")) is not int:
+                    raise FeedError("subscription rejected")
+                stream = Stream()
+                first = True
+                while True:
+                    raw = await asyncio.wait_for(ws.recv(decode=False), timeout=30)
+                    now = time.time()
+                    if first and last_msg:
+                        sh.w.note(f"[{name}] reconnected after {now - last_msg:.1f}s")
+                    first = False
+                    last_msg = now
+                    backoff = 1
+                    sh.handle(raw, now, name, k, stream)
+        except (websockets.WebSocketException, TimeoutError, ConnectionError, FeedError, OSError) as e:
+            # Only network failures are recoverable here. Never disguise storage
+            # errors (disk full, read-only mount, permissions) as flaky sockets.
+            if isinstance(e, OSError) and (e.filename or e.errno in (5, 13, 28, 30, 122)):
+                raise
+            sh.w.note(f"[{name}] connection dropped ({type(e).__name__}); retry in {backoff}s")
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, 30)
 
 
 async def run(rpcs, folder):
-    w = Writer(folder); stop = asyncio.Event(); sh = Shared(w)
+    w = Writer(folder)
+    stop = asyncio.Event()
+    sh = Shared(w)
     loop = asyncio.get_running_loop()
-    for s in (signal.SIGINT, signal.SIGTERM):
-        try: loop.add_signal_handler(s, stop.set)
-        except NotImplementedError: pass
-    w.note(f"start {VERSION} sources={[r.split('?')[0] for r in rpcs]} programs={list(PROGRAMS)}")
-    tasks = []
-    for r in rpcs:
-        host = r.split("//")[-1].split("/")[0].split("?")[0]
-        for k, prog in PROGRAMS.items():
-            tasks.append(asyncio.create_task(worker(f"{host}/{k}", r, prog, sh, stop)))
-            await asyncio.sleep(2)      # stagger so reconnects rarely coincide
-    await stop.wait()
-    for t in tasks: t.cancel()
-    w.note("stopped"); w.close()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, stop.set)
+    hosts = [urlsplit(url).hostname for url in rpcs]  # credentials and paths stay out of logs
+    w.note(f"start {VERSION} sources={hosts} programs={list(PROGRAMS)}")
+    tasks = [asyncio.create_task(stop.wait()), asyncio.create_task(sh.heartbeat())]
+    try:
+        for i, url in enumerate(rpcs):
+            for k in PROGRAMS:
+                tasks.append(asyncio.create_task(worker(f"{hosts[i]}-{i}/{k}", url, k, sh)))
+                await asyncio.sleep(0.75)
+        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        for task in done:
+            task.result()
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        w.note("stopped")
+        w.close()
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rpc", default="wss://api.mainnet-beta.solana.com,wss://solana-rpc.publicnode.com",
-                    help="comma-separated Solana websocket URLs; all are recorded in parallel and duplicates removed")
+    ap.add_argument("--rpc", default="wss://api.mainnet-beta.solana.com,wss://solana-rpc.publicnode.com")
     ap.add_argument("--out", default="rec3_data")
     a = ap.parse_args()
-    asyncio.run(run([u.strip() for u in a.rpc.split(",") if u.strip()], a.out))
+    root = Path(a.out)
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / "capture.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            asyncio.run(run([url.strip() for url in a.rpc.split(",") if url.strip()], root))
+        except LowSpace as exc:
+            print(exc, file=sys.stderr)
+            sys.exit(DISK_EXIT)

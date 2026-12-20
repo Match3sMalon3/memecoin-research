@@ -88,6 +88,8 @@ def process_hour(folder, path, nxt, done_slots):
 
 
 def run(folder, settle=1200, max_hours=10**6):
+    if os.path.exists(os.path.join(folder, "layout.json")):
+        raise SystemExit("indexed recording: use recorder/recover_minutes.py instead")
     bf = os.path.join(folder, "backfill"); os.makedirs(bf, exist_ok=True)
     hd = os.path.join(bf, "hours_done.txt")
     finished = set(open(hd).read().split()) if os.path.exists(hd) else set()

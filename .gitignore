@@ -3,6 +3,10 @@
 *.pkl
 *.db
 *.jsonl.gz
+*.jsonl.gz.part
+*.q000-pairs.jsonl
+rec3_data/
+.venv/
 data/
 pump_data/
 tmp/

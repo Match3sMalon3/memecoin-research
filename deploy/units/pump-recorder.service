@@ -1,0 +1,25 @@
+[Unit]
+Description=Q000 confirmed log recorder
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/pump/current
+ExecStart=/opt/pump/current/venv/bin/python recorder/pump_recorder.py --out /var/lib/pump/rec3
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=73
+TimeoutStopSec=30
+MemoryMax=410M
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/pump/rec3
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
