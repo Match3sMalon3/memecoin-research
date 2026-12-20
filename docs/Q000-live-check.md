@@ -375,6 +375,12 @@ All 300 agreed on matches and reference counts. The two sources
 share event definitions with the validator. PublicNode also supplied
 recovery. Neither step replaced a slot in the draw.
 
+After both epochs became available, a read of all 300 original
+blocks from [Old Faithful](https://docs.old-faithful.net/references/of1-files)
+reproduced the per-block counts and the first-receipt totals below.
+The archive supplied a separate copy of the finalized transactions.
+The same decoding rules remain a shared source of possible error.
+
 Across those 300 blocks the recorder had 52 excess live rows, comprising
 22 curve trades, two PumpSwap trades and 28 failures. Each signature
 was absent from its corresponding finalized slot. There were five
@@ -441,6 +447,94 @@ fee debit for all 20. The [read-only check](Q000-operations.md#check-discovery-o
 uses the same mainnet endpoint for histories, blocks and direct receipts.
 It tests whether these charges can be located once a gap is known.
 The test does not establish discovery of every failure on an unseen day.
+
+### 19 December 2026 UTC
+
+**Day 2 of 7 passed.** The regular service froze all 1,440 receipt
+minutes and recovery through 02:09 UTC on 20 December. PublicNode
+supplied the slot list and the full blocks for the registered reader.
+The validator issued one score at 04:51:38 UTC. At 05:11:17 UTC the
+wrapper confirmed that the mainnet endpoint reproduced the count of
+398,621 produced slots and the same 300 random slots. The two boundary
+block times were each one second before the respective UTC midnight.
+The score digest was unchanged between issuance and verification.
+
+| Kind | Random block matches / reference | Lower 95% endpoint | Reconnect matches / reference |
+|---|---:|---:|---:|
+| Curve | 3,740 / 3,740 | 100.0000% | 840 / 840 |
+| PumpSwap | 11,695 / 11,695 | 100.0000% | 2,608 / 2,608 |
+| Failed transactions | 23,637 / 23,638 | 99.9863% | 6,225 / 6,225 |
+
+All 300 random and 60 reconnect blocks were readable. One random
+block lacked one failed transaction. The 3,546 reconnections count
+individual sockets. Only the random sample determines acceptance.
+A separate calculation from integer block weights reproduced the
+decision and both endpoints for each event kind over 2,000 draws.
+The source files, indexes, recovery receipts, log prefix and report
+passed the offline verification on the host.
+
+The frozen recovery ledger had 4,331 cumulative batch receipts,
+including 155 with no additional rows. All 54,956 distinct slots
+flagged for truncated logs this day occurred in those receipts.
+Recovery added rows in 18,492 of the flagged slots. This establishes
+that the slots were checked, without attributing an individual row
+to a specific truncated log. All 120 minutes containing the 129
+unrecognized event markers also had at least one truncation.
+
+The report SHA-256 is
+`e474e857308f36677439f35066de0d3e2a4f22f6813effd1f989f48e1ceec71a`.
+The verified audit SHA-256 is
+`7702f2b1bcc78bdf801c45ea1c5a8255247b68f8e3595d61d708689ab4b627e0`.
+
+### Which of those trades could a reader see?
+
+An independent mainnet reread of the same 300 blocks agreed with
+the original per-block counts for all three kinds. It used the
+verified host inventory and checked matches in the same slot.
+There were 31 additional live observations absent from their
+corresponding finalized slots, comprising 13 curve trades, one
+PumpSwap trade and 17 failures. Recovery supplied 226 curve trades,
+224 PumpSwap trades and 627 failures that had no live match.
+
+Compare a reader using local receipt times with one that waits for
+the next UTC minute boundary after each receipt. Both hypothetical
+readers have zero additional processing delay. The cutoffs are
+relative to estimated block time. A group is one curve mint or
+one pool in a single slot. An exact group requires all trade
+identities with the correct multiplicities and no extras.
+
+| Cutoff | Trade matches at receipt | Trade matches at minute boundary | Exact groups at receipt | Exact groups at minute boundary |
+|---|---:|---:|---:|---:|
+| 5 seconds | 14,377 | 519 | 9,245 | 342 |
+| 15 seconds | 14,850 | 3,111 | 9,528 | 1,959 |
+| 60 seconds | 14,985 | 14,632 | 9,615 | 9,389 |
+
+There were 15,435 finalized trades in 9,787 groups. No group was
+excluded for clock problems. At five seconds the immediate reader
+had 539 incomplete groups and three with extra trades. Ten further
+groups appeared only in the live data. Of 2,986 groups with multiple
+finalized trades, 2,787 were exact by receipt and 104 by minute
+boundary at that cutoff. A later repair cannot establish real-time
+visibility. Neither clock measures a user's actual screen or reaction.
+
+All 23,638 sampled failures had a positive fee equal to the payer's
+balance decrease. The sole missing failure had the account data
+limit error, zero compute units, null logs and null inner instructions.
+No other failure in the 300 blocks had that error. It remains a miss
+in the original report.
+
+The missing signature was absent from all 5,795 files in the
+verified input inventory. The block had live evidence from both
+programs, no truncation flag and no request for recovery. The
+other 143 failures in that block all arrived live.
+
+For that one block, the two program histories returned all 144
+finalized failures in two pages, including the missing charge.
+The curve history matched 108 and PumpSwap matched 36, with no
+extra or conflicting records. A direct receipt confirmed the
+charge and corresponding debit. The histories, direct receipt and
+comparison block came from the same endpoint. The block was
+chosen because its gap was already known.
 
 ## Separate observations on 19 December
 
